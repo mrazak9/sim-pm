@@ -21,37 +21,26 @@
 
       <!-- Filters -->
       <div class="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <input
               v-model="filters.search"
               type="text"
               placeholder="Cari tahun akademik..."
-              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500"
+              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
               @input="debouncedSearch"
             />
           </div>
           <div>
             <select
-              v-model="filters.is_active"
-              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-blue-500 dark:focus:ring-blue-500"
-              @change="fetchTahunAkademiks"
-            >
-              <option value="">Semua Status</option>
-              <option value="1">Aktif</option>
-              <option value="0">Tidak Aktif</option>
-            </select>
-          </div>
-          <div>
-            <select
               v-model="filters.semester"
-              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-blue-500 dark:focus:ring-blue-500"
+              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               @change="fetchTahunAkademiks"
             >
               <option value="">Semua Semester</option>
-              <option value="ganjil">Ganjil</option>
-              <option value="genap">Genap</option>
-              <option value="pendek">Pendek</option>
+              <option value="1">Gasal</option>
+              <option value="2">Genap</option>
+              <option value="3">Pendek</option>
             </select>
           </div>
         </div>
@@ -62,18 +51,17 @@
         <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
           <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-700 dark:text-gray-400">
             <tr>
+              <th scope="col" class="px-6 py-3">Kode</th>
+              <th scope="col" class="px-6 py-3">Nama Periode</th>
               <th scope="col" class="px-6 py-3">Tahun</th>
               <th scope="col" class="px-6 py-3">Semester</th>
-              <th scope="col" class="px-6 py-3">Tanggal Mulai</th>
-              <th scope="col" class="px-6 py-3">Tanggal Selesai</th>
               <th scope="col" class="px-6 py-3">Status</th>
-              <th scope="col" class="px-6 py-3">Aktif</th>
               <th scope="col" class="px-6 py-3">Aksi</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="7" class="px-6 py-8 text-center">
+              <td colspan="6" class="px-6 py-8 text-center">
                 <div class="flex items-center justify-center">
                   <svg class="h-8 w-8 animate-spin text-blue-600" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -83,50 +71,40 @@
               </td>
             </tr>
             <tr v-else-if="tahunAkademiks.length === 0">
-              <td colspan="7" class="px-6 py-8 text-center text-gray-900 dark:text-white">
+              <td colspan="6" class="px-6 py-8 text-center text-gray-900 dark:text-white">
                 Tidak ada data tahun akademik
               </td>
             </tr>
             <tr v-else v-for="item in tahunAkademiks" :key="item.id" class="border-b border-gray-200 bg-white hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700">
               <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
-                {{ item.nama_tahun || item.tahun }}
+                {{ item.idperiode || item.kode_tahun }}
+              </td>
+              <td class="px-6 py-4 text-gray-900 dark:text-white">
+                {{ item.namaperiode || item.nama_tahun }}
+              </td>
+              <td class="px-6 py-4 text-gray-900 dark:text-white">
+                {{ item.tahun }}
               </td>
               <td class="px-6 py-4">
                 <span :class="[
                   'inline-flex rounded-full px-3 py-1 text-xs font-medium',
-                  item.semester === 'ganjil' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300' :
-                  item.semester === 'genap' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300' :
+                  item.semester === 'Gasal' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300' :
+                  item.semester === 'Genap' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300' :
                   'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300'
                 ]">
-                  {{ getSemesterLabel(item.semester) }}
+                  {{ item.semester || '-' }}
                 </span>
-              </td>
-              <td class="px-6 py-4 text-gray-900 dark:text-white">
-                {{ formatDate(item.tanggal_mulai) }}
-              </td>
-              <td class="px-6 py-4 text-gray-900 dark:text-white">
-                {{ formatDate(item.tanggal_selesai) }}
               </td>
               <td class="px-6 py-4">
                 <span :class="[
                   'inline-flex rounded-full px-3 py-1 text-xs font-medium',
-                  getAcademicYearStatus(item) === 'current'
+                  item.is_current
                     ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' :
-                  getAcademicYearStatus(item) === 'upcoming'
+                  item.is_upcoming
                     ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300' :
-                  'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300'
+                  'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
                 ]">
-                  {{ getStatusLabel(getAcademicYearStatus(item)) }}
-                </span>
-              </td>
-              <td class="px-6 py-4">
-                <span :class="[
-                  'inline-flex rounded-full px-3 py-1 text-xs font-medium',
-                  item.is_active
-                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
-                    : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300'
-                ]">
-                  {{ item.is_active ? 'Aktif' : 'Tidak Aktif' }}
+                  {{ item.status_label || '-' }}
                 </span>
               </td>
               <td class="px-6 py-4">
@@ -209,7 +187,6 @@ const { loading, getTahunAkademiks, deleteTahunAkademik } = useMasterDataApi();
 const tahunAkademiks = ref([]);
 const filters = ref({
   search: '',
-  is_active: '',
   semester: '',
 });
 
@@ -252,7 +229,6 @@ const fetchTahunAkademiks = async (page = 1) => {
 
     const response = await getTahunAkademiks(params);
     console.log('Tahun Akademik API Response:', response);
-    // response is already response.data from composable
     tahunAkademiks.value = response.data || [];
     if (response.meta) {
       pagination.value = {
@@ -284,65 +260,19 @@ const changePage = (page) => {
   }
 };
 
-const getSemesterLabel = (semester) => {
-  const labels = {
-    ganjil: 'Ganjil',
-    genap: 'Genap',
-    pendek: 'Pendek',
-  };
-  return labels[semester] || semester;
-};
-
-const formatDate = (dateString) => {
-  if (!dateString) return '-';
-  const date = new Date(dateString);
-  return date.toLocaleDateString('id-ID', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
-};
-
-const getAcademicYearStatus = (item) => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const startDate = new Date(item.tanggal_mulai);
-  startDate.setHours(0, 0, 0, 0);
-
-  const endDate = new Date(item.tanggal_selesai);
-  endDate.setHours(0, 0, 0, 0);
-
-  if (today >= startDate && today <= endDate) {
-    return 'current';
-  } else if (today < startDate) {
-    return 'upcoming';
-  } else {
-    return 'past';
-  }
-};
-
-const getStatusLabel = (status) => {
-  const labels = {
-    current: 'Berjalan',
-    upcoming: 'Akan Datang',
-    past: 'Selesai',
-  };
-  return labels[status] || status;
-};
-
 const openCreateForm = () => {
   router.push({ name: 'tahun-akademik-create' });
 };
 
 const editItem = (item) => {
-  router.push({ name: 'tahun-akademik-edit', params: { id: item.id } });
+  router.push({ name: 'tahun-akademik-edit', params: { id: item.id || item.idperiode } });
 };
 
 const confirmDelete = async (item) => {
-  if (confirm(`Apakah Anda yakin ingin menghapus tahun akademik "${item.tahun} - ${getSemesterLabel(item.semester)}"?`)) {
+  const nama = item.namaperiode || item.nama_tahun;
+  if (confirm(`Apakah Anda yakin ingin menghapus tahun akademik "${nama}"?`)) {
     try {
-      await deleteTahunAkademik(item.id);
+      await deleteTahunAkademik(item.id || item.idperiode);
       fetchTahunAkademiks(pagination.value.current_page);
     } catch (error) {
       console.error('Failed to delete tahun akademik:', error);

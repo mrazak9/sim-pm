@@ -21,8 +21,23 @@
       <!-- Form -->
       <form @submit.prevent="handleSubmit" class="p-6">
         <div class="space-y-6">
-          <!-- Name & Email -->
+          <!-- Username & Name -->
           <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div>
+              <label class="block text-sm font-medium text-gray-900 dark:text-white">
+                Username <span class="text-red-600">*</span>
+              </label>
+              <input
+                v-model="form.username"
+                type="text"
+                required
+                class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                :class="{ 'border-red-500': errors.username }"
+                placeholder="Masukkan username"
+              />
+              <p v-if="errors.username" class="mt-1 text-sm text-red-600">{{ errors.username[0] }}</p>
+            </div>
+
             <div>
               <label class="block text-sm font-medium text-gray-900 dark:text-white">
                 Nama Lengkap <span class="text-red-600">*</span>
@@ -37,21 +52,21 @@
               />
               <p v-if="errors.name" class="mt-1 text-sm text-red-600">{{ errors.name[0] }}</p>
             </div>
+          </div>
 
-            <div>
-              <label class="block text-sm font-medium text-gray-900 dark:text-white">
-                Email <span class="text-red-600">*</span>
-              </label>
-              <input
-                v-model="form.email"
-                type="email"
-                required
-                class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                :class="{ 'border-red-500': errors.email }"
-                placeholder="Masukkan email"
-              />
-              <p v-if="errors.email" class="mt-1 text-sm text-red-600">{{ errors.email[0] }}</p>
-            </div>
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium text-gray-900 dark:text-white">
+              Email
+            </label>
+            <input
+              v-model="form.email"
+              type="email"
+              class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              :class="{ 'border-red-500': errors.email }"
+              placeholder="Masukkan email (opsional)"
+            />
+            <p v-if="errors.email" class="mt-1 text-sm text-red-600">{{ errors.email[0] }}</p>
           </div>
 
           <!-- Password (only on create) -->
@@ -86,102 +101,22 @@
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Kosongkan jika tidak ingin mengubah password</p>
           </div>
 
-          <!-- NIP & NIDN -->
-          <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div>
-              <label class="block text-sm font-medium text-gray-900 dark:text-white">
-                NIP
-              </label>
-              <input
-                v-model="form.nip"
-                type="text"
-                class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                :class="{ 'border-red-500': errors.nip }"
-                placeholder="Masukkan NIP"
-              />
-              <p v-if="errors.nip" class="mt-1 text-sm text-red-600">{{ errors.nip[0] }}</p>
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-900 dark:text-white">
-                NIDN
-              </label>
-              <input
-                v-model="form.nidn"
-                type="text"
-                class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                :class="{ 'border-red-500': errors.nidn }"
-                placeholder="Masukkan NIDN"
-              />
-              <p v-if="errors.nidn" class="mt-1 text-sm text-red-600">{{ errors.nidn[0] }}</p>
-            </div>
-          </div>
-
-          <!-- Phone -->
+          <!-- Unit Kerja -->
           <div>
             <label class="block text-sm font-medium text-gray-900 dark:text-white">
-              Telepon
+              Unit Kerja
             </label>
-            <input
-              v-model="form.phone"
-              type="text"
+            <select
+              v-model="form.unit_kerja_id"
               class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              :class="{ 'border-red-500': errors.phone }"
-              placeholder="Masukkan nomor telepon"
-            />
-            <p v-if="errors.phone" class="mt-1 text-sm text-red-600">{{ errors.phone[0] }}</p>
-          </div>
-
-          <!-- Address -->
-          <div>
-            <label class="block text-sm font-medium text-gray-900 dark:text-white">
-              Alamat
-            </label>
-            <textarea
-              v-model="form.address"
-              rows="3"
-              class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              :class="{ 'border-red-500': errors.address }"
-              placeholder="Masukkan alamat lengkap"
-            ></textarea>
-            <p v-if="errors.address" class="mt-1 text-sm text-red-600">{{ errors.address[0] }}</p>
-          </div>
-
-          <!-- Unit Kerja & Jabatan -->
-          <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div>
-              <label class="block text-sm font-medium text-gray-900 dark:text-white">
-                Unit Kerja
-              </label>
-              <select
-                v-model="form.unit_kerja_id"
-                class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                :class="{ 'border-red-500': errors.unit_kerja_id }"
-              >
-                <option value="">Pilih Unit Kerja</option>
-                <option v-for="uk in unitKerjas" :key="uk.id" :value="uk.id">
-                  {{ uk.nama_unit }}
-                </option>
-              </select>
-              <p v-if="errors.unit_kerja_id" class="mt-1 text-sm text-red-600">{{ errors.unit_kerja_id[0] }}</p>
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-900 dark:text-white">
-                Jabatan
-              </label>
-              <select
-                v-model="form.jabatan_id"
-                class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                :class="{ 'border-red-500': errors.jabatan_id }"
-              >
-                <option value="">Pilih Jabatan</option>
-                <option v-for="jab in jabatans" :key="jab.id" :value="jab.id">
-                  {{ jab.nama_jabatan }}
-                </option>
-              </select>
-              <p v-if="errors.jabatan_id" class="mt-1 text-sm text-red-600">{{ errors.jabatan_id[0] }}</p>
-            </div>
+              :class="{ 'border-red-500': errors.unit_kerja_id }"
+            >
+              <option value="">Pilih Unit Kerja</option>
+              <option v-for="uk in unitKerjas" :key="uk.id" :value="uk.id">
+                {{ uk.namaunit || uk.nama_unit }}
+              </option>
+            </select>
+            <p v-if="errors.unit_kerja_id" class="mt-1 text-sm text-red-600">{{ errors.unit_kerja_id[0] }}</p>
           </div>
 
           <!-- Status Active -->
@@ -204,15 +139,15 @@
             <label class="block text-sm font-medium text-gray-900 dark:text-white">
               Role
             </label>
-            <div class="mt-2 space-y-2">
+            <div class="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
               <label v-for="role in roles" :key="role.id" class="flex items-center">
                 <input
                   type="checkbox"
-                  :value="role.name"
+                  :value="role.id"
                   v-model="form.roles"
                   class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700"
                 />
-                <span class="ml-2 text-sm text-gray-900 dark:text-white">{{ role.name }}</span>
+                <span class="ml-2 text-sm text-gray-900 dark:text-white">{{ role.display_name || role.name }} ({{ role.id }})</span>
               </label>
             </div>
             <p v-if="errors.roles" class="mt-1 text-sm text-red-600">{{ errors.roles[0] }}</p>
@@ -274,49 +209,43 @@ import { useMasterDataApi } from '@/composables/useMasterDataApi';
 const route = useRoute();
 const router = useRouter();
 
-const { getUser, createUser, updateUser, getRoles, loading } = useUserApi();
-const { getActiveUnitKerjas, getActiveJabatans } = useMasterDataApi();
+const { getUser, createUser, updateUser, getRoles, getUnitKerjas, loading } = useUserApi();
+const { getActiveUnitKerjas } = useMasterDataApi();
 
 const isEditMode = computed(() => !!route.params.id);
 
 const unitKerjas = ref([]);
-const jabatans = ref([]);
 const roles = ref([]);
 const errors = ref({});
 
 const form = ref({
+  username: '',
   name: '',
   email: '',
   password: '',
-  nip: '',
-  nidn: '',
-  phone: '',
-  address: '',
   unit_kerja_id: '',
-  jabatan_id: '',
   is_active: true,
   roles: [],
 });
 
 const fetchUnitKerjas = async () => {
   try {
-    const response = await getActiveUnitKerjas();
+    // Try legacy API first
+    const response = await getUnitKerjas();
     if (response.success) {
-      unitKerjas.value = response.data;
+      unitKerjas.value = response.data || [];
     }
   } catch (error) {
-    console.error('Failed to fetch unit kerja:', error);
-  }
-};
-
-const fetchJabatans = async () => {
-  try {
-    const response = await getActiveJabatans();
-    if (response.success) {
-      jabatans.value = response.data;
+    console.error('Failed to fetch unit kerja from legacy, trying master data:', error);
+    // Fallback to master data API
+    try {
+      const response = await getActiveUnitKerjas();
+      if (response.success) {
+        unitKerjas.value = response.data || [];
+      }
+    } catch (err) {
+      console.error('Failed to fetch unit kerja:', err);
     }
-  } catch (error) {
-    console.error('Failed to fetch jabatan:', error);
   }
 };
 
@@ -338,18 +267,16 @@ const loadUser = async () => {
     const response = await getUser(route.params.id);
     if (response.success) {
       const user = response.data;
+      // Use legacy_roles if available, otherwise use roles
+      const userRoles = user.legacy_roles || user.roles || [];
       form.value = {
+        username: user.username || '',
         name: user.name || '',
         email: user.email || '',
         password: '',
-        nip: user.nip || '',
-        nidn: user.nidn || '',
-        phone: user.phone || '',
-        address: user.address || '',
         unit_kerja_id: user.unit_kerja_id || '',
-        jabatan_id: user.jabatan_id || '',
         is_active: user.is_active || false,
-        roles: user.roles ? user.roles.map(r => r.name) : [],
+        roles: userRoles.map(r => r.id || r.name),
       };
     }
   } catch (error) {
@@ -365,13 +292,10 @@ const handleSubmit = async () => {
   try {
     const payload = { ...form.value };
 
-    // Convert empty strings to null for optional fields
-    if (!payload.nip) payload.nip = null;
-    if (!payload.nidn) payload.nidn = null;
-    if (!payload.phone) payload.phone = null;
-    if (!payload.address) payload.address = null;
-    if (!payload.unit_kerja_id) payload.unit_kerja_id = null;
-    if (!payload.jabatan_id) payload.jabatan_id = null;
+    // Set unit_code for role assignment
+    if (payload.unit_kerja_id) {
+      payload.unit_code = payload.unit_kerja_id;
+    }
 
     // Remove password if empty on edit mode
     if (isEditMode.value && !payload.password) {
@@ -400,7 +324,6 @@ const handleSubmit = async () => {
 
 onMounted(() => {
   fetchUnitKerjas();
-  fetchJabatans();
   fetchRoles();
   loadUser();
 });

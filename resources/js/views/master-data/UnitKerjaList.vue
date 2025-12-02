@@ -4,10 +4,21 @@
       <!-- Header -->
       <div class="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
         <div class="flex items-center justify-between">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-            Daftar Unit Kerja
-          </h3>
-          <button
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              Daftar Unit Kerja
+            </h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                <svg class="mr-1 h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                </svg>
+                Data dari Database Legacy (Read-Only)
+              </span>
+            </p>
+          </div>
+          <!-- Tombol tambah di-disable karena read-only -->
+          <!-- <button
             @click="openCreateForm"
             class="inline-flex items-center justify-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300"
           >
@@ -15,7 +26,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
             Tambah Unit Kerja
-          </button>
+          </button> -->
         </div>
       </div>
 
@@ -42,24 +53,6 @@
               <option value="0">Tidak Aktif</option>
             </select>
           </div>
-          <div>
-            <select
-              v-model="filters.jenis"
-              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-blue-500 dark:focus:ring-blue-500"
-              @change="fetchUnitKerjas"
-            >
-              <option value="">Semua Jenis</option>
-              <option value="universitas">Universitas</option>
-              <option value="fakultas">Fakultas</option>
-              <option value="jurusan">Jurusan</option>
-              <option value="prodi">Program Studi</option>
-              <option value="unit_pendukung">Unit Pendukung</option>
-              <option value="lembaga">Lembaga</option>
-              <option value="biro">Biro</option>
-              <option value="pusat">Pusat</option>
-              <option value="laboratorium">Laboratorium</option>
-            </select>
-          </div>
         </div>
       </div>
 
@@ -70,16 +63,15 @@
             <tr>
               <th scope="col" class="px-6 py-3">Kode</th>
               <th scope="col" class="px-6 py-3">Nama Unit Kerja</th>
-              <th scope="col" class="px-6 py-3">Jenis</th>
               <th scope="col" class="px-6 py-3">Parent</th>
-              <th scope="col" class="px-6 py-3">Email</th>
+              <th scope="col" class="px-6 py-3">Level</th>
               <th scope="col" class="px-6 py-3">Status</th>
-              <th scope="col" class="px-6 py-3">Aksi</th>
+              <!-- <th scope="col" class="px-6 py-3">Aksi</th> -->
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="7" class="px-6 py-8 text-center">
+              <td colspan="6" class="px-6 py-8 text-center">
                 <div class="flex items-center justify-center">
                   <svg class="h-8 w-8 animate-spin text-blue-600" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -89,7 +81,7 @@
               </td>
             </tr>
             <tr v-else-if="unitKerjas.length === 0">
-              <td colspan="7" class="px-6 py-8 text-center text-gray-900 dark:text-white">
+              <td colspan="6" class="px-6 py-8 text-center text-gray-900 dark:text-white">
                 Tidak ada data unit kerja
               </td>
             </tr>
@@ -101,16 +93,14 @@
                 <p class="font-medium text-gray-900 dark:text-white">{{ item.nama_unit || item.nama }}</p>
                 <p v-if="item.nama_singkat" class="text-xs text-gray-500 dark:text-gray-400">{{ item.nama_singkat }}</p>
               </td>
+     
+              <td class="px-6 py-4 text-gray-900 dark:text-white">
+                {{ item.parent?.nama_unit || item.parent?.namaunit || '-' }}
+              </td>
               <td class="px-6 py-4">
-                <span class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-                  {{ item.jenis_unit_label || getJenisLabel(item.jenis_unit || item.jenis) }}
+                <span class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                  Level {{ item.level ?? '-' }}
                 </span>
-              </td>
-              <td class="px-6 py-4 text-gray-900 dark:text-white">
-                {{ item.parent?.nama_unit || item.parent?.nama || '-' }}
-              </td>
-              <td class="px-6 py-4 text-gray-900 dark:text-white">
-                {{ item.email || '-' }}
               </td>
               <td class="px-6 py-4">
                 <span :class="[
@@ -122,7 +112,8 @@
                   {{ item.is_active ? 'Aktif' : 'Tidak Aktif' }}
                 </span>
               </td>
-              <td class="px-6 py-4">
+              <!-- Aksi di-disable karena read-only -->
+              <!-- <td class="px-6 py-4">
                 <div class="flex items-center gap-2">
                   <button
                     @click="editItem(item)"
@@ -143,7 +134,7 @@
                     </svg>
                   </button>
                 </div>
-              </td>
+              </td> -->
             </tr>
           </tbody>
         </table>

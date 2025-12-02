@@ -159,6 +159,13 @@ const routes = [
     component: () => import('@/views/master-data/TahunAkademikForm.vue'),
     meta: { requiresAuth: true },
   },
+  // Manajemen Representatif
+  {
+    path: '/master-data/manajemen-representatif',
+    name: 'manajemen-representatif-list',
+    component: () => import('@/views/master-data/ManajemenRepresentatifList.vue'),
+    meta: { requiresAuth: true },
+  },
   // Akreditasi Routes
   {
     path: '/akreditasi',
@@ -305,6 +312,50 @@ const routes = [
     path: '/dokumen/:id',
     name: 'document-detail',
     component: () => import('@/views/dokumen/DocumentDetail.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Usulan Dokumen Internal Routes
+  {
+    path: '/dokumen/usulan-internal',
+    name: 'usulan-dokumen-internal-list',
+    component: () => import('@/views/dokumen/UsulanDokumenInternalList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/dokumen/usulan-internal/create',
+    name: 'usulan-dokumen-internal-create',
+    component: () => import('@/views/dokumen/UsulanDokumenInternalForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/dokumen/usulan-internal/:id/edit',
+    name: 'usulan-dokumen-internal-edit',
+    component: () => import('@/views/dokumen/UsulanDokumenInternalForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/dokumen/usulan-internal/:id',
+    name: 'usulan-dokumen-internal-detail',
+    component: () => import('@/views/dokumen/UsulanDokumenInternalForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Usulan Dokumen Eksternal Routes
+  {
+    path: '/dokumen/usulan-eksternal',
+    name: 'usulan-dokumen-eksternal-list',
+    component: () => import('@/views/dokumen/UsulanDokumenEksternalList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/dokumen/usulan-eksternal/create',
+    name: 'usulan-dokumen-eksternal-create',
+    component: () => import('@/views/dokumen/UsulanDokumenEksternalForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/dokumen/usulan-eksternal/:id/edit',
+    name: 'usulan-dokumen-eksternal-edit',
+    component: () => import('@/views/dokumen/UsulanDokumenEksternalForm.vue'),
     meta: { requiresAuth: true },
   },
   // User Activity Dashboard

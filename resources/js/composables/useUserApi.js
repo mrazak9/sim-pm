@@ -150,17 +150,35 @@ export function useUserApi() {
   };
 
   /**
-   * Get all roles
+   * Get all legacy roles from gate.sc_role
    * @returns {Promise}
    */
   const getRoles = async () => {
     loading.value = true;
     error.value = null;
     try {
-      const response = await axios.get('/api/roles');
+      const response = await axios.get('/api/users/legacy-roles');
       return response.data;
     } catch (err) {
       error.value = err.response?.data?.message || 'Failed to fetch roles';
+      throw err;
+    } finally {
+      loading.value = false;
+    }
+  };
+
+  /**
+   * Get all unit kerjas for dropdown
+   * @returns {Promise}
+   */
+  const getUnitKerjas = async () => {
+    loading.value = true;
+    error.value = null;
+    try {
+      const response = await axios.get('/api/users/unit-kerjas');
+      return response.data;
+    } catch (err) {
+      error.value = err.response?.data?.message || 'Failed to fetch unit kerjas';
       throw err;
     } finally {
       loading.value = false;
@@ -338,6 +356,7 @@ export function useUserApi() {
     assignPermissions,
     getRoles,
     getPermissions,
+    getUnitKerjas,
     // Statistics
     getUserStatistics,
     getUsersByRole,

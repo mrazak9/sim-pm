@@ -5,7 +5,6 @@ namespace App\Repositories;
 use App\Models\TahunAkademik;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use Carbon\Carbon;
 
 class TahunAkademikRepository
 {
@@ -21,33 +20,32 @@ class TahunAkademikRepository
      */
     public function getAll(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $query = $this->model->query();
+        $query = $this->model->newQuery();
 
-        if (isset($filters['is_active'])) {
-            $query->where('is_active', $filters['is_active']);
+        // Filter by semester
+        if (isset($filters['semester']) && $filters['semester']) {
+            $query->bySemester($filters['semester']);
         }
 
-        if (isset($filters['semester'])) {
-            $query->where('semester', $filters['semester']);
+        // Filter by tahun
+        if (isset($filters['tahun']) && $filters['tahun']) {
+            $query->byTahun($filters['tahun']);
         }
 
-        if (isset($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function($q) use ($search) {
-                $q->where('nama_tahun', 'LIKE', "%{$search}%")
-                  ->orWhere('kode_tahun', 'LIKE', "%{$search}%");
-            });
+        // Search
+        if (isset($filters['search']) && $filters['search']) {
+            $query->search($filters['search']);
         }
 
-        return $query->orderByDesc('tanggal_mulai')->paginate($perPage);
+        return $query->orderByDesc('idperiode')->paginate($perPage);
     }
 
     /**
-     * Find tahun akademik by ID
+     * Find tahun akademik by ID (idperiode)
      */
     public function findById(string $id): ?TahunAkademik
     {
-        return $this->model->find($id);
+        return $this->model->where('idperiode', $id)->first();
     }
 
     /**
@@ -55,7 +53,15 @@ class TahunAkademikRepository
      */
     public function create(array $data): TahunAkademik
     {
-        return $this->model->create($data);
+        $tahunAkademik = new TahunAkademik();
+        $tahunAkademik->idperiode = $data['kode_tahun'] ?? $data['idperiode'];
+        $tahunAkademik->namaperiode = $data['nama_tahun'] ?? $data['namaperiode'];
+        $tahunAkademik->t_username = $data['t_username'] ?? auth()->user()?->username ?? 'system';
+        $tahunAkademik->t_ipaddress = request()->ip() ?? '127.0.0.1';
+        $tahunAkademik->t_updatetime = now()->format('Y-m-d H:i:s');
+        $tahunAkademik->save();
+
+        return $tahunAkademik;
     }
 
     /**
@@ -63,7 +69,18 @@ class TahunAkademikRepository
      */
     public function update(TahunAkademik $tahunAkademik, array $data): TahunAkademik
     {
-        $tahunAkademik->update($data);
+        if (isset($data['nama_tahun'])) {
+            $tahunAkademik->namaperiode = $data['nama_tahun'];
+        }
+        if (isset($data['namaperiode'])) {
+            $tahunAkademik->namaperiode = $data['namaperiode'];
+        }
+
+        $tahunAkademik->t_username = $data['t_username'] ?? auth()->user()?->username ?? 'system';
+        $tahunAkademik->t_ipaddress = request()->ip() ?? '127.0.0.1';
+        $tahunAkademik->t_updatetime = now()->format('Y-m-d H:i:s');
+        $tahunAkademik->save();
+
         return $tahunAkademik->fresh();
     }
 
@@ -76,40 +93,45 @@ class TahunAkademikRepository
     }
 
     /**
-     * Check if kode_tahun already exists
+     * Check if kode_tahun (idperiode) already exists
      */
     public function kodeExists(string $kode, ?string $exceptId = null): bool
     {
-        $query = $this->model->where('kode_tahun', $kode);
+        $query = $this->model->where('idperiode', $kode);
 
         if ($exceptId) {
-            $query->where('id', '!=', $exceptId);
+            $query->where('idperiode', '!=', $exceptId);
         }
 
         return $query->exists();
     }
 
     /**
-     * Get all active tahun akademik
+     * Get all tahun akademik (legacy tidak punya is_active, return semua)
      */
     public function getActive(): Collection
     {
-        return $this->model->where('is_active', true)
-            ->orderByDesc('tanggal_mulai')
-            ->get();
+        return $this->model->orderByDesc('idperiode')->get();
     }
 
     /**
-     * Get current tahun akademik
+     * Get current tahun akademik (approximate based on current date)
      */
     public function getCurrent(): ?TahunAkademik
     {
-        $now = Carbon::now();
+        $currentYear = date('Y');
+        $currentMonth = (int) date('m');
 
-        return $this->model->where('is_active', true)
-            ->where('tanggal_mulai', '<=', $now)
-            ->where('tanggal_selesai', '>=', $now)
-            ->first();
+        // Determine current semester based on month
+        if ($currentMonth >= 8 && $currentMonth <= 12) {
+            $expectedCode = $currentYear . '1'; // Gasal
+        } elseif ($currentMonth >= 2 && $currentMonth <= 7) {
+            $expectedCode = ($currentYear - 1) . '2'; // Genap
+        } else {
+            $expectedCode = ($currentYear - 1) . '3'; // Pendek
+        }
+
+        return $this->model->where('idperiode', $expectedCode)->first();
     }
 
     /**
@@ -117,12 +139,19 @@ class TahunAkademikRepository
      */
     public function getUpcoming(): ?TahunAkademik
     {
-        $now = Carbon::now();
+        $currentYear = date('Y');
+        $currentMonth = (int) date('m');
 
-        return $this->model->where('is_active', true)
-            ->where('tanggal_mulai', '>', $now)
-            ->orderBy('tanggal_mulai')
-            ->first();
+        // Determine next semester
+        if ($currentMonth >= 8 && $currentMonth <= 12) {
+            $nextCode = $currentYear . '2'; // Next is Genap
+        } elseif ($currentMonth >= 2 && $currentMonth <= 7) {
+            $nextCode = $currentYear . '1'; // Next is Gasal
+        } else {
+            $nextCode = ($currentYear - 1) . '2'; // Next is Genap
+        }
+
+        return $this->model->where('idperiode', $nextCode)->first();
     }
 
     /**
@@ -130,31 +159,9 @@ class TahunAkademikRepository
      */
     public function getBySemester(string $semester): Collection
     {
-        return $this->model->where('semester', $semester)
-            ->where('is_active', true)
-            ->orderByDesc('tanggal_mulai')
+        return $this->model->bySemester($semester)
+            ->orderByDesc('idperiode')
             ->get();
-    }
-
-    /**
-     * Check if dates overlap with existing tahun akademik
-     */
-    public function hasOverlap(string $tanggalMulai, string $tanggalSelesai, ?string $exceptId = null): bool
-    {
-        $query = $this->model->where(function($q) use ($tanggalMulai, $tanggalSelesai) {
-            $q->whereBetween('tanggal_mulai', [$tanggalMulai, $tanggalSelesai])
-              ->orWhereBetween('tanggal_selesai', [$tanggalMulai, $tanggalSelesai])
-              ->orWhere(function($q2) use ($tanggalMulai, $tanggalSelesai) {
-                  $q2->where('tanggal_mulai', '<=', $tanggalMulai)
-                     ->where('tanggal_selesai', '>=', $tanggalSelesai);
-              });
-        });
-
-        if ($exceptId) {
-            $query->where('id', '!=', $exceptId);
-        }
-
-        return $query->exists();
     }
 
     /**
@@ -162,20 +169,35 @@ class TahunAkademikRepository
      */
     public function getStatistics(): array
     {
-        $now = Carbon::now();
+        $total = $this->model->count();
+
+        // Count by semester
+        $gasal = $this->model->where('idperiode', 'LIKE', '%1')->count();
+        $genap = $this->model->where('idperiode', 'LIKE', '%2')->count();
+        $pendek = $this->model->where('idperiode', 'LIKE', '%3')->count();
 
         return [
-            'total' => $this->model->count(),
-            'active' => $this->model->where('is_active', true)->count(),
-            'inactive' => $this->model->where('is_active', false)->count(),
-            'current' => $this->model->where('is_active', true)
-                ->where('tanggal_mulai', '<=', $now)
-                ->where('tanggal_selesai', '>=', $now)
-                ->count(),
-            'by_semester' => $this->model->selectRaw('semester, COUNT(*) as count')
-                ->groupBy('semester')
-                ->pluck('count', 'semester')
-                ->toArray(),
+            'total' => $total,
+            'active' => $total, // Legacy tidak punya is_active
+            'inactive' => 0,
+            'current' => $this->getCurrent() ? 1 : 0,
+            'by_semester' => [
+                'Gasal' => $gasal,
+                'Genap' => $genap,
+                'Pendek' => $pendek,
+            ],
         ];
+    }
+
+    /**
+     * Get distinct years
+     */
+    public function getDistinctYears(): array
+    {
+        return $this->model
+            ->selectRaw("DISTINCT LEFT(idperiode, 4) as tahun")
+            ->orderByDesc('tahun')
+            ->pluck('tahun')
+            ->toArray();
     }
 }

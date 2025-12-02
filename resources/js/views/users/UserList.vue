@@ -58,7 +58,7 @@
               @change="fetchUsers()"
             >
               <option value="">Semua Role</option>
-              <option v-for="role in roles" :key="role.id" :value="role.name">{{ role.name }}</option>
+              <option v-for="role in roles" :key="role.id" :value="role.id">{{ role.display_name || role.name }} ({{ role.id }})</option>
             </select>
           </div>
           <div>
@@ -79,7 +79,7 @@
               @change="fetchUsers()"
             >
               <option value="">Semua Unit Kerja</option>
-              <option v-for="uk in unitKerjas" :key="uk.id" :value="uk.id">{{ uk.nama_unit || uk.nama }}</option>
+              <option v-for="uk in unitKerjas" :key="uk.id" :value="uk.id">{{ uk.namaunit || uk.nama_unit || uk.label }}</option>
             </select>
           </div>
         </div>
@@ -132,7 +132,7 @@
                 <p v-if="!user.nip && !user.nidn">-</p>
               </td>
               <td class="px-6 py-4 text-gray-900 dark:text-white">
-                {{ user.unit_kerja?.nama_unit || user.unit_kerja?.nama || '-' }}
+                {{ user.unit_kerja?.namaunit || user.unit_kerja?.nama_unit || user.unit_kerja?.nama || '-' }}
               </td>
               <td class="px-6 py-4 text-gray-900 dark:text-white">
                 {{ user.jabatan?.nama_jabatan || user.jabatan?.nama || '-' }}
@@ -140,13 +140,14 @@
               <td class="px-6 py-4">
                 <div class="flex flex-wrap gap-1">
                   <span
-                    v-for="role in user.roles"
+                    v-for="role in (user.legacy_roles || user.roles)"
                     :key="role.id"
                     class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+                    :title="role.display_name"
                   >
-                    {{ role.name }}
+                    {{ role.id || role.name }}
                   </span>
-                  <span v-if="!user.roles || user.roles.length === 0" class="text-gray-500 dark:text-gray-400">-</span>
+                  <span v-if="(!user.legacy_roles || user.legacy_roles.length === 0) && (!user.roles || user.roles.length === 0)" class="text-gray-500 dark:text-gray-400">-</span>
                 </div>
               </td>
               <td class="px-6 py-4">
@@ -257,15 +258,15 @@
             </svg>
           </button>
         </div>
-        <div class="space-y-2">
+        <div class="max-h-64 space-y-2 overflow-y-auto">
           <label v-for="role in roles" :key="role.id" class="flex items-center">
             <input
               type="checkbox"
-              :value="role.name"
+              :value="role.id"
               v-model="selectedRoles"
               class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700"
             />
-            <span class="ml-2 text-sm text-gray-900 dark:text-white">{{ role.name }}</span>
+            <span class="ml-2 text-sm text-gray-900 dark:text-white">{{ role.display_name || role.name }} ({{ role.id }})</span>
           </label>
         </div>
         <div class="mt-6 flex justify-end gap-3">
@@ -297,8 +298,8 @@ import { useMasterDataApi } from '@/composables/useMasterDataApi';
 
 const router = useRouter();
 
-const { getUsers, getUserStatistics, deleteUser, toggleUserActive, assignRoles, getRoles, loading } = useUserApi();
-const { getActiveUnitKerjas } = useMasterDataApi();
+const { getUsers, getUserStatistics, deleteUser, toggleUserActive, assignRoles, getRoles, getUnitKerjas, loading } = useUserApi();
+const { getActiveUnitKerjas } = useMasterDataApi(); // Fallback
 
 const users = ref([]);
 const statistics = ref(null);
@@ -400,14 +401,24 @@ const fetchRoles = async () => {
 
 const fetchUnitKerjas = async () => {
   try {
-    const response = await getActiveUnitKerjas();
+    // Try legacy API first
+    const response = await getUnitKerjas();
     console.log('Unit Kerja API Response:', response);
     if (response.success) {
       unitKerjas.value = response.data || [];
       console.log('Unit Kerjas loaded:', unitKerjas.value.length, 'items');
     }
   } catch (error) {
-    console.error('Failed to fetch unit kerja:', error);
+    console.error('Failed to fetch unit kerja from legacy, trying master data:', error);
+    // Fallback to master data API
+    try {
+      const response = await getActiveUnitKerjas();
+      if (response.success) {
+        unitKerjas.value = response.data || [];
+      }
+    } catch (err) {
+      console.error('Failed to fetch unit kerja:', err);
+    }
   }
 };
 
@@ -435,7 +446,9 @@ const toggleActive = async (user) => {
 
 const openRolesModal = (user) => {
   selectedUser.value = user;
-  selectedRoles.value = user.roles ? user.roles.map(r => r.name) : [];
+  // Use legacy_roles if available, otherwise use roles
+  const userRoles = user.legacy_roles || user.roles || [];
+  selectedRoles.value = userRoles.map(r => r.id || r.name);
   showRolesModal.value = true;
 };
 

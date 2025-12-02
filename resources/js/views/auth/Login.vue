@@ -23,24 +23,24 @@
                 Sign In
               </h1>
               <p class="text-sm text-gray-500">
-                Masukkan email dan password untuk masuk!
+                Masukkan username/email dan password untuk masuk!
               </p>
             </div>
 
             <!-- Login Form -->
             <form @submit.prevent="handleLogin" class="space-y-6">
-              <!-- Email Input -->
+              <!-- Username/Email Input -->
               <div>
                 <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Email
+                  Username / Email
                 </label>
                 <input
                   id="email"
                   v-model="form.email"
-                  type="email"
+                  type="text"
                   required
                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-colors"
-                  placeholder="nama@email.com"
+                  placeholder="username atau email"
                 />
               </div>
 
@@ -79,10 +79,11 @@
             <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-800">
               <p class="text-xs text-gray-500 text-center mb-2">Demo Credentials:</p>
               <div class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
-                <p class="text-center"><strong>Super Admin:</strong> admin@sim-pm.test / password</p>
-                <p class="text-center"><strong>Admin:</strong> demo@sim-pm.test / password</p>
-                <p class="text-center"><strong>User:</strong> user@sim-pm.test / password</p>
+                <p class="text-center"><strong>User:</strong> astrid / 123456</p>
               </div>
+              <p class="text-xs text-gray-400 text-center mt-2">
+                Gunakan username atau email untuk login
+              </p>
             </div>
           </div>
         </div>
@@ -131,7 +132,7 @@ const handleLogin = async () => {
     if (result.success) {
       router.push('/');
     } else {
-      error.value = result.message || 'Login gagal. Periksa email dan password Anda.';
+      error.value = result.message || 'Login gagal. Periksa username/email dan password Anda.';
     }
   } catch (err) {
     error.value = 'Terjadi kesalahan saat login';

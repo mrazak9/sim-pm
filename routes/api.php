@@ -35,6 +35,8 @@ use App\Http\Controllers\Api\RTMActionItemController;
 use App\Http\Controllers\Api\SurveyController;
 use App\Http\Controllers\Api\SurveyQuestionController;
 use App\Http\Controllers\Api\SurveyResponseController;
+use App\Http\Controllers\Api\UsulanDokumenController;
+use App\Http\Controllers\Api\ManajemenRepresentatifController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -101,6 +103,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // User Management Routes
     Route::get('users/statistics', [UserController::class, 'statistics']);
+    Route::get('users/legacy-roles', [UserController::class, 'roles']); // Legacy roles
+    Route::get('users/unit-kerjas', [UserController::class, 'unitKerjas']); // Unit kerja for dropdown
     Route::apiResource('users', UserController::class);
     Route::post('users/{id}/assign-roles', [UserController::class, 'assignRoles']);
     Route::post('users/{id}/assign-permissions', [UserController::class, 'assignPermissions']);
@@ -364,4 +368,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('survey-responses/my-responses', [SurveyResponseController::class, 'myResponses']);
     Route::post('survey-responses/{id}/submit', [SurveyResponseController::class, 'submit']);
     Route::apiResource('survey-responses', SurveyResponseController::class)->except(['index', 'store']);
+
+    // Usulan Dokumen Routes
+    Route::get('usulan-dokumen/jenis-dokumen', [UsulanDokumenController::class, 'jenisDokumen']);
+    Route::get('usulan-dokumen/statistics', [UsulanDokumenController::class, 'statistics']);
+    Route::get('usulan-dokumen/manajemen-representatif', [UsulanDokumenController::class, 'manajemenRepresentatif']);
+    Route::get('usulan-dokumen/current-user-info', [UsulanDokumenController::class, 'currentUserInfo']);
+    Route::get('usulan-dokumen/unit-kerja', [UsulanDokumenController::class, 'unitKerja']);
+    Route::post('usulan-dokumen/{id}/approve', [UsulanDokumenController::class, 'approve']);
+    Route::post('usulan-dokumen/{id}/reject', [UsulanDokumenController::class, 'reject']);
+    Route::apiResource('usulan-dokumen', UsulanDokumenController::class);
+
+    // Manajemen Representatif Routes
+    Route::get('manajemen-representatif/active', [ManajemenRepresentatifController::class, 'active']);
+    Route::post('manajemen-representatif/{id}/toggle-active', [ManajemenRepresentatifController::class, 'toggleActive']);
+    Route::get('manajemen-representatif/{id}/download-sk', [ManajemenRepresentatifController::class, 'downloadSk']);
+    Route::delete('manajemen-representatif/{id}/delete-sk', [ManajemenRepresentatifController::class, 'deleteSk']);
+    Route::apiResource('manajemen-representatif', ManajemenRepresentatifController::class);
 });

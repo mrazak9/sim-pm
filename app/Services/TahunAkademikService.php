@@ -39,26 +39,19 @@ class TahunAkademikService
      */
     public function createTahunAkademik(array $data): TahunAkademik
     {
-        DB::beginTransaction();
         try {
             // Check if kode already exists
-            if ($this->repository->kodeExists($data['kode_tahun'])) {
+            $kode = $data['kode_tahun'] ?? $data['idperiode'] ?? null;
+            if ($kode && $this->repository->kodeExists($kode)) {
                 throw new \Exception('Kode Tahun Akademik sudah digunakan');
-            }
-
-            // Check for date overlap
-            if ($this->repository->hasOverlap($data['tanggal_mulai'], $data['tanggal_selesai'])) {
-                throw new \Exception('Periode tahun akademik tumpang tindih dengan periode yang sudah ada');
             }
 
             $tahunAkademik = $this->repository->create($data);
 
-            DB::commit();
-            Log::info('Tahun Akademik created successfully', ['tahun_akademik_id' => $tahunAkademik->id]);
+            Log::info('Tahun Akademik created successfully', ['idperiode' => $tahunAkademik->idperiode]);
 
             return $tahunAkademik;
         } catch (\Exception $e) {
-            DB::rollBack();
             Log::error('Failed to create Tahun Akademik', [
                 'error' => $e->getMessage(),
                 'data' => $data
@@ -72,7 +65,6 @@ class TahunAkademikService
      */
     public function updateTahunAkademik(string $id, array $data): TahunAkademik
     {
-        DB::beginTransaction();
         try {
             $tahunAkademik = $this->repository->findById($id);
 
@@ -80,27 +72,15 @@ class TahunAkademikService
                 throw new \Exception('Tahun Akademik tidak ditemukan');
             }
 
-            // Check if kode already exists (except current record)
-            if ($this->repository->kodeExists($data['kode_tahun'], $id)) {
-                throw new \Exception('Kode Tahun Akademik sudah digunakan');
-            }
-
-            // Check for date overlap (except current record)
-            if ($this->repository->hasOverlap($data['tanggal_mulai'], $data['tanggal_selesai'], $id)) {
-                throw new \Exception('Periode tahun akademik tumpang tindih dengan periode yang sudah ada');
-            }
-
             $tahunAkademik = $this->repository->update($tahunAkademik, $data);
 
-            DB::commit();
-            Log::info('Tahun Akademik updated successfully', ['tahun_akademik_id' => $id]);
+            Log::info('Tahun Akademik updated successfully', ['idperiode' => $id]);
 
             return $tahunAkademik;
         } catch (\Exception $e) {
-            DB::rollBack();
             Log::error('Failed to update Tahun Akademik', [
                 'error' => $e->getMessage(),
-                'tahun_akademik_id' => $id
+                'idperiode' => $id
             ]);
             throw $e;
         }
@@ -111,7 +91,6 @@ class TahunAkademikService
      */
     public function deleteTahunAkademik(string $id): void
     {
-        DB::beginTransaction();
         try {
             $tahunAkademik = $this->repository->findById($id);
 
@@ -121,20 +100,18 @@ class TahunAkademikService
 
             $this->repository->delete($tahunAkademik);
 
-            DB::commit();
-            Log::info('Tahun Akademik deleted successfully', ['tahun_akademik_id' => $id]);
+            Log::info('Tahun Akademik deleted successfully', ['idperiode' => $id]);
         } catch (\Exception $e) {
-            DB::rollBack();
             Log::error('Failed to delete Tahun Akademik', [
                 'error' => $e->getMessage(),
-                'tahun_akademik_id' => $id
+                'idperiode' => $id
             ]);
             throw $e;
         }
     }
 
     /**
-     * Get active tahun akademik
+     * Get active tahun akademik (all for legacy)
      */
     public function getActiveTahunAkademik(): Collection
     {
@@ -174,36 +151,27 @@ class TahunAkademikService
     }
 
     /**
-     * Toggle active status
+     * Toggle active status - Not supported in legacy (no is_active field)
      */
     public function toggleActiveStatus(string $id): TahunAkademik
     {
-        DB::beginTransaction();
-        try {
-            $tahunAkademik = $this->repository->findById($id);
+        $tahunAkademik = $this->repository->findById($id);
 
-            if (!$tahunAkademik) {
-                throw new \Exception('Tahun Akademik tidak ditemukan');
-            }
-
-            $tahunAkademik = $this->repository->update($tahunAkademik, [
-                'is_active' => !$tahunAkademik->is_active
-            ]);
-
-            DB::commit();
-            Log::info('Tahun Akademik status toggled', [
-                'tahun_akademik_id' => $id,
-                'new_status' => $tahunAkademik->is_active
-            ]);
-
-            return $tahunAkademik;
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Failed to toggle Tahun Akademik status', [
-                'error' => $e->getMessage(),
-                'tahun_akademik_id' => $id
-            ]);
-            throw $e;
+        if (!$tahunAkademik) {
+            throw new \Exception('Tahun Akademik tidak ditemukan');
         }
+
+        // Legacy tidak punya is_active, return as-is
+        Log::info('Toggle active not supported for legacy', ['idperiode' => $id]);
+
+        return $tahunAkademik;
+    }
+
+    /**
+     * Get distinct years for filter dropdown
+     */
+    public function getDistinctYears(): array
+    {
+        return $this->repository->getDistinctYears();
     }
 }

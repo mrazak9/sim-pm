@@ -22,31 +22,33 @@ class UnitKerjaRepository
     {
         $query = $this->model->with(['parent', 'children']);
 
-        if (isset($filters['is_active'])) {
-            $query->where('is_active', $filters['is_active']);
-        }
+        // Filter is_active - SKIP karena tidak ada field status aktif di legacy
+        // Semua data dianggap aktif
 
-        if (isset($filters['jenis_unit'])) {
-            $query->where('jenis_unit', $filters['jenis_unit']);
-        }
+        // Filter jenis_unit - SKIP karena tidak ada field jenis di legacy
+        // Frontend bisa filter berdasarkan level jika perlu
 
+        // Filter parent_id menggunakan field legacy 'kodeunitparent'
         if (isset($filters['parent_id'])) {
-            $query->where('parent_id', $filters['parent_id']);
+            $query->where('kodeunitparent', $filters['parent_id']);
         }
 
+        // Search menggunakan field legacy
         if (isset($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function($q) use ($search) {
-                $q->where('nama_unit', 'LIKE', "%{$search}%")
-                  ->orWhere('kode_unit', 'LIKE', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('namaunit', 'LIKE', "%{$search}%")
+                    ->orWhere('kodeunit', 'LIKE', "%{$search}%")
+                    ->orWhere('namasingkat', 'LIKE', "%{$search}%");
             });
         }
 
-        return $query->orderBy('nama_unit')->paginate($perPage);
+        // Order by menggunakan field legacy 'namaunit'
+        return $query->orderBy('namaunit')->paginate($perPage);
     }
 
     /**
-     * Find unit kerja by ID
+     * Find unit kerja by ID (kodeunit adalah PK)
      */
     public function findById(string $id, array $with = []): ?UnitKerja
     {
@@ -56,7 +58,8 @@ class UnitKerjaRepository
             $query->with($with);
         }
 
-        return $query->find($id);
+        // Cari berdasarkan kodeunit (PK)
+        return $query->where('kodeunit', $id)->first();
     }
 
     /**
@@ -85,14 +88,14 @@ class UnitKerjaRepository
     }
 
     /**
-     * Check if kode_unit already exists
+     * Check if kode_unit already exists (menggunakan kodeunit sebagai PK)
      */
     public function kodeExists(string $kode, ?string $exceptId = null): bool
     {
-        $query = $this->model->where('kode_unit', $kode);
+        $query = $this->model->where('kodeunit', $kode);
 
         if ($exceptId) {
-            $query->where('id', '!=', $exceptId);
+            $query->where('kodeunit', '!=', $exceptId);
         }
 
         return $query->exists();
@@ -100,68 +103,76 @@ class UnitKerjaRepository
 
     /**
      * Get all active unit kerja
+     * Semua data dianggap aktif karena tidak ada field status di legacy
      */
     public function getActive(): Collection
     {
-        return $this->model->where('is_active', true)
-            ->orderBy('nama_unit')
-            ->get();
+        return $this->model->orderBy('namaunit')->get();
     }
 
     /**
      * Get unit kerja by jenis
+     * Filter berdasarkan level karena tidak ada field jenis di legacy
      */
     public function getByJenis(string $jenis): Collection
     {
-        return $this->model->where('jenis_unit', $jenis)
-            ->where('is_active', true)
-            ->orderBy('nama_unit')
-            ->get();
+        $query = $this->model->newQuery();
+
+        // Filter berdasarkan level
+        if ($jenis === 'universitas') {
+            $query->where('level', 0);
+        } elseif ($jenis === 'fakultas') {
+            $query->where('level', 1);
+        }
+        // Tambahkan filter lain jika perlu berdasarkan level
+
+        return $query->orderBy('namaunit')->get();
     }
 
     /**
-     * Get root units (no parent)
+     * Get root units (no parent) - menggunakan kodeunitparent
      */
     public function getRootUnits(): Collection
     {
-        return $this->model->whereNull('parent_id')
-            ->where('is_active', true)
+        return $this->model->where(function ($q) {
+            $q->whereNull('kodeunitparent')
+                ->orWhere('kodeunitparent', '');
+        })
             ->with('children')
-            ->orderBy('nama_unit')
+            ->orderBy('namaunit')
             ->get();
     }
 
     /**
-     * Get children of a unit
+     * Get children of a unit - menggunakan kodeunitparent
      */
     public function getChildren(string $parentId): Collection
     {
-        return $this->model->where('parent_id', $parentId)
-            ->where('is_active', true)
-            ->orderBy('nama_unit')
+        return $this->model->where('kodeunitparent', $parentId)
+            ->orderBy('namaunit')
             ->get();
     }
 
     /**
-     * Check if unit has children
+     * Check if unit has children - menggunakan kodeunitparent
      */
     public function hasChildren(string $id): bool
     {
-        return $this->model->where('parent_id', $id)->exists();
+        return $this->model->where('kodeunitparent', $id)->exists();
     }
 
     /**
-     * Get statistics
+     * Get statistics - menggunakan field legacy
      */
     public function getStatistics(): array
     {
         return [
             'total' => $this->model->count(),
-            'active' => $this->model->where('is_active', true)->count(),
-            'inactive' => $this->model->where('is_active', false)->count(),
-            'by_jenis' => $this->model->selectRaw('jenis_unit, COUNT(*) as count')
-                ->groupBy('jenis_unit')
-                ->pluck('count', 'jenis_unit')
+            'active' => $this->model->count(), // Semua dianggap aktif
+            'inactive' => 0, // Tidak ada inactive
+            'by_level' => $this->model->selectRaw('level, COUNT(*) as count')
+                ->groupBy('level')
+                ->pluck('count', 'level')
                 ->toArray(),
         ];
     }

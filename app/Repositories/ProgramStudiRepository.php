@@ -22,35 +22,42 @@ class ProgramStudiRepository
     {
         $query = $this->model->with(['unitKerja']);
 
+        // Filter is_active menggunakan field legacy 'statusbuka'
         if (isset($filters['is_active'])) {
-            $query->where('is_active', $filters['is_active']);
+            $query->where('statusbuka', $filters['is_active'] ? 'Y' : 'N');
         }
 
+        // Filter jenjang menggunakan field legacy 'kode_jenjang_studi'
         if (isset($filters['jenjang'])) {
-            $query->where('jenjang', $filters['jenjang']);
+            $query->where('kode_jenjang_studi', $filters['jenjang']);
         }
 
+        // Filter unit_kerja_id menggunakan field legacy 'kodeunit'
         if (isset($filters['unit_kerja_id'])) {
-            $query->where('unit_kerja_id', $filters['unit_kerja_id']);
+            $query->where('kodeunit', $filters['unit_kerja_id']);
         }
 
+        // Filter akreditasi menggunakan field legacy 'statusakreditasi'
         if (isset($filters['akreditasi'])) {
-            $query->where('akreditasi', $filters['akreditasi']);
+            $query->where('statusakreditasi', 'LIKE', "%{$filters['akreditasi']}%");
         }
 
+        // Search menggunakan field legacy
         if (isset($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function($q) use ($search) {
-                $q->where('nama_prodi', 'LIKE', "%{$search}%")
-                  ->orWhere('kode_prodi', 'LIKE', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_program_studi', 'LIKE', "%{$search}%")
+                    ->orWhere('epskodeprodi', 'LIKE', "%{$search}%")
+                    ->orWhere('gelar', 'LIKE', "%{$search}%");
             });
         }
 
-        return $query->orderBy('nama_prodi')->paginate($perPage);
+        // Order by menggunakan field legacy 'nama_program_studi'
+        return $query->orderBy('nama_program_studi')->paginate($perPage);
     }
 
     /**
-     * Find program studi by ID
+     * Find program studi by ID (epskodeprodi adalah PK)
      */
     public function findById(string $id, array $with = []): ?ProgramStudi
     {
@@ -60,7 +67,8 @@ class ProgramStudiRepository
             $query->with($with);
         }
 
-        return $query->find($id);
+        // Cari berdasarkan epskodeprodi (PK)
+        return $query->where('epskodeprodi', $id)->first();
     }
 
     /**
@@ -89,82 +97,82 @@ class ProgramStudiRepository
     }
 
     /**
-     * Check if kode_prodi already exists
+     * Check if kode_prodi already exists (menggunakan epskodeprodi)
      */
     public function kodeExists(string $kode, ?string $exceptId = null): bool
     {
-        $query = $this->model->where('kode_prodi', $kode);
+        $query = $this->model->where('epskodeprodi', $kode);
 
         if ($exceptId) {
-            $query->where('id', '!=', $exceptId);
+            $query->where('epskodeprodi', '!=', $exceptId);
         }
 
         return $query->exists();
     }
 
     /**
-     * Get all active program studi
+     * Get all active program studi (menggunakan statusbuka)
      */
     public function getActive(): Collection
     {
-        return $this->model->where('is_active', true)
+        return $this->model->where('statusbuka', 'Y')
             ->with('unitKerja')
-            ->orderBy('nama_prodi')
+            ->orderBy('nama_program_studi')
             ->get();
     }
 
     /**
-     * Get program studi by jenjang
+     * Get program studi by jenjang (menggunakan kode_jenjang_studi)
      */
     public function getByJenjang(string $jenjang): Collection
     {
-        return $this->model->where('jenjang', $jenjang)
-            ->where('is_active', true)
+        return $this->model->where('kode_jenjang_studi', $jenjang)
+            ->where('statusbuka', 'Y')
             ->with('unitKerja')
-            ->orderBy('nama_prodi')
+            ->orderBy('nama_program_studi')
             ->get();
     }
 
     /**
-     * Get program studi by unit kerja
+     * Get program studi by unit kerja (menggunakan kodeunit)
      */
     public function getByUnitKerja(string $unitKerjaId): Collection
     {
-        return $this->model->where('unit_kerja_id', $unitKerjaId)
-            ->where('is_active', true)
-            ->orderBy('nama_prodi')
+        return $this->model->where('kodeunit', $unitKerjaId)
+            ->where('statusbuka', 'Y')
+            ->orderBy('nama_program_studi')
             ->get();
     }
 
     /**
-     * Get program studi by akreditasi
+     * Get program studi by akreditasi (menggunakan statusakreditasi)
      */
     public function getByAkreditasi(string $akreditasi): Collection
     {
-        return $this->model->where('akreditasi', $akreditasi)
-            ->where('is_active', true)
+        return $this->model->where('statusakreditasi', $akreditasi)
+            ->where('statusbuka', 'Y')
             ->with('unitKerja')
-            ->orderBy('nama_prodi')
+            ->orderBy('nama_program_studi')
             ->get();
     }
 
     /**
-     * Get statistics
+     * Get statistics - menggunakan field legacy
      */
     public function getStatistics(): array
     {
         return [
             'total' => $this->model->count(),
-            'active' => $this->model->where('is_active', true)->count(),
-            'inactive' => $this->model->where('is_active', false)->count(),
-            'by_jenjang' => $this->model->selectRaw('jenjang, COUNT(*) as count')
-                ->groupBy('jenjang')
-                ->pluck('count', 'jenjang')
+            'active' => $this->model->where('statusbuka', 'Y')->count(),
+            'inactive' => $this->model->where('statusbuka', 'N')->count(),
+            'by_jenjang' => $this->model->selectRaw('kode_jenjang_studi, COUNT(*) as count')
+                ->groupBy('kode_jenjang_studi')
+                ->pluck('count', 'kode_jenjang_studi')
                 ->toArray(),
-            'by_akreditasi' => $this->model->selectRaw('akreditasi, COUNT(*) as count')
-                ->whereNotNull('akreditasi')
-                ->groupBy('akreditasi')
-                ->pluck('count', 'akreditasi')
+            'by_akreditasi' => $this->model->selectRaw('kode_akreditasi, COUNT(*) as count')
+                ->whereNotNull('kode_akreditasi')
+                ->groupBy('kode_akreditasi')
+                ->pluck('count', 'kode_akreditasi')
                 ->toArray(),
         ];
     }

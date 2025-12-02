@@ -3,77 +3,121 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\LegacyUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
     /**
      * Register a new user
+     * NOTE: Disabled untuk legacy integration - user harus dibuat di sistem legacy
      */
     public function register(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
-
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
-
-        // Assign default role
-        $user->assignRole('user');
-
-        $token = $user->createToken('auth_token')->plainTextToken;
-
         return response()->json([
-            'success' => true,
-            'message' => 'User registered successfully',
-            'data' => [
-                'user' => $user,
-                'token' => $token,
-            ],
-        ], 201);
+            'success' => false,
+            'message' => 'Registration is disabled. Please contact administrator.',
+        ], 403);
     }
 
     /**
-     * Login user
+     * Login user menggunakan legacy database
      */
     public function login(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+            'email' => 'required|string', // Bisa email atau NIP/username
+            'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        try {
+            // Cari user di legacy database
+            $user = LegacyUser::where('email', $request->email)
+                ->orWhere('username', $request->email)
+                ->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['The provided credentials are incorrect.'],
+            if (!$user) {
+                throw ValidationException::withMessages([
+                    'email' => ['User tidak ditemukan.'],
+                ]);
+            }
+
+            // Check if user is active
+            if (!$user->is_active) {
+                throw ValidationException::withMessages([
+                    'email' => ['Akun Anda tidak aktif. Silakan hubungi administrator.'],
+                ]);
+            }
+
+            // Verify password dengan MD5
+            if (!$user->verifyPassword($request->password)) {
+                throw ValidationException::withMessages([
+                    'email' => ['Password salah.'],
+                ]);
+            }
+
+            // Delete old tokens (dari PostgreSQL, bukan legacy)
+            \Laravel\Sanctum\PersonalAccessToken::where('tokenable_type', LegacyUser::class)
+                ->where('tokenable_id', $user->getKey())
+                ->delete();
+
+            // Create new token
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            // Update last login info
+            try {
+                DB::connection('legacy')->table('gate.sc_user')
+                    ->where('userid', $user->userid)
+                    ->update([
+                        'lastlogintime' => now(),
+                        'lastloginip' => $request->ip(),
+                    ]);
+            } catch (\Exception $e) {
+                // Log error tapi jangan gagalkan login
+                Log::warning('Failed to update last login info', [
+                    'userid' => $user->userid,
+                    'error' => $e->getMessage()
+                ]);
+            }
+
+            // Get user roles dari legacy
+            $legacyRoles = $user->getRoleCodes();
+            $mappedRoles = $user->getMappedRoles();
+
+            Log::info('User logged in successfully', [
+                'userid' => $user->userid,
+                'username' => $user->username,
+                'ip' => $request->ip()
             ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Login berhasil',
+                'data' => [
+                    'user' => $this->formatUserResponse($user),
+                    'token' => $token,
+                    'legacy_roles' => $legacyRoles,
+                    'roles' => $mappedRoles,
+                ],
+            ]);
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            Log::error('Login failed', [
+                'email' => $request->email,
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Login gagal. Silakan coba lagi.',
+                'error' => config('app.debug') ? $e->getMessage() : null,
+            ], 500);
         }
-
-        // Delete old tokens
-        $user->tokens()->delete();
-
-        $token = $user->createToken('auth_token')->plainTextToken;
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Login successful',
-            'data' => [
-                'user' => $user->load('roles', 'permissions'),
-                'token' => $token,
-            ],
-        ]);
     }
 
     /**
@@ -81,12 +125,29 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        try {
+            $user = $request->user();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Logged out successfully',
-        ]);
+            if ($user) {
+                $user->currentAccessToken()->delete();
+
+                Log::info('User logged out', [
+                    'userid' => $user->userid ?? $user->id,
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Logout berhasil',
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Logout failed', ['error' => $e->getMessage()]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Logout gagal',
+            ], 500);
+        }
     }
 
     /**
@@ -94,9 +155,121 @@ class AuthController extends Controller
      */
     public function me(Request $request)
     {
-        return response()->json([
-            'success' => true,
-            'data' => $request->user()->load('roles', 'permissions'),
-        ]);
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized',
+                ], 401);
+            }
+
+            // Get roles
+            $legacyRoles = [];
+            $mappedRoles = [];
+
+            if ($user instanceof LegacyUser) {
+                $legacyRoles = $user->getRoleCodes();
+                $mappedRoles = $user->getMappedRoles();
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'user' => $this->formatUserResponse($user),
+                    'legacy_roles' => $legacyRoles,
+                    'roles' => $mappedRoles,
+                    'permissions' => $this->getPermissionsForRoles($mappedRoles),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Get user info failed', ['error' => $e->getMessage()]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengambil data user',
+            ], 500);
+        }
+    }
+
+    /**
+     * Format user response untuk frontend compatibility
+     */
+    private function formatUserResponse($user): array
+    {
+        if ($user instanceof LegacyUser) {
+            return [
+                'id' => $user->userid,
+                'userid' => $user->userid,
+                'name' => $user->name,
+                'userdesc' => $user->userdesc,
+                'email' => $user->email,
+                'nip' => $user->nip,
+                'username' => $user->username,
+                'is_active' => $user->is_active,
+                'last_login_at' => $user->lastlogintime?->format('Y-m-d H:i:s'),
+                'last_login_ip' => $user->lastloginip,
+                'pegawai_id' => $user->pegawai_id,
+                'use_ldap' => $user->use_ldap,
+            ];
+        }
+
+        // Fallback untuk User model lama
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'nip' => $user->nip ?? null,
+            'is_active' => $user->is_active ?? true,
+        ];
+    }
+
+    /**
+     * Get permissions berdasarkan roles
+     */
+    private function getPermissionsForRoles(array $roles): array
+    {
+        $permissions = [];
+
+        // Map roles ke permissions
+        $rolePermissions = [
+            'super-admin' => ['*'],
+            'admin' => [
+                'manage-users',
+                'manage-roles',
+                'manage-master-data',
+                'view-reports',
+                'manage-documents',
+            ],
+            'unit-head' => [
+                'view-dashboard',
+                'manage-unit-data',
+                'approve-documents',
+                'view-reports',
+            ],
+            'auditor' => [
+                'view-dashboard',
+                'manage-audit',
+                'view-reports',
+            ],
+            'staff' => [
+                'view-dashboard',
+                'create-documents',
+                'edit-own-documents',
+            ],
+            'user' => [
+                'view-dashboard',
+                'view-own-data',
+            ],
+        ];
+
+        foreach ($roles as $role) {
+            if (isset($rolePermissions[$role])) {
+                $permissions = array_merge($permissions, $rolePermissions[$role]);
+            }
+        }
+
+        return array_unique($permissions);
     }
 }

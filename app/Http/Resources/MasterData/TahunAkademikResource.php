@@ -4,7 +4,6 @@ namespace App\Http\Resources\MasterData;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Carbon\Carbon;
 
 class TahunAkademikResource extends JsonResource
 {
@@ -16,23 +15,41 @@ class TahunAkademikResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            // Legacy fields
+            'id' => $this->idperiode,
+            'idperiode' => $this->idperiode,
+            'namaperiode' => $this->namaperiode,
+
+            // Mapped fields for frontend compatibility
             'kode_tahun' => $this->kode_tahun,
             'nama_tahun' => $this->nama_tahun,
             'semester' => $this->semester,
+            'semester_code' => $this->semester_code,
+            'tahun' => $this->tahun,
             'semester_label' => $this->getSemesterLabel(),
-            'tanggal_mulai' => $this->tanggal_mulai?->format('Y-m-d'),
-            'tanggal_mulai_formatted' => $this->tanggal_mulai?->format('d F Y'),
-            'tanggal_selesai' => $this->tanggal_selesai?->format('Y-m-d'),
-            'tanggal_selesai_formatted' => $this->tanggal_selesai?->format('d F Y'),
-            'periode' => $this->getPeriode(),
-            'is_current' => $this->getIsCurrent(),
+
+            // Legacy tidak punya tanggal
+            'tanggal_mulai' => null,
+            'tanggal_mulai_formatted' => null,
+            'tanggal_selesai' => null,
+            'tanggal_selesai_formatted' => null,
+            'periode' => $this->namaperiode,
+
+            // Status (approximate)
+            'is_current' => $this->isCurrent(),
             'is_upcoming' => $this->getIsUpcoming(),
             'is_past' => $this->getIsPast(),
             'status_label' => $this->getStatusLabel(),
-            'is_active' => $this->is_active,
-            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
-            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'is_active' => true, // Legacy tidak punya is_active
+
+            // Label for dropdown
+            'label' => $this->namaperiode,
+
+            // Audit fields
+            't_username' => $this->t_username ?? null,
+            't_updatetime' => $this->t_updatetime ?? null,
+            'created_at' => null,
+            'updated_at' => $this->t_updatetime ?? null,
         ];
     }
 
@@ -41,63 +58,52 @@ class TahunAkademikResource extends JsonResource
      */
     private function getSemesterLabel(): string
     {
-        $labels = [
-            'ganjil' => 'Semester Ganjil',
-            'genap' => 'Semester Genap',
-        ];
-
-        return $labels[$this->semester] ?? $this->semester;
+        return match ($this->semester) {
+            'Gasal' => 'Semester Gasal',
+            'Genap' => 'Semester Genap',
+            'Pendek' => 'Semester Pendek',
+            default => $this->semester ?? '-',
+        };
     }
 
     /**
-     * Get formatted periode
-     */
-    private function getPeriode(): string
-    {
-        if (!$this->tanggal_mulai || !$this->tanggal_selesai) {
-            return '-';
-        }
-
-        return $this->tanggal_mulai->format('d M Y') . ' - ' . $this->tanggal_selesai->format('d M Y');
-    }
-
-    /**
-     * Check if current period
-     */
-    private function getIsCurrent(): bool
-    {
-        if (!$this->tanggal_mulai || !$this->tanggal_selesai) {
-            return false;
-        }
-
-        $now = Carbon::now();
-        return $now->between($this->tanggal_mulai, $this->tanggal_selesai);
-    }
-
-    /**
-     * Check if upcoming period
+     * Check if upcoming period (approximate)
      */
     private function getIsUpcoming(): bool
     {
-        if (!$this->tanggal_mulai) {
-            return false;
+        $currentYear = date('Y');
+        $currentMonth = (int) date('m');
+
+        // Determine current semester code
+        if ($currentMonth >= 8 && $currentMonth <= 12) {
+            $currentCode = $currentYear . '1';
+        } elseif ($currentMonth >= 2 && $currentMonth <= 7) {
+            $currentCode = ($currentYear - 1) . '2';
+        } else {
+            $currentCode = ($currentYear - 1) . '3';
         }
 
-        $now = Carbon::now();
-        return $this->tanggal_mulai->isFuture();
+        return $this->idperiode > $currentCode;
     }
 
     /**
-     * Check if past period
+     * Check if past period (approximate)
      */
     private function getIsPast(): bool
     {
-        if (!$this->tanggal_selesai) {
-            return false;
+        $currentYear = date('Y');
+        $currentMonth = (int) date('m');
+
+        // Determine current semester code
+        if ($currentMonth >= 8 && $currentMonth <= 12) {
+            $currentCode = $currentYear . '1';
+        } elseif ($currentMonth >= 2 && $currentMonth <= 7) {
+            $currentCode = ($currentYear - 1) . '2';
+        } else {
+            $currentCode = ($currentYear - 1) . '3';
         }
 
-        $now = Carbon::now();
-        return $this->tanggal_selesai->isPast();
+        return $this->idperiode < $currentCode;
     }
 
     /**
@@ -105,7 +111,7 @@ class TahunAkademikResource extends JsonResource
      */
     private function getStatusLabel(): string
     {
-        if ($this->getIsCurrent()) {
+        if ($this->isCurrent()) {
             return 'Sedang Berlangsung';
         } elseif ($this->getIsUpcoming()) {
             return 'Akan Datang';

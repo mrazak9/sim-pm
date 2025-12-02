@@ -208,12 +208,31 @@
         <transition
           enter-active-class="transition-all duration-200 ease-out"
           enter-from-class="max-h-0 opacity-0"
-          enter-to-class="max-h-48 opacity-100"
+          enter-to-class="max-h-96 opacity-100"
           leave-active-class="transition-all duration-200 ease-in"
-          leave-from-class="max-h-48 opacity-100"
+          leave-from-class="max-h-96 opacity-100"
           leave-to-class="max-h-0 opacity-0"
         >
           <ul v-show="dokumenOpen" class="space-y-2 overflow-hidden">
+            <!-- Manajemen Representatif -->
+            <li>
+              <router-link
+                to="/master-data/manajemen-representatif"
+                @click="closeMobileSidebar"
+                :class="[
+                  'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
+                  $route.path.includes('/manajemen-representatif')
+                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                ]"
+              >
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span v-if="sidebarExpanded || sidebarMobileOpen">Manajemen Representatif</span>
+              </router-link>
+            </li>
+           
             <!-- Dokumen Mutu -->
             <li>
               <router-link
@@ -249,6 +268,44 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
                 </svg>
                 <span v-if="sidebarExpanded || sidebarMobileOpen">Kategori Dokumen</span>
+              </router-link>
+            </li>
+
+            <!-- Usulan Dokumen Internal -->
+            <li>
+              <router-link
+                to="/dokumen/usulan-internal"
+                @click="closeMobileSidebar"
+                :class="[
+                  'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
+                  $route.path.includes('/usulan-internal')
+                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                ]"
+              >
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span v-if="sidebarExpanded || sidebarMobileOpen">Usulan Dok. Internal</span>
+              </router-link>
+            </li>
+
+            <!-- Usulan Dokumen Eksternal -->
+            <li>
+              <router-link
+                to="/dokumen/usulan-eksternal"
+                @click="closeMobileSidebar"
+                :class="[
+                  'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
+                  $route.path.includes('/usulan-eksternal')
+                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                ]"
+              >
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+                <span v-if="sidebarExpanded || sidebarMobileOpen">Usulan Dok. Eksternal</span>
               </router-link>
             </li>
           </ul>

@@ -38,12 +38,12 @@ return [
     'guards' => [
         'web' => [
             'driver' => 'session',
-            'provider' => 'users',
+            'provider' => 'legacy_users', // Gunakan legacy provider
         ],
 
         'api' => [
             'driver' => 'sanctum',
-            'provider' => 'users',
+            'provider' => 'legacy_users', // Gunakan legacy provider
             'hash' => false,
         ],
     ],
@@ -66,15 +66,17 @@ return [
     */
 
     'providers' => [
+        // Provider untuk database baru (PostgreSQL)
         'users' => [
             'driver' => 'eloquent',
             'model' => App\Models\User::class,
         ],
 
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
+        // Provider untuk database legacy (SQL Server)
+        'legacy_users' => [
+            'driver' => 'legacy',
+            'model' => App\Models\LegacyUser::class,
+        ],
     ],
 
     /*
