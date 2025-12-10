@@ -284,6 +284,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('audit-findings/{id}/reopen', [AuditFindingController::class, 'reopen']);
     Route::apiResource('audit-findings', AuditFindingController::class);
 
+    // Audit External Routes
+    Route::get('au-auditext/filter-columns', [App\Http\Controllers\Api\AuAuditextController::class, 'getFilterColumns']);
+    Route::get('au-auditext/{id}/download', [App\Http\Controllers\Api\AuAuditextController::class, 'download']);
+    Route::apiResource('au-auditext', App\Http\Controllers\Api\AuAuditextController::class);
+
     // RTL Routes
     Route::get('rtls/overdue', [RTLController::class, 'overdue']);
     Route::get('rtls/due-soon', [RTLController::class, 'dueSoon']);
@@ -537,6 +542,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('qu-hasil-kuesioner/saran', [App\Http\Controllers\Api\QuHasilKuesionerController::class, 'getSaran']);
     Route::get('qu-hasil-kuesioner/filter-options', [App\Http\Controllers\Api\QuHasilKuesionerController::class, 'getFilterOptions']);
     Route::get('qu-hasil-kuesioner/debug', [App\Http\Controllers\Api\QuHasilKuesionerController::class, 'debug']);
+
+    // Referensi Kuesioner - Statistika Kuesioner Non Akademik Routes (Read-only)
+    Route::get('qu-statistik-kuesioner/filter-options', [App\Http\Controllers\Api\QuStatistikKuesionerController::class, 'getFilterOptions']);
+    Route::get('qu-statistik-kuesioner/statistik', [App\Http\Controllers\Api\QuStatistikKuesionerController::class, 'getStatistik']);
 
     // Referensi Kuesioner - Daftar Rekanan Routes (Read & Delete only)
     Route::get('ms-rekanan/jenis-options', [App\Http\Controllers\Api\MsRekananController::class, 'getJenisOptions']);

@@ -269,7 +269,9 @@
                                                             <div class="text-sm text-gray-900 dark:text-white">{{
                                                                 saran.saran }}</div>
                                                             <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                                                {{ formatDate(saran.tglisi) }}
+                                                                <span v-if="saran.namaresponden" class="font-medium">{{ saran.namaresponden }}</span>
+                                                                <span v-if="saran.namaresponden && saran.tglpengisian"> - </span>
+                                                                {{ formatDate(saran.tglpengisian) }}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -399,19 +401,26 @@ export default {
             if (!this.detailData[key]) {
                 this.loadingDetail[key] = true;
                 try {
-                    const response = await axios.get('/api/qu-hasil-kuesioner/detail', {
-                        params: {
-                            kodequisioner: item.kodequisioner,
-                            kodegroup: item.kodegroup,
-                            periodequisioner: item.periodequisioner,
-                            kodeunit: item.kodeunit,
-                        },
-                    });
+                    const params = {
+                        kodequisioner: item.kodequisioner,
+                        kodegroup: item.kodegroup,
+                        periodequisioner: item.periodequisioner,
+                    };
+                    
+                    // Only add kodeunit if it exists and is not empty
+                    if (item.kodeunit) {
+                        params.kodeunit = item.kodeunit;
+                    }
+                    
+                    const response = await axios.get('/api/qu-hasil-kuesioner/detail', { params });
                     if (response.data.success) {
                         this.detailData[key] = response.data.data;
                     }
                 } catch (error) {
                     console.error('Error fetching detail:', error);
+                    if (error.response && error.response.data) {
+                        console.error('Error details:', error.response.data);
+                    }
                     Swal.fire('Error', 'Gagal mengambil detail', 'error');
                 } finally {
                     this.loadingDetail[key] = false;
@@ -431,19 +440,26 @@ export default {
             if (!this.saranData[key]) {
                 this.loadingSaran[key] = true;
                 try {
-                    const response = await axios.get('/api/qu-hasil-kuesioner/saran', {
-                        params: {
-                            kodequisioner: item.kodequisioner,
-                            kodegroup: item.kodegroup,
-                            periodequisioner: item.periodequisioner,
-                            kodeunit: item.kodeunit,
-                        },
-                    });
+                    const params = {
+                        kodequisioner: item.kodequisioner,
+                        kodegroup: item.kodegroup,
+                        periodequisioner: item.periodequisioner,
+                    };
+                    
+                    // Only add kodeunit if it exists and is not empty
+                    if (item.kodeunit) {
+                        params.kodeunit = item.kodeunit;
+                    }
+                    
+                    const response = await axios.get('/api/qu-hasil-kuesioner/saran', { params });
                     if (response.data.success) {
                         this.saranData[key] = response.data.data;
                     }
                 } catch (error) {
                     console.error('Error fetching saran:', error);
+                    if (error.response && error.response.data) {
+                        console.error('Error details:', error.response.data);
+                    }
                     Swal.fire('Error', 'Gagal mengambil saran', 'error');
                 } finally {
                     this.loadingSaran[key] = false;

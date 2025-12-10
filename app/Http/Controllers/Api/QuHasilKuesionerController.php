@@ -56,12 +56,19 @@ class QuHasilKuesionerController extends Controller
             $kodequisioner = $request->input('kodequisioner');
             $kodegroup = $request->input('kodegroup');
             $periodequisioner = $request->input('periodequisioner');
-            $kodeunit = $request->input('kodeunit');
+            $kodeunit = $request->input('kodeunit', null); // Optional, default null
 
-            if (!$kodequisioner || !$kodegroup || !$periodequisioner || !$kodeunit) {
+            // Validasi parameter wajib (kodeunit optional)
+            if (empty($kodequisioner) || empty($kodegroup) || empty($periodequisioner)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Parameter tidak lengkap',
+                    'message' => 'Parameter tidak lengkap (kodequisioner, kodegroup, periodequisioner wajib diisi)',
+                    'debug' => [
+                        'kodequisioner' => $kodequisioner,
+                        'kodegroup' => $kodegroup,
+                        'periodequisioner' => $periodequisioner,
+                        'kodeunit' => $kodeunit,
+                    ]
                 ], 400);
             }
 
@@ -77,6 +84,11 @@ class QuHasilKuesionerController extends Controller
                 'data' => $hasil,
             ]);
         } catch (\Exception $e) {
+            Log::error('QuHasilKuesioner getDetail error:', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal mengambil detail: ' . $e->getMessage(),
@@ -93,12 +105,19 @@ class QuHasilKuesionerController extends Controller
             $kodequisioner = $request->input('kodequisioner');
             $kodegroup = $request->input('kodegroup');
             $periodequisioner = $request->input('periodequisioner');
-            $kodeunit = $request->input('kodeunit');
+            $kodeunit = $request->input('kodeunit', null); // Optional, default null
 
-            if (!$kodequisioner || !$kodegroup || !$periodequisioner || !$kodeunit) {
+            // Validasi parameter wajib (kodeunit optional)
+            if (empty($kodequisioner) || empty($kodegroup) || empty($periodequisioner)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Parameter tidak lengkap',
+                    'message' => 'Parameter tidak lengkap (kodequisioner, kodegroup, periodequisioner wajib diisi)',
+                    'debug' => [
+                        'kodequisioner' => $kodequisioner,
+                        'kodegroup' => $kodegroup,
+                        'periodequisioner' => $periodequisioner,
+                        'kodeunit' => $kodeunit,
+                    ]
                 ], 400);
             }
 
@@ -114,6 +133,11 @@ class QuHasilKuesionerController extends Controller
                 'data' => $saran,
             ]);
         } catch (\Exception $e) {
+            Log::error('QuHasilKuesioner getSaran error:', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal mengambil saran: ' . $e->getMessage(),

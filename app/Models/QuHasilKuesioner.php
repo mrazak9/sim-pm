@@ -26,17 +26,30 @@ class QuHasilKuesioner extends Model
         $kodeunit = $filters['kodeunit'] ?? null;
 
         try {
-            // Step 1: Ambil kuesioner dari periode detail
-            Log::info('Step 1: Query qu_periodedetail');
+            // Step 1: Ambil kuesioner yang memiliki akses untuk group tertentu
+            // dan pernah diisi di periode tertentu (dari qu_resultresponden)
+            Log::info('Step 1: Query kuesioner dengan akses group dan periode');
+
+            // Map kodegroup ke jnsresponden
+            $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
+
             $query = DB::connection('legacy')
-                ->table('mutu.qu_periodedetail as pd')
-                ->join('mutu.qu_quisioner as k', 'pd.kodequisioner', '=', 'k.kodequisioner')
+                ->table('mutu.qu_quisioner as k')
+                ->join('mutu.qu_aksesquis as aq', 'k.kodequisioner', '=', 'aq.kodequisioner')
+                ->join('mutu.qu_resultresponden as rr', 'k.kodequisioner', '=', 'rr.kodequisioner')
                 ->select(
                     'k.kodequisioner',
                     'k.namaquisioner'
                 )
-                ->where('pd.periodequisioner', $periodequisioner)
+                ->where('aq.kodegroup', $kodegroup)
+                ->where('rr.periodequisioner', $periodequisioner)
+                ->where('rr.jnsresponden', $jnsresponden)
                 ->distinct();
+
+            // Filter by kodeunit if provided
+            if (!empty($kodeunit)) {
+                $query->where('rr.kodeunit', $kodeunit);
+            }
 
             // Search filter
             if (!empty($filters['search'])) {
@@ -64,15 +77,18 @@ class QuHasilKuesioner extends Model
             try {
                 Log::info("Step 2.{$index}: Processing kuesioner {$result->kodequisioner}");
 
-                // Hitung jumlah responden dari qu_resultrespondendetail
+                // Hitung jumlah responden dari qu_resultresponden (bukan detail!)
+                $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
+
                 $countQuery = DB::connection('legacy')
-                    ->table('mutu.qu_resultrespondendetail as rrd')
-                    ->where('rrd.kodequisioner', $result->kodequisioner)
-                    ->where('rrd.periodequisioner', $periodequisioner);
+                    ->table('mutu.qu_resultresponden as rr')
+                    ->where('rr.kodequisioner', $result->kodequisioner)
+                    ->where('rr.periodequisioner', $periodequisioner)
+                    ->where('rr.jnsresponden', $jnsresponden);
 
                 // Filter by kodeunit if provided
                 if (!empty($kodeunit)) {
-                    $countQuery->where('rrd.kodeunit', $kodeunit);
+                    $countQuery->where('rr.kodeunit', $kodeunit);
                 }
 
                 Log::info("Count query SQL: " . $countQuery->toSql());
@@ -119,24 +135,31 @@ class QuHasilKuesioner extends Model
      */
     private static function calculateHasilSummary($kodequisioner, $kodegroup, $periodequisioner, $kodeunit)
     {
-        // Get rata-rata per pertanyaan
-        $hasil = DB::connection('legacy')
+        // Map kodegroup ke jnsresponden
+        $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
+
+        // Get rata-rata per pertanyaan - JOIN melalui qu_resultresponden
+        $query = DB::connection('legacy')
             ->table('mutu.qu_quisionerdetail as qd')
             ->join('mutu.qu_question as qq', 'qd.noquestion', '=', 'qq.noquestion')
-            ->leftJoin('mutu.qu_resultrespondendetail as rrd', function ($join) use ($kodequisioner, $kodegroup, $periodequisioner, $kodeunit) {
-                $join->on('qd.noquestion', '=', 'rrd.noquestion')
-                    ->where('rrd.kodequisioner', $kodequisioner)
-                    ->where('rrd.kodegroup', $kodegroup)
-                    ->where('rrd.periodequisioner', $periodequisioner)
-                    ->where('rrd.kodeunit', $kodeunit);
-            })
+            ->leftJoin('mutu.qu_resultrespondendetail as rrd', 'qd.noquestion', '=', 'rrd.noquestion')
+            ->leftJoin('mutu.qu_resultresponden as rr', 'rrd.idresultresponden', '=', 'rr.idresultresponden')
             ->select(
                 'qq.noquestion',
                 DB::raw('AVG(CAST(rrd.valnumeric AS DECIMAL(10,2))) as rata_rata')
             )
             ->where('qd.kodequisioner', $kodequisioner)
-            ->groupBy('qq.noquestion')
-            ->get();
+            ->where('rr.kodequisioner', $kodequisioner)
+            ->where('rr.periodequisioner', $periodequisioner)
+            ->where('rr.jnsresponden', $jnsresponden)
+            ->groupBy('qq.noquestion');
+
+        // Filter by kodeunit if provided
+        if (!empty($kodeunit)) {
+            $query->where('rr.kodeunit', $kodeunit);
+        }
+
+        $hasil = $query->get();
 
         // Hitung index akhir: Σ(rata-rata) / jumlah_pertanyaan
         $totalRataRata = 0;
@@ -163,16 +186,14 @@ class QuHasilKuesioner extends Model
      */
     public static function getHasilKuesioner($kodequisioner, $kodegroup, $periodequisioner, $kodeunit)
     {
-        $hasil = DB::connection('legacy')
+        // Map kodegroup ke jnsresponden
+        $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
+
+        $query = DB::connection('legacy')
             ->table('mutu.qu_quisionerdetail as qd')
             ->join('mutu.qu_question as qq', 'qd.noquestion', '=', 'qq.noquestion')
-            ->leftJoin('mutu.qu_resultrespondendetail as rrd', function ($join) use ($kodequisioner, $kodegroup, $periodequisioner, $kodeunit) {
-                $join->on('qd.noquestion', '=', 'rrd.noquestion')
-                    ->where('rrd.kodequisioner', $kodequisioner)
-                    ->where('rrd.kodegroup', $kodegroup)
-                    ->where('rrd.periodequisioner', $periodequisioner)
-                    ->where('rrd.kodeunit', $kodeunit);
-            })
+            ->leftJoin('mutu.qu_resultrespondendetail as rrd', 'qd.noquestion', '=', 'rrd.noquestion')
+            ->leftJoin('mutu.qu_resultresponden as rr', 'rrd.idresultresponden', '=', 'rr.idresultresponden')
             ->select(
                 'qq.noquestion',
                 'qq.kodequestion',
@@ -182,9 +203,18 @@ class QuHasilKuesioner extends Model
                 DB::raw('AVG(CAST(rrd.valnumeric AS DECIMAL(10,2))) * qd.bobot * 25 as nilai_total')
             )
             ->where('qd.kodequisioner', $kodequisioner)
+            ->where('rr.kodequisioner', $kodequisioner)
+            ->where('rr.periodequisioner', $periodequisioner)
+            ->where('rr.jnsresponden', $jnsresponden)
             ->groupBy('qq.noquestion', 'qq.kodequestion', 'qq.question', 'qd.bobot')
-            ->orderBy('qq.noquestion')
-            ->get();
+            ->orderBy('qq.noquestion');
+
+        // Filter by kodeunit if provided
+        if (!empty($kodeunit)) {
+            $query->where('rr.kodeunit', $kodeunit);
+        }
+
+        $hasil = $query->get();
 
         // Hitung index total
         $totalRataRata = $hasil->sum('rata_rata');
@@ -208,9 +238,45 @@ class QuHasilKuesioner extends Model
      */
     public static function getSaranRekap($kodequisioner, $kodegroup, $periodequisioner, $kodeunit)
     {
-        // Untuk sementara return empty array karena struktur tabel tidak jelas
-        // Bisa diimplementasikan nanti setelah struktur tabel jelas
-        return [];
+        // Map kodegroup ke jnsresponden
+        $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
+
+        $query = DB::connection('legacy')
+            ->table('mutu.qu_resultrespondendetail as rrd')
+            ->join('mutu.qu_resultresponden as rr', 'rrd.idresultresponden', '=', 'rr.idresultresponden')
+            ->select(
+                'rr.namaresponden',
+                'rrd.saran',
+                'rr.tglpengisian'
+            )
+            ->where('rr.kodequisioner', $kodequisioner)
+            ->where('rr.periodequisioner', $periodequisioner)
+            ->where('rr.jnsresponden', $jnsresponden)
+            ->whereNotNull('rrd.saran')
+            ->where('rrd.saran', '!=', '');
+
+        // Filter by kodeunit if provided
+        if (!empty($kodeunit)) {
+            $query->where('rr.kodeunit', $kodeunit);
+        }
+
+        return $query->orderBy('rr.tglpengisian', 'desc')->get();
+    }
+
+    /**
+     * Map kodegroup ke jnsresponden
+     */
+    private static function mapKodegroupToJnsresponden($kodegroup)
+    {
+        $mapping = [
+            'M' => 'M',  // Mahasiswa
+            'P' => 'D',  // Pegawai -> Dosen (berdasarkan query Anda)
+            'T' => 'T',  // Tendik
+            'D' => 'D',  // Dosen
+            'R' => 'R',  // Rekanan
+        ];
+
+        return $mapping[$kodegroup] ?? $kodegroup;
     }
 
     /**

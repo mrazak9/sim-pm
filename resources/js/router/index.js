@@ -521,6 +521,25 @@ const routes = [
     component: () => import('@/views/audit/RTLProgressForm.vue'),
     meta: { requiresAuth: true },
   },
+  // Audit External
+  {
+    path: '/audit/audit-external',
+    name: 'au-auditext-list',
+    component: () => import('@/views/audit/AuAuditextList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/audit-external/create',
+    name: 'au-auditext-create',
+    component: () => import('@/views/audit/AuAuditextForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/audit-external/:id/edit',
+    name: 'au-auditext-edit',
+    component: () => import('@/views/audit/AuAuditextForm.vue'),
+    meta: { requiresAuth: true },
+  },
   // SPMI Module Routes
   // SPMI Standards
   {
@@ -784,6 +803,12 @@ const routes = [
     path: '/kuesioner/hasil-kuesioner-non-akademik',
     name: 'qu-hasil-kuesioner-list',
     component: () => import('@/views/referensi/kuesioner/QuHasilKuesionerList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/statistik-kuesioner-non-akademik',
+    name: 'qu-statistik-kuesioner-list',
+    component: () => import('@/views/referensi/kuesioner/QuStatistikKuesionerList.vue'),
     meta: { requiresAuth: true },
   },
   // Referensi Pelengkap Routes
