@@ -36,7 +36,7 @@ class IKUTargetController extends Controller
                 'periode',
                 'search'
             ]);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
 
             $targets = $this->targetService->getAllTargets($filters, $perPage);
 

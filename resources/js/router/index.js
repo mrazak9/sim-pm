@@ -289,6 +289,79 @@ const routes = [
     component: () => import('@/views/akreditasi/ScoringSimulation.vue'),
     meta: { requiresAuth: true },
   },
+  // Referensi Akreditasi - Level Akses Routes
+  {
+    path: '/referensi/akreditasi/level-akses',
+    name: 'bp-levelakses-list',
+    component: () => import('@/views/referensi/akreditasi/BpLevelaksesList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/jenis-buku',
+    name: 'bp-jenisbuku-list',
+    component: () => import('@/views/referensi/akreditasi/BpJenisbukuList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/edisi-akreditasi',
+    name: 'bp-banpt-list',
+    component: () => import('@/views/referensi/akreditasi/BpBanptList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/butir-akreditasi',
+    name: 'bp-butirbanpt-list',
+    component: () => import('@/views/referensi/akreditasi/BpButirbanptList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/butir-akreditasi/:nobutir/:kodebanpt/tabel',
+    name: 'bp-butirbanpt-tabel',
+    component: () => import('@/views/referensi/akreditasi/BpButirbanptTabel.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/dokumen-pendukung',
+    name: 'ms-dokumenpend-list',
+    component: () => import('@/views/referensi/akreditasi/MsDokumenpendList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/komponen-evaluasi-diri',
+    name: 'ms-evaluasidiri-list',
+    component: () => import('@/views/referensi/akreditasi/MsEvaluasidiriList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/edisi-penilaian-spmi',
+    name: 'sm-spmi-list',
+    component: () => import('@/views/referensi/akreditasi/SmSpmiList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/elemen-penilaian',
+    name: 'sm-butirspmi-list',
+    component: () => import('@/views/referensi/akreditasi/SmButirspmiList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/setting-hak-akses',
+    name: 'bp-sethakakses-list',
+    component: () => import('@/views/referensi/akreditasi/BpSethakaksesList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/jenis-validasi',
+    name: 'lv-validasi-list',
+    component: () => import('@/views/referensi/akreditasi/LvValidasiList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/akreditasi/setting-validasi',
+    name: 'bp-setvalidasi-list',
+    component: () => import('@/views/referensi/akreditasi/BpSetvalidasiList.vue'),
+    meta: { requiresAuth: true },
+  },
   // Document Management Routes
   {
     path: '/dokumen/dashboard',
@@ -573,6 +646,277 @@ const routes = [
     path: '/surveys/:id/analytics',
     name: 'survey-analytics',
     component: () => import('@/views/survey/SurveyAnalytics.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Referensi Routes
+  {
+    path: '/referensi/jenis-dokumen',
+    name: 'jenis-dokumen-list',
+    component: () => import('@/views/referensi/JenisDokumenList.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Referensi Audit Routes
+  {
+    path: '/referensi/audit/badan-sertifikasi',
+    name: 'badan-sertifikasi-list',
+    component: () => import('@/views/referensi/audit/BadanSertifikasiList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/audit/badan-sertifikasi-iso',
+    name: 'badan-sertifikasi-iso-list',
+    component: () => import('@/views/referensi/audit/BadanSertifikasiIsoList.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Periode Audit Routes
+  {
+    path: '/referensi/audit/periode-audit',
+    name: 'periode-audit-list',
+    component: () => import('@/views/referensi/audit/PeriodeAuditList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/audit/periode-audit-iso',
+    name: 'periode-audit-iso-list',
+    component: () => import('@/views/referensi/audit/PeriodeAuditIsoList.vue'),
+    meta: { requiresAuth: true },
+  },
+  // SK Auditor Routes
+  {
+    path: '/referensi/audit/sk-auditor-internal',
+    name: 'sk-auditor-internal-list',
+    component: () => import('@/views/referensi/audit/SkAuditorInternalList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/audit/sk-auditor-iso',
+    name: 'sk-auditor-iso-list',
+    component: () => import('@/views/referensi/audit/SkAuditorIsoList.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Checklist Audit Routes
+  {
+    path: '/referensi/audit/checklist-mutu',
+    name: 'au-checklist-list',
+    component: () => import('@/views/referensi/audit/AuChecklistList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/audit/checklist-iso',
+    name: 'au-checklist-iso-list',
+    component: () => import('@/views/referensi/audit/AuChecklistIsoList.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Kuesioner Routes
+  {
+    path: '/kuesioner/periode-kuesioner',
+    name: 'qu-periodeakad-list',
+    component: () => import('@/views/referensi/kuesioner/QuPeriodeakadList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/jenis-soal',
+    name: 'qu-jenis-soal-list',
+    component: () => import('@/views/referensi/kuesioner/QuJenisSoalList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/tipe-jawaban',
+    name: 'ms-answer-type-list',
+    component: () => import('@/views/referensi/kuesioner/MsAnswerTypeList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/daftar-pertanyaan',
+    name: 'qu-question-list',
+    component: () => import('@/views/referensi/kuesioner/QuQuestionList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/daftar-responden',
+    name: 'lv-user-group-list',
+    component: () => import('@/views/referensi/kuesioner/LvUserGroupList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/nilai-index',
+    name: 'ms-index-kuesioner-list',
+    component: () => import('@/views/referensi/kuesioner/MsIndexKuesionerList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/daftar-rekanan',
+    name: 'ms-rekanan-list',
+    component: () => import('@/views/referensi/kuesioner/MsRekananList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/soal-kuesioner',
+    name: 'qu-soalquesioner-list',
+    component: () => import('@/views/referensi/kuesioner/QuSoalquesionerList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/hasil-ikmkd',
+    name: 'qu-rekaphasilquesioner-list',
+    component: () => import('@/views/referensi/kuesioner/QuRekaphasilquesionerList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/rekap-elearning',
+    name: 'qu-rekaphasilquesionerelearning-list',
+    component: () => import('@/views/referensi/kuesioner/QuRekaphasilquesionerelearningList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/daftar-kuesioner',
+    name: 'qu-quisioner-list',
+    component: () => import('@/views/referensi/kuesioner/QuQuisionerList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/periode-kuesioner-non-akademik',
+    name: 'qu-periodequisioner-list',
+    component: () => import('@/views/referensi/kuesioner/QuPeriodequisionerList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/kuesioner/hasil-kuesioner-non-akademik',
+    name: 'qu-hasil-kuesioner-list',
+    component: () => import('@/views/referensi/kuesioner/QuHasilKuesionerList.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Referensi Pelengkap Routes
+  {
+    path: '/referensi/pelengkap/pengumuman',
+    name: 'ms-pengumuman-list',
+    component: () => import('@/views/referensi/pelengkap/MsPengumumanList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/pelengkap/program-pendidikan',
+    name: 'lv-progpend-list',
+    component: () => import('@/views/referensi/pelengkap/LvProgpendList.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Referensi Program Kerja Routes
+  {
+    path: '/referensi/program-kerja/rencana-strategis',
+    name: 'rk-program-renstra-list',
+    component: () => import('@/views/referensi/programkerja/RkProgramRenstraList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/program-kerja/sasaran-kerja',
+    name: 'rk-sasaran-list',
+    component: () => import('@/views/referensi/programkerja/RkSasaranList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/program-kerja/program',
+    name: 'rk-program-list',
+    component: () => import('@/views/referensi/programkerja/RkProgramList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/program-kerja/indikator-kinerja',
+    name: 'rk-indikator-list',
+    component: () => import('@/views/referensi/programkerja/RkIndikatorList.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Referensi Standar Mutu Routes
+  {
+    path: '/referensi/standar-mutu/standar',
+    name: 'sm-standar-list',
+    component: () => import('@/views/referensi/standarmutu/SmStandarList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/referensi/standar-mutu/periode',
+    name: 'sm-periode-list',
+    component: () => import('@/views/referensi/standarmutu/SmPeriodeList.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Penugasan Audit Routes
+  {
+    path: '/audit/penugasan',
+    name: 'au-penugasan-list',
+    component: () => import('@/views/audit/AuPenugasanList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/penugasan/create',
+    name: 'au-penugasan-create',
+    component: () => import('@/views/audit/AuPenugasanForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/penugasan/:id',
+    name: 'au-penugasan-detail',
+    component: () => import('@/views/audit/AuPenugasanDetail.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/penugasan/:id/edit',
+    name: 'au-penugasan-edit',
+    component: () => import('@/views/audit/AuPenugasanForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Penugasan Audit ISO Routes
+  {
+    path: '/audit/penugasan-iso',
+    name: 'au-penugasan-iso-list',
+    component: () => import('@/views/audit/AuPenugasanIsoList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/penugasan-iso/create',
+    name: 'au-penugasan-iso-create',
+    component: () => import('@/views/audit/AuPenugasanIsoForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/penugasan-iso/:id',
+    name: 'au-penugasan-iso-detail',
+    component: () => import('@/views/audit/AuPenugasanIsoDetail.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/penugasan-iso/:id/edit',
+    name: 'au-penugasan-iso-edit',
+    component: () => import('@/views/audit/AuPenugasanIsoForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Laporan Audit Internal Routes
+  {
+    path: '/audit/laporan-audit',
+    name: 'au-laporan-audit-list',
+    component: () => import('@/views/audit/AuLaporanAuditList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/laporan-audit/create',
+    name: 'au-laporan-audit-create',
+    component: () => import('@/views/audit/AuLaporanAuditForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/laporan-audit/:kodelap',
+    name: 'au-laporan-audit-detail',
+    component: () => import('@/views/audit/AuLaporanAuditDetail.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/audit/laporan-audit/:kodelap/edit',
+    name: 'au-laporan-audit-edit',
+    component: () => import('@/views/audit/AuLaporanAuditForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Settings Routes
+  {
+    path: '/settings',
+    name: 'settings',
+    component: () => import('@/views/settings/SettingsList.vue'),
     meta: { requiresAuth: true },
   },
 ];

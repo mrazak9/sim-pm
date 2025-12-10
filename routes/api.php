@@ -37,6 +37,10 @@ use App\Http\Controllers\Api\SurveyQuestionController;
 use App\Http\Controllers\Api\SurveyResponseController;
 use App\Http\Controllers\Api\UsulanDokumenController;
 use App\Http\Controllers\Api\ManajemenRepresentatifController;
+use App\Http\Controllers\Api\JenisDokumenController;
+use App\Http\Controllers\Api\SettingController;
+use App\Http\Controllers\Api\BadanSertifikasiController;
+use App\Http\Controllers\Api\BadanSertifikasiIsoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +58,9 @@ use Illuminate\Support\Facades\Route;
 // Public routes
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+
+// Public settings (no auth required)
+Route::get('/settings/public', [SettingController::class, 'public']);
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -385,4 +392,346 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('manajemen-representatif/{id}/download-sk', [ManajemenRepresentatifController::class, 'downloadSk']);
     Route::delete('manajemen-representatif/{id}/delete-sk', [ManajemenRepresentatifController::class, 'deleteSk']);
     Route::apiResource('manajemen-representatif', ManajemenRepresentatifController::class);
+
+    // Jenis Dokumen Routes
+    Route::post('jenis-dokumen/{id}/toggle-active', [JenisDokumenController::class, 'toggleActive']);
+    Route::apiResource('jenis-dokumen', JenisDokumenController::class);
+
+    // Badan Sertifikasi (Audit Internal) Routes
+    Route::get('badan-sertifikasi/active', [BadanSertifikasiController::class, 'active']);
+    Route::apiResource('badan-sertifikasi', BadanSertifikasiController::class);
+
+    // Badan Sertifikasi ISO Routes
+    Route::get('badan-sertifikasi-iso/active', [BadanSertifikasiIsoController::class, 'active']);
+    Route::apiResource('badan-sertifikasi-iso', BadanSertifikasiIsoController::class);
+});
+
+// Periode Audit Internal Routes
+Route::get('periode-audit/active', [App\Http\Controllers\Api\PeriodeAuditController::class, 'active']);
+Route::post('periode-audit/{id}/toggle-status', [App\Http\Controllers\Api\PeriodeAuditController::class, 'toggleStatus']);
+Route::apiResource('periode-audit', App\Http\Controllers\Api\PeriodeAuditController::class);
+
+// Periode Audit ISO Routes
+Route::get('periode-audit-iso/active', [App\Http\Controllers\Api\PeriodeAuditIsoController::class, 'active']);
+Route::post('periode-audit-iso/{id}/toggle-status', [App\Http\Controllers\Api\PeriodeAuditIsoController::class, 'toggleStatus']);
+Route::apiResource('periode-audit-iso', App\Http\Controllers\Api\PeriodeAuditIsoController::class);
+
+// SK Auditor Internal Routes
+Route::get('sk-auditor-internal/active', [App\Http\Controllers\Api\SkAuditorInternalController::class, 'active']);
+Route::post('sk-auditor-internal/{id}/toggle-status', [App\Http\Controllers\Api\SkAuditorInternalController::class, 'toggleStatus']);
+Route::apiResource('sk-auditor-internal', App\Http\Controllers\Api\SkAuditorInternalController::class);
+
+// SK Auditor ISO Routes
+Route::get('sk-auditor-iso/active', [App\Http\Controllers\Api\SkAuditorIsoController::class, 'active']);
+Route::post('sk-auditor-iso/{id}/toggle-status', [App\Http\Controllers\Api\SkAuditorIsoController::class, 'toggleStatus']);
+Route::apiResource('sk-auditor-iso', App\Http\Controllers\Api\SkAuditorIsoController::class);
+
+// Checklist Audit Mutu Routes
+Route::get('au-checklist/active', [App\Http\Controllers\Api\AuChecklistController::class, 'active']);
+Route::post('au-checklist/{id}/toggle-active', [App\Http\Controllers\Api\AuChecklistController::class, 'toggleActive']);
+Route::apiResource('au-checklist', App\Http\Controllers\Api\AuChecklistController::class);
+
+// Checklist Audit ISO Routes
+Route::get('au-checklist-iso/active', [App\Http\Controllers\Api\AuChecklistIsoController::class, 'active']);
+Route::post('au-checklist-iso/{id}/toggle-active', [App\Http\Controllers\Api\AuChecklistIsoController::class, 'toggleActive']);
+Route::apiResource('au-checklist-iso', App\Http\Controllers\Api\AuChecklistIsoController::class);
+
+// Settings Routes (Admin only)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/settings', [SettingController::class, 'index']);
+    Route::get('/settings/group/{group}', [SettingController::class, 'getByGroup']);
+    Route::get('/settings/{key}', [SettingController::class, 'show']);
+    Route::post('/settings', [SettingController::class, 'store']);
+    Route::post('/settings/upload-image', [SettingController::class, 'uploadImage']);
+    Route::put('/settings', [SettingController::class, 'update']);
+    Route::delete('/settings/{key}', [SettingController::class, 'destroy']);
+});
+
+// Pegawai Routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('pegawai', [App\Http\Controllers\Api\PegawaiController::class, 'index']);
+});
+
+// Penugasan Audit Routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('au-penugasan', App\Http\Controllers\Api\AuPenugasanController::class);
+    Route::apiResource('au-penugasan-iso', App\Http\Controllers\Api\AuPenugasanIsoController::class);
+});
+
+// Laporan Audit Internal Routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('au-laporan-audit', App\Http\Controllers\Api\AuLaporanAuditController::class);
+
+    // Tab 1: Daftar Hadir Audit
+    Route::get('au-laporan-audit/{kodelap}/pelaksanaan', [App\Http\Controllers\Api\AuPelaksanaanController::class, 'index']);
+    Route::post('au-laporan-audit/{kodelap}/pelaksanaan', [App\Http\Controllers\Api\AuPelaksanaanController::class, 'store']);
+    Route::get('au-pelaksanaan/{kodepelaksanaan}', [App\Http\Controllers\Api\AuPelaksanaanController::class, 'show']);
+    Route::put('au-pelaksanaan/{kodepelaksanaan}', [App\Http\Controllers\Api\AuPelaksanaanController::class, 'update']);
+    Route::delete('au-pelaksanaan/{kodepelaksanaan}', [App\Http\Controllers\Api\AuPelaksanaanController::class, 'destroy']);
+
+    // Tab 2: Perencanaan Audit
+    Route::get('au-laporan-audit/{kodelap}/jadwal-audit', [App\Http\Controllers\Api\AuJadwalAuditController::class, 'index']);
+    Route::post('au-laporan-audit/{kodelap}/jadwal-audit', [App\Http\Controllers\Api\AuJadwalAuditController::class, 'store']);
+    Route::get('au-jadwal-audit/{kodejadwalaudit}', [App\Http\Controllers\Api\AuJadwalAuditController::class, 'show']);
+    Route::put('au-jadwal-audit/{kodejadwalaudit}', [App\Http\Controllers\Api\AuJadwalAuditController::class, 'update']);
+    Route::delete('au-jadwal-audit/{kodejadwalaudit}', [App\Http\Controllers\Api\AuJadwalAuditController::class, 'destroy']);
+
+    // Tab 3: Checklist Audit
+    Route::get('au-laporan-audit/{kodelap}/checklist', [App\Http\Controllers\Api\AuChecklistController::class, 'index']);
+    Route::post('au-laporan-audit/{kodelap}/checklist', [App\Http\Controllers\Api\AuChecklistController::class, 'store']);
+    Route::get('au-checklist/{nochecklist}', [App\Http\Controllers\Api\AuChecklistController::class, 'show']);
+    Route::put('au-checklist/{nochecklist}', [App\Http\Controllers\Api\AuChecklistController::class, 'update']);
+    Route::delete('au-checklist/{nochecklist}', [App\Http\Controllers\Api\AuChecklistController::class, 'destroy']);
+
+    // Tab 4: Temuan Positif
+    Route::get('au-laporan-audit/{kodelap}/saran-audit', [App\Http\Controllers\Api\AuSaranAuditController::class, 'index']);
+    Route::post('au-laporan-audit/{kodelap}/saran-audit', [App\Http\Controllers\Api\AuSaranAuditController::class, 'store']);
+    Route::get('au-saran-audit/{kodesaranaudit}', [App\Http\Controllers\Api\AuSaranAuditController::class, 'show']);
+    Route::put('au-saran-audit/{kodesaranaudit}', [App\Http\Controllers\Api\AuSaranAuditController::class, 'update']);
+    Route::delete('au-saran-audit/{kodesaranaudit}', [App\Http\Controllers\Api\AuSaranAuditController::class, 'destroy']);
+
+    // Tab 5: Temuan Audit
+    Route::get('au-laporan-audit/{kodelap}/temuan-audit', [App\Http\Controllers\Api\AuTemuanAuditController::class, 'index']);
+    Route::post('au-laporan-audit/{kodelap}/temuan-audit', [App\Http\Controllers\Api\AuTemuanAuditController::class, 'store']);
+    Route::get('au-temuan-audit/{notemuan}', [App\Http\Controllers\Api\AuTemuanAuditController::class, 'show']);
+    Route::put('au-temuan-audit/{notemuan}', [App\Http\Controllers\Api\AuTemuanAuditController::class, 'update']);
+    Route::delete('au-temuan-audit/{notemuan}', [App\Http\Controllers\Api\AuTemuanAuditController::class, 'destroy']);
+
+    // Master Unit
+    Route::get('ms-unit', [App\Http\Controllers\Api\MsUnitController::class, 'index']);
+
+    // Referensi Kuesioner - Jenis Soal Routes
+    Route::get('qu-jenis-soal/all', [App\Http\Controllers\Api\QuJenisSoalAkadController::class, 'all']);
+    Route::apiResource('qu-jenis-soal', App\Http\Controllers\Api\QuJenisSoalAkadController::class);
+
+    // Referensi Kuesioner - Tipe Jawaban Routes
+    Route::get('ms-answer-type/all', [App\Http\Controllers\Api\MsAnswerTypeController::class, 'all']);
+    Route::get('ms-answer-type/answer-choices', [App\Http\Controllers\Api\MsAnswerTypeController::class, 'getAnswerChoices']);
+    Route::apiResource('ms-answer-type', App\Http\Controllers\Api\MsAnswerTypeController::class);
+
+    // Referensi Kuesioner - Daftar Pertanyaan Routes
+    Route::get('qu-question/tree', [App\Http\Controllers\Api\QuQuestionController::class, 'tree']);
+    Route::get('qu-question/answer-types', [App\Http\Controllers\Api\QuQuestionController::class, 'getAnswerTypes']);
+    Route::get('qu-question/parent-options', [App\Http\Controllers\Api\QuQuestionController::class, 'getParentOptions']);
+    Route::post('qu-question/{id}/move-up', [App\Http\Controllers\Api\QuQuestionController::class, 'moveUp']);
+    Route::post('qu-question/{id}/move-down', [App\Http\Controllers\Api\QuQuestionController::class, 'moveDown']);
+    Route::apiResource('qu-question', App\Http\Controllers\Api\QuQuestionController::class);
+
+    // Referensi Kuesioner - Daftar Responden Routes
+    Route::get('lv-user-group/all', [App\Http\Controllers\Api\LvUserGroupController::class, 'all']);
+    Route::apiResource('lv-user-group', App\Http\Controllers\Api\LvUserGroupController::class);
+
+    // Referensi Kuesioner - Index Kuesioner Routes
+    Route::get('ms-index-kuesioner/all', [App\Http\Controllers\Api\MsIndexKuesionerController::class, 'all']);
+    Route::apiResource('ms-index-kuesioner', App\Http\Controllers\Api\MsIndexKuesionerController::class);
+
+    // Referensi Kuesioner - Daftar Kuesioner Non Akademik Routes (Full CRUD)
+    Route::apiResource('qu-quisioner', App\Http\Controllers\Api\QuQuisionerController::class);
+
+    // Referensi Kuesioner - Periode Kuesioner Non Akademik Routes (Full CRUD)
+    Route::apiResource('qu-periodequisioner', App\Http\Controllers\Api\QuPeriodequisionerController::class);
+
+    // Referensi Kuesioner - Hasil Kuesioner Non Akademik Routes (Read-only)
+    Route::get('qu-hasil-kuesioner', [App\Http\Controllers\Api\QuHasilKuesionerController::class, 'index']);
+    Route::get('qu-hasil-kuesioner/detail', [App\Http\Controllers\Api\QuHasilKuesionerController::class, 'getDetail']);
+    Route::get('qu-hasil-kuesioner/saran', [App\Http\Controllers\Api\QuHasilKuesionerController::class, 'getSaran']);
+    Route::get('qu-hasil-kuesioner/filter-options', [App\Http\Controllers\Api\QuHasilKuesionerController::class, 'getFilterOptions']);
+    Route::get('qu-hasil-kuesioner/debug', [App\Http\Controllers\Api\QuHasilKuesionerController::class, 'debug']);
+
+    // Referensi Kuesioner - Daftar Rekanan Routes (Read & Delete only)
+    Route::get('ms-rekanan/jenis-options', [App\Http\Controllers\Api\MsRekananController::class, 'getJenisOptions']);
+    Route::get('ms-rekanan', [App\Http\Controllers\Api\MsRekananController::class, 'index']);
+    Route::get('ms-rekanan/{id}', [App\Http\Controllers\Api\MsRekananController::class, 'show']);
+    Route::delete('ms-rekanan/{id}', [App\Http\Controllers\Api\MsRekananController::class, 'destroy']);
+
+    // Referensi Pelengkap - Pengumuman & Berita Routes (Full CRUD)
+    Route::get('ms-pengumuman/jenis-options', [App\Http\Controllers\Api\MsPengumumanController::class, 'getJenisOptions']);
+    Route::get('ms-pengumuman', [App\Http\Controllers\Api\MsPengumumanController::class, 'index']);
+    Route::post('ms-pengumuman', [App\Http\Controllers\Api\MsPengumumanController::class, 'store']);
+    Route::get('ms-pengumuman/{id}', [App\Http\Controllers\Api\MsPengumumanController::class, 'show']);
+    Route::put('ms-pengumuman/{id}', [App\Http\Controllers\Api\MsPengumumanController::class, 'update']);
+    Route::delete('ms-pengumuman/{id}', [App\Http\Controllers\Api\MsPengumumanController::class, 'destroy']);
+
+    // Referensi Pelengkap - Program Pendidikan Routes (Full CRUD)
+    Route::get('lv-progpend/all', [App\Http\Controllers\Api\LvProgpendController::class, 'all']);
+    Route::get('lv-progpend', [App\Http\Controllers\Api\LvProgpendController::class, 'index']);
+    Route::post('lv-progpend', [App\Http\Controllers\Api\LvProgpendController::class, 'store']);
+    Route::get('lv-progpend/{program}', [App\Http\Controllers\Api\LvProgpendController::class, 'show']);
+    Route::put('lv-progpend/{program}', [App\Http\Controllers\Api\LvProgpendController::class, 'update']);
+    Route::delete('lv-progpend/{program}', [App\Http\Controllers\Api\LvProgpendController::class, 'destroy']);
+
+    // Referensi Program Kerja - Rencana Strategis Routes (Full CRUD)
+    Route::get('rk-program-renstra/all', [App\Http\Controllers\Api\RkProgramRenstraController::class, 'all']);
+    Route::get('rk-program-renstra', [App\Http\Controllers\Api\RkProgramRenstraController::class, 'index']);
+    Route::post('rk-program-renstra', [App\Http\Controllers\Api\RkProgramRenstraController::class, 'store']);
+    Route::get('rk-program-renstra/{id}', [App\Http\Controllers\Api\RkProgramRenstraController::class, 'show']);
+    Route::put('rk-program-renstra/{id}', [App\Http\Controllers\Api\RkProgramRenstraController::class, 'update']);
+    Route::delete('rk-program-renstra/{id}', [App\Http\Controllers\Api\RkProgramRenstraController::class, 'destroy']);
+
+    // Referensi Program Kerja - Sasaran Kerja Routes (Full CRUD)
+    Route::get('rk-sasaran/all', [App\Http\Controllers\Api\RkSasaranController::class, 'all']);
+    Route::get('rk-sasaran', [App\Http\Controllers\Api\RkSasaranController::class, 'index']);
+    Route::post('rk-sasaran', [App\Http\Controllers\Api\RkSasaranController::class, 'store']);
+    Route::get('rk-sasaran/{kodesasaran}', [App\Http\Controllers\Api\RkSasaranController::class, 'show']);
+    Route::put('rk-sasaran/{kodesasaran}', [App\Http\Controllers\Api\RkSasaranController::class, 'update']);
+    Route::delete('rk-sasaran/{kodesasaran}', [App\Http\Controllers\Api\RkSasaranController::class, 'destroy']);
+
+    // Referensi Program Kerja - Program Routes (Full CRUD)
+    Route::get('rk-program/all', [App\Http\Controllers\Api\RkProgramController::class, 'all']);
+    Route::get('rk-program', [App\Http\Controllers\Api\RkProgramController::class, 'index']);
+    Route::post('rk-program', [App\Http\Controllers\Api\RkProgramController::class, 'store']);
+    Route::get('rk-program/{kodeprogram}', [App\Http\Controllers\Api\RkProgramController::class, 'show']);
+    Route::put('rk-program/{kodeprogram}', [App\Http\Controllers\Api\RkProgramController::class, 'update']);
+    Route::delete('rk-program/{kodeprogram}', [App\Http\Controllers\Api\RkProgramController::class, 'destroy']);
+
+    // Referensi Program Kerja - Indikator Kinerja Routes (Full CRUD + Import/Export)
+    Route::get('rk-indikator/all', [App\Http\Controllers\Api\RkIndikatorController::class, 'all']);
+    Route::get('rk-indikator/download-template', [App\Http\Controllers\Api\RkIndikatorController::class, 'downloadTemplate']);
+    Route::post('rk-indikator/import', [App\Http\Controllers\Api\RkIndikatorController::class, 'import']);
+    Route::get('rk-indikator', [App\Http\Controllers\Api\RkIndikatorController::class, 'index']);
+    Route::post('rk-indikator', [App\Http\Controllers\Api\RkIndikatorController::class, 'store']);
+    Route::get('rk-indikator/{id}', [App\Http\Controllers\Api\RkIndikatorController::class, 'show']);
+    Route::put('rk-indikator/{id}', [App\Http\Controllers\Api\RkIndikatorController::class, 'update']);
+    Route::delete('rk-indikator/{id}', [App\Http\Controllers\Api\RkIndikatorController::class, 'destroy']);
+
+    // Referensi Standar Mutu - Standar Routes (Full CRUD)
+    Route::get('sm-standar/all', [App\Http\Controllers\Api\SmStandarController::class, 'all']);
+    Route::get('sm-standar', [App\Http\Controllers\Api\SmStandarController::class, 'index']);
+    Route::post('sm-standar', [App\Http\Controllers\Api\SmStandarController::class, 'store']);
+    Route::get('sm-standar/{id}', [App\Http\Controllers\Api\SmStandarController::class, 'show']);
+    Route::put('sm-standar/{id}', [App\Http\Controllers\Api\SmStandarController::class, 'update']);
+    Route::delete('sm-standar/{id}', [App\Http\Controllers\Api\SmStandarController::class, 'destroy']);
+
+    // Referensi Standar Mutu - Standar Periode Routes (Full CRUD)
+    Route::get('sm-periode/all', [App\Http\Controllers\Api\SmPeriodeController::class, 'all']);
+    Route::get('sm-periode', [App\Http\Controllers\Api\SmPeriodeController::class, 'index']);
+    Route::post('sm-periode', [App\Http\Controllers\Api\SmPeriodeController::class, 'store']);
+    Route::get('sm-periode/{id}', [App\Http\Controllers\Api\SmPeriodeController::class, 'show']);
+    Route::put('sm-periode/{id}', [App\Http\Controllers\Api\SmPeriodeController::class, 'update']);
+    Route::delete('sm-periode/{id}', [App\Http\Controllers\Api\SmPeriodeController::class, 'destroy']);
+
+    // Referensi Akreditasi - Level Akses Routes (Full CRUD)
+    Route::get('bp-levelakses/all', [App\Http\Controllers\Api\BpLevelaksesController::class, 'all']);
+    Route::get('bp-levelakses', [App\Http\Controllers\Api\BpLevelaksesController::class, 'index']);
+    Route::post('bp-levelakses', [App\Http\Controllers\Api\BpLevelaksesController::class, 'store']);
+    Route::get('bp-levelakses/{kodelevel}', [App\Http\Controllers\Api\BpLevelaksesController::class, 'show']);
+    Route::put('bp-levelakses/{kodelevel}', [App\Http\Controllers\Api\BpLevelaksesController::class, 'update']);
+    Route::delete('bp-levelakses/{kodelevel}', [App\Http\Controllers\Api\BpLevelaksesController::class, 'destroy']);
+
+    // Referensi Akreditasi - Jenis Buku Routes (Full CRUD)
+    Route::get('bp-jenisbuku/all', [App\Http\Controllers\Api\BpJenisbukuController::class, 'all']);
+    Route::get('bp-jenisbuku', [App\Http\Controllers\Api\BpJenisbukuController::class, 'index']);
+    Route::post('bp-jenisbuku', [App\Http\Controllers\Api\BpJenisbukuController::class, 'store']);
+    Route::get('bp-jenisbuku/{kodejenisbuku}', [App\Http\Controllers\Api\BpJenisbukuController::class, 'show']);
+    Route::put('bp-jenisbuku/{kodejenisbuku}', [App\Http\Controllers\Api\BpJenisbukuController::class, 'update']);
+    Route::delete('bp-jenisbuku/{kodejenisbuku}', [App\Http\Controllers\Api\BpJenisbukuController::class, 'destroy']);
+
+    // Referensi Akreditasi - Edisi Akreditasi Routes (Full CRUD)
+    Route::get('bp-banpt/level-akses', [App\Http\Controllers\Api\BpBanptController::class, 'getLevelAkses']);
+    Route::get('bp-banpt/jenis-buku', [App\Http\Controllers\Api\BpBanptController::class, 'getJenisBuku']);
+    Route::get('bp-banpt', [App\Http\Controllers\Api\BpBanptController::class, 'index']);
+    Route::post('bp-banpt', [App\Http\Controllers\Api\BpBanptController::class, 'store']);
+    Route::get('bp-banpt/{kodebanpt}', [App\Http\Controllers\Api\BpBanptController::class, 'show']);
+    Route::put('bp-banpt/{kodebanpt}', [App\Http\Controllers\Api\BpBanptController::class, 'update']);
+    Route::delete('bp-banpt/{kodebanpt}', [App\Http\Controllers\Api\BpBanptController::class, 'destroy']);
+
+    // Referensi Akreditasi - Butir Akreditasi Routes (Full CRUD)
+    Route::get('bp-butirbanpt/edisi-list', [App\Http\Controllers\Api\BpButirbanptController::class, 'getEdisiList']);
+    Route::get('bp-butirbanpt', [App\Http\Controllers\Api\BpButirbanptController::class, 'index']);
+    Route::post('bp-butirbanpt', [App\Http\Controllers\Api\BpButirbanptController::class, 'store']);
+    Route::get('bp-butirbanpt/{nobutir}/{kodebanpt}', [App\Http\Controllers\Api\BpButirbanptController::class, 'show']);
+    Route::put('bp-butirbanpt/{nobutir}/{kodebanpt}', [App\Http\Controllers\Api\BpButirbanptController::class, 'update']);
+    Route::delete('bp-butirbanpt', [App\Http\Controllers\Api\BpButirbanptController::class, 'destroy']);
+
+    // Referensi Akreditasi - Butir Tabel Routes (Kolom & Sub-Kolom)
+    Route::get('bp-butirbanpt-tabel/{nobutir}/{kodebanpt}', [App\Http\Controllers\Api\BpButirbanptTabelController::class, 'index']);
+    Route::post('bp-butirbanpt-tabel', [App\Http\Controllers\Api\BpButirbanptTabelController::class, 'store']);
+    Route::put('bp-butirbanpt-tabel/{id}', [App\Http\Controllers\Api\BpButirbanptTabelController::class, 'update']);
+    Route::delete('bp-butirbanpt-tabel/{id}', [App\Http\Controllers\Api\BpButirbanptTabelController::class, 'destroy']);
+    Route::post('bp-butirbanpt-tabel-detail', [App\Http\Controllers\Api\BpButirbanptTabelController::class, 'storeDetail']);
+    Route::put('bp-butirbanpt-tabel-detail/{id}', [App\Http\Controllers\Api\BpButirbanptTabelController::class, 'updateDetail']);
+    Route::delete('bp-butirbanpt-tabel-detail/{id}', [App\Http\Controllers\Api\BpButirbanptTabelController::class, 'destroyDetail']);
+
+    // Referensi Akreditasi - Dokumen Pendukung Routes (Full CRUD)
+    Route::get('ms-dokumenpend/butir-list/{kodebanpt}', [App\Http\Controllers\Api\MsDokumenpendController::class, 'getButirList']);
+    Route::get('ms-dokumenpend', [App\Http\Controllers\Api\MsDokumenpendController::class, 'index']);
+    Route::post('ms-dokumenpend', [App\Http\Controllers\Api\MsDokumenpendController::class, 'store']);
+    Route::put('ms-dokumenpend', [App\Http\Controllers\Api\MsDokumenpendController::class, 'update']);
+    Route::delete('ms-dokumenpend', [App\Http\Controllers\Api\MsDokumenpendController::class, 'destroy']);
+
+    // Referensi Akreditasi - Komponen Evaluasi Diri Routes (Full CRUD)
+    Route::get('ms-evaluasidiri/edisi-list', [App\Http\Controllers\Api\MsEvaluasidiriController::class, 'getEdisiList']);
+    Route::get('ms-evaluasidiri', [App\Http\Controllers\Api\MsEvaluasidiriController::class, 'index']);
+    Route::post('ms-evaluasidiri', [App\Http\Controllers\Api\MsEvaluasidiriController::class, 'store']);
+    Route::get('ms-evaluasidiri/{kodekomp}/{kodebanpt}', [App\Http\Controllers\Api\MsEvaluasidiriController::class, 'show']);
+    Route::put('ms-evaluasidiri/{kodekomp}/{kodebanpt}', [App\Http\Controllers\Api\MsEvaluasidiriController::class, 'update']);
+    Route::delete('ms-evaluasidiri', [App\Http\Controllers\Api\MsEvaluasidiriController::class, 'destroy']);
+
+    // Referensi Akreditasi - Edisi Penilaian SPMI Routes (Full CRUD)
+    Route::get('sm-spmi/banpt-list', [App\Http\Controllers\Api\SmSpmiController::class, 'getBanptList']);
+    Route::get('sm-spmi', [App\Http\Controllers\Api\SmSpmiController::class, 'index']);
+    Route::post('sm-spmi', [App\Http\Controllers\Api\SmSpmiController::class, 'store']);
+    Route::get('sm-spmi/{kodespmi}', [App\Http\Controllers\Api\SmSpmiController::class, 'show']);
+    Route::put('sm-spmi/{kodespmi}', [App\Http\Controllers\Api\SmSpmiController::class, 'update']);
+    Route::delete('sm-spmi/{kodespmi}', [App\Http\Controllers\Api\SmSpmiController::class, 'destroy']);
+
+    // Referensi Akreditasi - Elemen Penilaian Akreditasi Routes (Full CRUD)
+    Route::get('sm-butirspmi/edisi-list', [App\Http\Controllers\Api\SmButirspmiController::class, 'getEdisiList']);
+    Route::get('sm-butirspmi/next-no', [App\Http\Controllers\Api\SmButirspmiController::class, 'getNextNoButir']);
+    Route::get('sm-butirspmi', [App\Http\Controllers\Api\SmButirspmiController::class, 'index']);
+    Route::post('sm-butirspmi', [App\Http\Controllers\Api\SmButirspmiController::class, 'store']);
+    Route::get('sm-butirspmi/{nobutirspmi}/{kodespmi}', [App\Http\Controllers\Api\SmButirspmiController::class, 'show']);
+    Route::put('sm-butirspmi/{nobutirspmi}/{kodespmi}', [App\Http\Controllers\Api\SmButirspmiController::class, 'update']);
+    Route::delete('sm-butirspmi', [App\Http\Controllers\Api\SmButirspmiController::class, 'destroy']);
+
+    // Referensi Akreditasi - Setting Hak Akses Routes
+    Route::get('bp-sethakakses/periode-list', [App\Http\Controllers\Api\BpSethakaksesController::class, 'getPeriodeList']);
+    Route::get('bp-sethakakses/jenisbuku-list', [App\Http\Controllers\Api\BpSethakaksesController::class, 'getJenisBukuList']);
+    Route::get('bp-sethakakses/role-list', [App\Http\Controllers\Api\BpSethakaksesController::class, 'getRoleList']);
+    Route::get('bp-sethakakses', [App\Http\Controllers\Api\BpSethakaksesController::class, 'index']);
+    Route::post('bp-sethakakses/save', [App\Http\Controllers\Api\BpSethakaksesController::class, 'save']);
+
+    // Referensi Akreditasi - Jenis Validasi Routes (Full CRUD)
+    Route::get('lv-validasi', [App\Http\Controllers\Api\LvValidasiController::class, 'index']);
+    Route::post('lv-validasi', [App\Http\Controllers\Api\LvValidasiController::class, 'store']);
+    Route::get('lv-validasi/{kodevalidasi}', [App\Http\Controllers\Api\LvValidasiController::class, 'show']);
+    Route::put('lv-validasi/{kodevalidasi}', [App\Http\Controllers\Api\LvValidasiController::class, 'update']);
+    Route::delete('lv-validasi/{kodevalidasi}', [App\Http\Controllers\Api\LvValidasiController::class, 'destroy']);
+
+    // Referensi Akreditasi - Setting Validasi Routes
+    Route::get('bp-setvalidasi/periode-list', [App\Http\Controllers\Api\BpSetvalidasiController::class, 'getPeriodeList']);
+    Route::get('bp-setvalidasi/jenisbuku-list', [App\Http\Controllers\Api\BpSetvalidasiController::class, 'getJenisBukuList']);
+    Route::get('bp-setvalidasi/role-borang', [App\Http\Controllers\Api\BpSetvalidasiController::class, 'getRoleBorang']);
+    Route::get('bp-setvalidasi/validasi-by-akses', [App\Http\Controllers\Api\BpSetvalidasiController::class, 'getValidasiByAkses']);
+    Route::get('bp-setvalidasi/urutan-data', [App\Http\Controllers\Api\BpSetvalidasiController::class, 'getUrutanData']);
+    Route::get('bp-setvalidasi', [App\Http\Controllers\Api\BpSetvalidasiController::class, 'index']);
+    Route::post('bp-setvalidasi', [App\Http\Controllers\Api\BpSetvalidasiController::class, 'store']);
+    Route::delete('bp-setvalidasi', [App\Http\Controllers\Api\BpSetvalidasiController::class, 'destroy']);
+    Route::post('bp-setvalidasi/save-urutan', [App\Http\Controllers\Api\BpSetvalidasiController::class, 'saveUrutan']);
+
+    // Kuesioner Akademik - Periode Kuesioner Routes
+    Route::get('qu-periodeakad', [App\Http\Controllers\Api\QuPeriodeakadController::class, 'index']);
+    Route::post('qu-periodeakad', [App\Http\Controllers\Api\QuPeriodeakadController::class, 'store']);
+    Route::get('qu-periodeakad/{idperiode}', [App\Http\Controllers\Api\QuPeriodeakadController::class, 'show']);
+    Route::post('qu-periodeakad/tarik-data', [App\Http\Controllers\Api\QuPeriodeakadController::class, 'tarikData']);
+
+    // Kuesioner Akademik - Soal Kuesioner Routes
+    Route::get('qu-soalquesioner', [App\Http\Controllers\Api\QuSoalquesionerController::class, 'index']);
+    Route::get('qu-soalquesioner/periode-list', [App\Http\Controllers\Api\QuSoalquesionerController::class, 'getPeriodeList']);
+    Route::get('qu-soalquesioner/jenissoal-list', [App\Http\Controllers\Api\QuSoalquesionerController::class, 'getJenisSoalList']);
+    Route::post('qu-soalquesioner/tarik-data', [App\Http\Controllers\Api\QuSoalquesionerController::class, 'tarikData']);
+    Route::get('qu-soalquesioner/{idsoal}', [App\Http\Controllers\Api\QuSoalquesionerController::class, 'show']);
+
+    // Kuesioner Akademik - Hasil Kuesioner IKMKD Routes
+    Route::get('qu-rekaphasilquesioner', [App\Http\Controllers\Api\QuRekaphasilquesionerController::class, 'index']);
+    Route::get('qu-rekaphasilquesioner/periode-list', [App\Http\Controllers\Api\QuRekaphasilquesionerController::class, 'getPeriodeList']);
+    Route::get('qu-rekaphasilquesioner/unit-list', [App\Http\Controllers\Api\QuRekaphasilquesionerController::class, 'getUnitList']);
+    Route::post('qu-rekaphasilquesioner/tarik-data', [App\Http\Controllers\Api\QuRekaphasilquesionerController::class, 'tarikData']);
+    Route::get('qu-rekaphasilquesioner/detail', [App\Http\Controllers\Api\QuRekaphasilquesionerController::class, 'getDetail']);
+
+    // Kuesioner Akademik - Rekap E-Learning Routes
+    Route::get('qu-rekaphasilquesionerelearning', [App\Http\Controllers\Api\QuRekaphasilquesionerelearningController::class, 'index']);
+    Route::get('qu-rekaphasilquesionerelearning/periode-list', [App\Http\Controllers\Api\QuRekaphasilquesionerelearningController::class, 'getPeriodeList']);
+    Route::get('qu-rekaphasilquesionerelearning/unit-list', [App\Http\Controllers\Api\QuRekaphasilquesionerelearningController::class, 'getUnitList']);
+    Route::post('qu-rekaphasilquesionerelearning/tarik-data', [App\Http\Controllers\Api\QuRekaphasilquesionerelearningController::class, 'tarikData']);
 });

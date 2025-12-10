@@ -31,7 +31,7 @@ class DokumenAkreditasiController extends Controller
                 'jenis_dokumen',
                 'search'
             ]);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
             $sortBy = $request->get('sort_by', 'created_at');
             $sortOrder = $request->get('sort_order', 'desc');
 

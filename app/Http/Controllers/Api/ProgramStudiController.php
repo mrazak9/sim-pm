@@ -23,7 +23,7 @@ class ProgramStudiController extends Controller
     {
         try {
             $filters = $request->only(['is_active', 'jenjang', 'unit_kerja_id', 'akreditasi', 'search']);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
 
             $programStudis = $this->programStudiService->getAllProgramStudi($filters, $perPage);
 

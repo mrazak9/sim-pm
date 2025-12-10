@@ -23,7 +23,7 @@ class JabatanController extends Controller
     {
         try {
             $filters = $request->only(['is_active', 'kategori', 'level', 'search']);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
 
             $jabatans = $this->jabatanService->getAllJabatan($filters, $perPage);
 

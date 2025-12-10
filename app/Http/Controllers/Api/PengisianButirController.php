@@ -31,7 +31,7 @@ class PengisianButirController extends Controller
                 'pic_user_id',
                 'is_complete'
             ]);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
             $sortBy = $request->get('sort_by', 'created_at');
             $sortOrder = $request->get('sort_order', 'desc');
 

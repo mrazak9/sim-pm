@@ -26,7 +26,7 @@ class UnitKerjaController extends Controller
     {
         try {
             $filters = $request->only(['is_active', 'jenis_unit', 'parent_id', 'search']);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
 
             $unitKerjas = $this->unitKerjaService->getAllUnitKerja($filters, $perPage);
 

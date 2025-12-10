@@ -94,14 +94,28 @@ class AuthController extends Controller
                 'ip' => $request->ip()
             ]);
 
+            // Format user data dengan roles dan permissions
+            $userData = $this->formatUserResponse($user);
+            $permissions = $this->getPermissionsForRoles($mappedRoles);
+
+            // Add roles dan permissions ke user object dengan display name
+            $userData['roles'] = array_map(function ($role) {
+                return [
+                    'name' => $this->getRoleDisplayName($role),
+                    'code' => $role,
+                ];
+            }, $mappedRoles);
+            $userData['permissions'] = array_map(function ($permission) {
+                return ['name' => $permission];
+            }, $permissions);
+            $userData['legacy_roles'] = $legacyRoles;
+
             return response()->json([
                 'success' => true,
                 'message' => 'Login berhasil',
                 'data' => [
-                    'user' => $this->formatUserResponse($user),
+                    'user' => $userData,
                     'token' => $token,
-                    'legacy_roles' => $legacyRoles,
-                    'roles' => $mappedRoles,
                 ],
             ]);
         } catch (ValidationException $e) {
@@ -174,14 +188,25 @@ class AuthController extends Controller
                 $mappedRoles = $user->getMappedRoles();
             }
 
+            // Format user data dengan roles dan permissions
+            $userData = $this->formatUserResponse($user);
+            $permissions = $this->getPermissionsForRoles($mappedRoles);
+
+            // Add roles dan permissions ke user object dengan display name
+            $userData['roles'] = array_map(function ($role) {
+                return [
+                    'name' => $this->getRoleDisplayName($role),
+                    'code' => $role,
+                ];
+            }, $mappedRoles);
+            $userData['permissions'] = array_map(function ($permission) {
+                return ['name' => $permission];
+            }, $permissions);
+            $userData['legacy_roles'] = $legacyRoles;
+
             return response()->json([
                 'success' => true,
-                'data' => [
-                    'user' => $this->formatUserResponse($user),
-                    'legacy_roles' => $legacyRoles,
-                    'roles' => $mappedRoles,
-                    'permissions' => $this->getPermissionsForRoles($mappedRoles),
-                ],
+                'data' => $userData,
             ]);
         } catch (\Exception $e) {
             Log::error('Get user info failed', ['error' => $e->getMessage()]);
@@ -271,5 +296,22 @@ class AuthController extends Controller
         }
 
         return array_unique($permissions);
+    }
+
+    /**
+     * Get role display name
+     */
+    private function getRoleDisplayName(string $roleCode): string
+    {
+        $roleNames = [
+            'super-admin' => 'Super Administrator',
+            'admin' => 'Administrator',
+            'unit-head' => 'Kepala Unit',
+            'auditor' => 'Auditor',
+            'staff' => 'Staff',
+            'user' => 'User',
+        ];
+
+        return $roleNames[$roleCode] ?? ucwords(str_replace('-', ' ', $roleCode));
     }
 }

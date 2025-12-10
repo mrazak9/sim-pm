@@ -23,7 +23,7 @@ class TahunAkademikController extends Controller
     {
         try {
             $filters = $request->only(['is_active', 'semester', 'search']);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
 
             $tahunAkademiks = $this->tahunAkademikService->getAllTahunAkademik($filters, $perPage);
 

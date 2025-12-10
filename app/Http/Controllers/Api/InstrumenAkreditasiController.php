@@ -26,7 +26,7 @@ class InstrumenAkreditasiController extends Controller
     {
         try {
             $filters = $request->only(['jenis', 'lembaga', 'is_active', 'search']);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
 
             $instrumens = $this->instrumenService->getAllInstrumen($filters, $perPage);
 

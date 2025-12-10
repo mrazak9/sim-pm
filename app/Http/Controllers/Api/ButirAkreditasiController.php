@@ -35,7 +35,7 @@ class ButirAkreditasiController extends Controller
                 'template_only',
                 'search'
             ]);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
             $sortBy = $request->get('sort_by', 'urutan');
             $sortOrder = $request->get('sort_order', 'asc');
 

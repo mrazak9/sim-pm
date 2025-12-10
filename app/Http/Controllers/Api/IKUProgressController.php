@@ -33,7 +33,7 @@ class IKUProgressController extends Controller
                 'recent_days',
                 'search'
             ]);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
 
             $progress = $this->progressService->getAllProgress($filters, $perPage);
 

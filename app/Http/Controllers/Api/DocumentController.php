@@ -34,7 +34,7 @@ class DocumentController extends Controller
                 'search',
                 'is_archived'
             ]);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
 
             $documents = $this->documentService->paginate($filters, $perPage);
 
@@ -66,7 +66,7 @@ class DocumentController extends Controller
     public function myDocuments(Request $request): JsonResponse
     {
         try {
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
             $documents = $this->documentService->getMyDocuments($perPage);
 
             return response()->json([
@@ -97,7 +97,7 @@ class DocumentController extends Controller
     public function sharedWithMe(Request $request): JsonResponse
     {
         try {
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
             $documents = $this->documentService->getSharedWithMe($perPage);
 
             return response()->json([

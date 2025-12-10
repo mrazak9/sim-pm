@@ -29,7 +29,7 @@ class IKUController extends Controller
     {
         try {
             $filters = $request->only(['is_active', 'kategori', 'target_type', 'search']);
-            $perPage = $request->get('per_page', 15);
+            $perPage = (int) $request->get('per_page', 15);
 
             $ikus = $this->ikuService->getAllIKUs($filters, $perPage);
 
