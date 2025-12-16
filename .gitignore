@@ -16,3 +16,33 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# Test files (should be in tests/ folder, not root)
+/test_*.php
+/test_*.ps1
+/test_*.sh
+/check_*.php
+/create_test_*.php
+/verify_*.php
+
+# Temporary documentation (should be in docs/ folder)
+/*_README.md
+/*_FIXES.md
+/*_INSTRUCTIONS.md
+/BUGFIX_*.md
+/CLEANUP_*.md
+/FIX_*.md
+/TROUBLESHOOTING_*.md
+/SETUP_*.md
+/TEST_*.md
+
+# Temporary snippets
+/*.vue
+
+# Keep essential docs
+!README.md
+!API_README.md
+!FRONTEND_FEATURES.md
+!QUICK_START.md
+!CLEANUP_PROJECT_FILES.md
+!PROJECT_CLEANUP_SUMMARY.md

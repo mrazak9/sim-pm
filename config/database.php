@@ -108,6 +108,66 @@ return [
             'sslmode' => 'prefer',
         ],
 
+        // MUTU Database Connection (Schema mutu)
+        'mutu' => [
+            'driver' => env('MUTU_DB_CONNECTION', 'pgsql'),
+            'host' => env('MUTU_DB_HOST', '127.0.0.1'),
+            'port' => env('MUTU_DB_PORT', '5432'),
+            'database' => env('MUTU_DB_DATABASE', 'siakad_fix2025'),
+            'username' => env('MUTU_DB_USERNAME', 'postgres'),
+            'password' => env('MUTU_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'mutu',
+            'sslmode' => 'prefer',
+        ],
+
+        // GATE Database Connection (Schema gate)
+        'gate' => [
+            'driver' => env('GATE_DB_CONNECTION', 'pgsql'),
+            'host' => env('GATE_DB_HOST', '127.0.0.1'),
+            'port' => env('GATE_DB_PORT', '5432'),
+            'database' => env('GATE_DB_DATABASE', 'siakad_fix2025'),
+            'username' => env('GATE_DB_USERNAME', 'postgres'),
+            'password' => env('GATE_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'gate',
+            'sslmode' => 'prefer',
+        ],
+
+        // AKADEMIK Database Connection (Schema akademik)
+        'akademik' => [
+            'driver' => env('AKADEMIK_DB_CONNECTION', 'pgsql'),
+            'host' => env('AKADEMIK_DB_HOST', '127.0.0.1'),
+            'port' => env('AKADEMIK_DB_PORT', '5432'),
+            'database' => env('AKADEMIK_DB_DATABASE', 'siakad_fix2025'),
+            'username' => env('AKADEMIK_DB_USERNAME', 'postgres'),
+            'password' => env('AKADEMIK_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'akademik',
+            'sslmode' => 'prefer',
+        ],
+
+        // SDM Database Connection (Schema sdm)
+        'sdm' => [
+            'driver' => env('SDM_DB_CONNECTION', 'pgsql'),
+            'host' => env('SDM_DB_HOST', '127.0.0.1'),
+            'port' => env('SDM_DB_PORT', '5432'),
+            'database' => env('SDM_DB_DATABASE', 'siakad_fix2025'),
+            'username' => env('SDM_DB_USERNAME', 'postgres'),
+            'password' => env('SDM_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'sdm',
+            'sslmode' => 'prefer',
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DATABASE_URL'),

@@ -55,10 +55,10 @@
         <ul class="space-y-2">
           <!-- Dashboard -->
           <li>
-            <router-link to="/" @click="closeMobileSidebar"
+            <router-link to="/mutu" @click="closeMobileSidebar"
               :title="!sidebarExpanded && !sidebarMobileOpen ? 'Dashboard' : ''" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                $route.path === '/'
+                $route.path === '/mutu'
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
               ]">
@@ -96,9 +96,9 @@
           <ul v-show="masterDataOpen" class="space-y-2 overflow-hidden">
             <!-- Unit Kerja -->
             <li>
-              <router-link to="/master-data/unit-kerja" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/master-data/unit-kerja" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                $route.path.includes('/unit-kerja')
+                $route.path.includes('/mutu/unit-kerja')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
               ]">
@@ -112,7 +112,7 @@
 
             <!-- Program Studi -->
             <li>
-              <router-link to="/master-data/program-studi" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/master-data/program-studi" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.includes('/program-studi')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -128,7 +128,7 @@
 
             <!-- Jabatan -->
             <li>
-              <router-link to="/master-data/jabatan" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/master-data/jabatan" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.includes('/jabatan')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -144,7 +144,7 @@
 
             <!-- Tahun Akademik -->
             <li>
-              <router-link to="/master-data/tahun-akademik" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/master-data/tahun-akademik" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.includes('/tahun-akademik')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -160,7 +160,7 @@
 
             <!-- User Management -->
             <li>
-              <router-link to="/users" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/users" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/users')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -201,7 +201,7 @@
           <ul v-show="dokumenOpen" class="space-y-2 overflow-hidden">
             <!-- Manajemen Representatif -->
             <li>
-              <router-link to="/master-data/manajemen-representatif" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/master-data/manajemen-representatif" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.includes('/manajemen-representatif')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -217,7 +217,7 @@
 
             <!-- Dokumen Mutu -->
             <li>
-              <router-link to="/dokumen" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/dokumen" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path === '/dokumen'
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -233,7 +233,7 @@
 
             <!-- Kategori Dokumen -->
             <li>
-              <router-link to="/dokumen/categories" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/dokumen/categories" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path === '/dokumen/categories'
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -249,7 +249,7 @@
 
             <!-- Usulan Dokumen Internal -->
             <li>
-              <router-link to="/dokumen/usulan-internal" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/dokumen/usulan-internal" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.includes('/usulan-internal')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -265,7 +265,7 @@
 
             <!-- Usulan Dokumen Eksternal -->
             <li>
-              <router-link to="/dokumen/usulan-eksternal" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/dokumen/usulan-eksternal" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.includes('/usulan-eksternal')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -306,7 +306,7 @@
           <ul v-show="auditOpen" class="space-y-2 overflow-hidden">
             <!-- Rencana Audit -->
             <li>
-              <router-link to="/audit/plans" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/audit/plans" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/audit/plans')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -322,7 +322,7 @@
 
             <!-- Jadwal Audit -->
             <li>
-              <router-link to="/audit/schedules" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/audit/schedules" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/audit/schedules')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -338,7 +338,7 @@
 
             <!-- Temuan Audit -->
             <li>
-              <router-link to="/audit/findings" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/audit/findings" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/audit/findings')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -354,7 +354,7 @@
 
             <!-- RTL -->
             <li>
-              <router-link to="/audit/rtls" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/audit/rtls" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/audit/rtls')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -370,7 +370,7 @@
 
             <!-- Audit External -->
             <li>
-              <router-link to="/audit/audit-external" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/audit/audit-external" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/audit/audit-external')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -386,7 +386,7 @@
 
             <!-- Penugasan Audit Internal -->
             <li>
-              <router-link to="/audit/penugasan" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/audit/penugasan" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/audit/penugasan') && !$route.path.includes('iso')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -402,7 +402,7 @@
 
             <!-- Penugasan Audit ISO -->
             <li>
-              <router-link to="/audit/penugasan-iso" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/audit/penugasan-iso" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/audit/penugasan-iso')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -418,7 +418,7 @@
 
             <!-- Laporan Audit Internal -->
             <li>
-              <router-link to="/audit/laporan-audit" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/audit/laporan-audit" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/audit/laporan-audit')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -459,7 +459,7 @@
           <ul v-show="spmiOpen" class="space-y-2 overflow-hidden">
             <!-- Standar SPMI -->
             <li>
-              <router-link to="/spmi/standards" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/spmi/standards" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/spmi/standards')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -475,7 +475,7 @@
 
             <!-- Indikator -->
             <li>
-              <router-link to="/spmi/indicators" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/spmi/indicators" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/spmi/indicators')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -491,7 +491,7 @@
 
             <!-- Monitoring -->
             <li>
-              <router-link to="/spmi/monitorings" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/spmi/monitorings" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/spmi/monitorings')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -507,7 +507,7 @@
 
             <!-- RTM -->
             <li>
-              <router-link to="/spmi/rtm" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/spmi/rtm" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/spmi/rtm') && !$route.path.includes('rtm-actions')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -523,7 +523,7 @@
 
             <!-- Action Items RTM -->
             <li>
-              <router-link to="/spmi/rtm-actions" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/spmi/rtm-actions" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/spmi/rtm-actions')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -564,7 +564,7 @@
           <ul v-show="usersOpen" class="space-y-2 overflow-hidden">
             <!-- Daftar Pengguna -->
             <li>
-              <router-link to="/users" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/users" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.includes('/users') && !$route.path.includes('/roles') && !$route.path.includes('/permissions')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -580,7 +580,7 @@
 
             <!-- Role Management -->
             <li>
-              <router-link to="/users/roles" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/users/roles" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.includes('/users/roles')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -596,7 +596,7 @@
 
             <!-- Permission Management -->
             <li>
-              <router-link to="/users/permissions" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/users/permissions" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.includes('/users/permissions')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -653,7 +653,7 @@
           <ul v-show="ikuOpen" class="space-y-2 overflow-hidden">
             <!-- IKU Dashboard -->
             <li>
-              <router-link to="/iku" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/iku" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path === '/iku'
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -669,7 +669,7 @@
 
             <!-- IKU Management -->
             <li>
-              <router-link to="/iku/list" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/iku/list" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/iku/') && !$route.path.includes('/target') && !$route.path.includes('/progress')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -690,7 +690,7 @@
       <div class="mb-6">
         <ul class="space-y-2">
           <li>
-            <router-link to="/surveys" @click="closeMobileSidebar"
+            <router-link to="/mutu/surveys" @click="closeMobileSidebar"
               :title="!sidebarExpanded && !sidebarMobileOpen ? 'Kuesioner' : ''" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/surveys')
@@ -760,7 +760,7 @@
 
                   <!-- Periode Kuesioner -->
                   <li>
-                    <router-link to="/kuesioner/periode-kuesioner" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/kuesioner/periode-kuesioner" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/kuesioner/periode-kuesioner'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -775,7 +775,7 @@
 
                   <!-- Soal Kuesioner -->
                   <li>
-                    <router-link to="/kuesioner/soal-kuesioner" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/kuesioner/soal-kuesioner" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/kuesioner/soal-kuesioner'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -790,7 +790,7 @@
 
                   <!-- Hasil Kuesioner IKMKD -->
                   <li>
-                    <router-link to="/kuesioner/hasil-ikmkd" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/kuesioner/hasil-ikmkd" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/kuesioner/hasil-ikmkd'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -805,7 +805,7 @@
 
                   <!-- Rekap hasil Elearning -->
                   <li>
-                    <router-link to="/kuesioner/rekap-elearning" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/kuesioner/rekap-elearning" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/kuesioner/rekap-elearning'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -850,7 +850,7 @@
                 <ul v-show="kuesionerAkademikOpen"
                   class="ml-4 mt-2 space-y-2 overflow-hidden border-l-2 border-gray-200 dark:border-gray-700 pl-4">
                   <li>
-                    <router-link to="/kuesioner/periode-kuesioner-non-akademik" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/kuesioner/periode-kuesioner-non-akademik" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/kuesioner/periode-kuesioner-non-akademik'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -863,7 +863,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/kuesioner/daftar-kuesioner" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/kuesioner/daftar-kuesioner" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/kuesioner/daftar-kuesioner'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -876,7 +876,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/kuesioner/hasil-kuesioner-non-akademik" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/kuesioner/hasil-kuesioner-non-akademik" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/kuesioner/hasil-kuesioner-non-akademik'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -889,12 +889,13 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/kuesioner/statistik-kuesioner-non-akademik" @click="closeMobileSidebar" :class="[
-                      'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
-                      $route.path === '/kuesioner/statistik-kuesioner-non-akademik'
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    ]">
+                    <router-link to="/mutu/kuesioner/statistik-kuesioner-non-akademik" @click="closeMobileSidebar"
+                      :class="[
+                        'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
+                        $route.path === '/kuesioner/statistik-kuesioner-non-akademik'
+                          ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                          : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                      ]">
                       <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
@@ -961,7 +962,7 @@
                 <ul v-show="referensiDokumenOpen"
                   class="ml-4 mt-2 space-y-2 overflow-hidden border-l-2 border-gray-200 dark:border-gray-700 pl-4">
                   <li>
-                    <router-link to="/referensi/jenis-dokumen" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/jenis-dokumen" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/jenis-dokumen'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1006,7 +1007,7 @@
                 <ul v-show="referensiAuditInternalOpen"
                   class="ml-4 mt-2 space-y-2 overflow-hidden border-l-2 border-gray-200 dark:border-gray-700 pl-4">
                   <li>
-                    <router-link to="/referensi/audit/badan-sertifikasi" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/audit/badan-sertifikasi" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/audit/badan-sertifikasi'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1019,7 +1020,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/audit/periode-audit" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/audit/periode-audit" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/audit/periode-audit'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1032,7 +1033,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/audit/sk-auditor-internal" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/audit/sk-auditor-internal" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/audit/sk-auditor-internal'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1045,7 +1046,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/audit/checklist-mutu" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/audit/checklist-mutu" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/audit/checklist-mutu'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1090,7 +1091,7 @@
                 <ul v-show="referensiAuditIsoOpen"
                   class="ml-4 mt-2 space-y-2 overflow-hidden border-l-2 border-gray-200 dark:border-gray-700 pl-4">
                   <li>
-                    <router-link to="/referensi/audit/badan-sertifikasi-iso" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/audit/badan-sertifikasi-iso" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/audit/badan-sertifikasi-iso'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1103,7 +1104,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/audit/periode-audit-iso" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/audit/periode-audit-iso" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/audit/periode-audit-iso'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1116,7 +1117,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/audit/sk-auditor-iso" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/audit/sk-auditor-iso" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/audit/sk-auditor-iso'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1129,7 +1130,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/audit/checklist-iso" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/audit/checklist-iso" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/audit/checklist-iso'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1172,7 +1173,7 @@
                 <ul v-show="referensiKuesionerOpen"
                   class="ml-4 mt-2 space-y-2 overflow-hidden border-l-2 border-gray-200 dark:border-gray-700 pl-4">
                   <li>
-                    <router-link to="/kuesioner/jenis-soal" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/kuesioner/jenis-soal" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/kuesioner/jenis-soal'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1185,7 +1186,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/kuesioner/tipe-jawaban" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/kuesioner/tipe-jawaban" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/kuesioner/tipe-jawaban'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1198,7 +1199,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/kuesioner/daftar-pertanyaan" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/kuesioner/daftar-pertanyaan" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/kuesioner/daftar-pertanyaan'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1280,7 +1281,7 @@
                 <ul v-show="referensiAkreditasiOpen"
                   class="ml-4 mt-2 space-y-2 overflow-hidden border-l-2 border-gray-200 dark:border-gray-700 pl-4">
                   <li>
-                    <router-link to="/referensi/akreditasi/level-akses" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/akreditasi/level-akses" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/akreditasi/level-akses'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1293,7 +1294,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/akreditasi/jenis-buku" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/akreditasi/jenis-buku" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/akreditasi/jenis-buku'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1306,7 +1307,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/akreditasi/edisi-akreditasi" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/akreditasi/edisi-akreditasi" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/akreditasi/edisi-akreditasi'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1319,7 +1320,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/akreditasi/butir-akreditasi" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/akreditasi/butir-akreditasi" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/akreditasi/butir-akreditasi'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1332,7 +1333,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/akreditasi/dokumen-pendukung" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/akreditasi/dokumen-pendukung" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/akreditasi/dokumen-pendukung'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1345,12 +1346,13 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/akreditasi/komponen-evaluasi-diri" @click="closeMobileSidebar" :class="[
-                      'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
-                      $route.path === '/referensi/akreditasi/komponen-evaluasi-diri'
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    ]">
+                    <router-link to="/mutu/referensi/akreditasi/komponen-evaluasi-diri" @click="closeMobileSidebar"
+                      :class="[
+                        'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
+                        $route.path === '/referensi/akreditasi/komponen-evaluasi-diri'
+                          ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                          : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                      ]">
                       <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
@@ -1358,12 +1360,13 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/akreditasi/edisi-penilaian-spmi" @click="closeMobileSidebar" :class="[
-                      'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
-                      $route.path === '/referensi/akreditasi/edisi-penilaian-spmi'
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    ]">
+                    <router-link to="/mutu/referensi/akreditasi/edisi-penilaian-spmi" @click="closeMobileSidebar"
+                      :class="[
+                        'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
+                        $route.path === '/referensi/akreditasi/edisi-penilaian-spmi'
+                          ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                          : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                      ]">
                       <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
@@ -1371,7 +1374,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/akreditasi/elemen-penilaian" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/akreditasi/elemen-penilaian" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/akreditasi/elemen-penilaian'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1384,7 +1387,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/akreditasi/setting-hak-akses" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/akreditasi/setting-hak-akses" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/akreditasi/setting-hak-akses'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1397,7 +1400,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/akreditasi/jenis-validasi" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/akreditasi/jenis-validasi" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/akreditasi/jenis-validasi'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1410,7 +1413,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/akreditasi/setting-validasi" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/akreditasi/setting-validasi" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/akreditasi/setting-validasi'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1453,7 +1456,7 @@
                 <ul v-show="referensiPelengkapOpen"
                   class="ml-4 mt-2 space-y-2 overflow-hidden border-l-2 border-gray-200 dark:border-gray-700 pl-4">
                   <li>
-                    <router-link to="/referensi/pelengkap/pengumuman" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/pelengkap/pengumuman" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/pelengkap/pengumuman'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1466,7 +1469,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/pelengkap/program-pendidikan" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/pelengkap/program-pendidikan" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/pelengkap/program-pendidikan'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1509,12 +1512,13 @@
                 <ul v-show="referensiProgramKerjaOpen"
                   class="ml-4 mt-2 space-y-2 overflow-hidden border-l-2 border-gray-200 dark:border-gray-700 pl-4">
                   <li>
-                    <router-link to="/referensi/program-kerja/rencana-strategis" @click="closeMobileSidebar" :class="[
-                      'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
-                      $route.path === '/referensi/program-kerja/rencana-strategis'
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    ]">
+                    <router-link to="/mutu/referensi/program-kerja/rencana-strategis" @click="closeMobileSidebar"
+                      :class="[
+                        'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
+                        $route.path === '/referensi/program-kerja/rencana-strategis'
+                          ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                          : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                      ]">
                       <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
@@ -1522,7 +1526,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/program-kerja/sasaran-kerja" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/program-kerja/sasaran-kerja" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/program-kerja/sasaran-kerja'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1535,7 +1539,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/program-kerja/program" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/program-kerja/program" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/program-kerja/program'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1548,12 +1552,13 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/program-kerja/indikator-kinerja" @click="closeMobileSidebar" :class="[
-                      'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
-                      $route.path === '/referensi/program-kerja/indikator-kinerja'
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    ]">
+                    <router-link to="/mutu/referensi/program-kerja/indikator-kinerja" @click="closeMobileSidebar"
+                      :class="[
+                        'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
+                        $route.path === '/referensi/program-kerja/indikator-kinerja'
+                          ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                          : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                      ]">
                       <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
@@ -1591,7 +1596,7 @@
                 <ul v-show="referensiStandarMutuOpen"
                   class="ml-4 mt-2 space-y-2 overflow-hidden border-l-2 border-gray-200 dark:border-gray-700 pl-4">
                   <li>
-                    <router-link to="/referensi/standar-mutu/standar" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/standar-mutu/standar" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/standar-mutu/standar'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1604,7 +1609,7 @@
                     </router-link>
                   </li>
                   <li>
-                    <router-link to="/referensi/standar-mutu/periode" @click="closeMobileSidebar" :class="[
+                    <router-link to="/mutu/referensi/standar-mutu/periode" @click="closeMobileSidebar" :class="[
                       'flex items-center gap-3 px-4 py-2 rounded-lg transition-colors text-sm',
                       $route.path === '/referensi/standar-mutu/periode'
                         ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1648,7 +1653,7 @@
           <ul v-show="akreditasiOpen" class="space-y-2 overflow-hidden">
             <!-- Akreditasi Dashboard -->
             <li>
-              <router-link to="/akreditasi" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/akreditasi" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path === '/akreditasi'
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1664,7 +1669,7 @@
 
             <!-- Instrumen Akreditasi -->
             <li>
-              <router-link to="/akreditasi/instrumen" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/akreditasi/instrumen" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/akreditasi/instrumen')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1680,7 +1685,7 @@
 
             <!-- Periode Akreditasi -->
             <li>
-              <router-link to="/akreditasi/periode" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/akreditasi/periode" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/akreditasi/periode')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1696,7 +1701,7 @@
 
             <!-- Butir Akreditasi -->
             <li>
-              <router-link to="/akreditasi/butir" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/akreditasi/butir" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/akreditasi/butir')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1712,7 +1717,7 @@
 
             <!-- Pengisian Butir -->
             <li>
-              <router-link to="/akreditasi/pengisian" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/akreditasi/pengisian" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/akreditasi/pengisian')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1728,7 +1733,7 @@
 
             <!-- Dokumen Akreditasi -->
             <li>
-              <router-link to="/akreditasi/dokumen" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/akreditasi/dokumen" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/akreditasi/dokumen')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
@@ -1744,7 +1749,7 @@
 
             <!-- Scoring Simulation -->
             <li>
-              <router-link to="/akreditasi/scoring-simulation" @click="closeMobileSidebar" :class="[
+              <router-link to="/mutu/akreditasi/scoring-simulation" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
                 $route.path.startsWith('/akreditasi/scoring-simulation')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'

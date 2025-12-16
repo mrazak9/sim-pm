@@ -34,18 +34,12 @@
       <!-- Filters -->
       <div class="mb-4 flex flex-col gap-4 rounded-lg bg-white p-4 shadow dark:bg-gray-800 sm:flex-row">
         <div class="flex-1">
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Cari butir (kode/nama)..."
-            class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-          />
+          <input v-model="searchQuery" type="text" placeholder="Cari butir (kode/nama)..."
+            class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
         </div>
         <div class="w-full sm:w-48">
-          <select
-            v-model="filterStatus"
-            class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-          >
+          <select v-model="filterStatus"
+            class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
             <option value="">Semua Butir</option>
             <option value="has_template">Dengan Template</option>
             <option value="no_template">Tanpa Template</option>
@@ -55,7 +49,9 @@
 
       <!-- Loading State -->
       <div v-if="loading" class="rounded-lg bg-white p-8 text-center shadow dark:bg-gray-800">
-        <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent"></div>
+        <div
+          class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent">
+        </div>
         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Loading...</p>
       </div>
 
@@ -64,19 +60,24 @@
         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
           <thead class="bg-gray-50 dark:bg-gray-700">
             <tr>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <th scope="col"
+                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">
                 Kode
               </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <th scope="col"
+                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">
                 Nama Butir
               </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <th scope="col"
+                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">
                 Status
               </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <th scope="col"
+                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">
                 Tipe Template
               </th>
-              <th scope="col" class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <th scope="col"
+                class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">
                 Actions
               </th>
             </tr>
@@ -95,15 +96,18 @@
                 {{ butir.nama }}
               </td>
               <td class="whitespace-nowrap px-6 py-4 text-sm">
-                <span v-if="butir.has_template" class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 dark:bg-green-900 dark:text-green-300">
+                <span v-if="butir.has_template"
+                  class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 dark:bg-green-900 dark:text-green-300">
                   ✓ Punya Template
                 </span>
-                <span v-else class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600 dark:bg-gray-700 dark:text-gray-400">
+                <span v-else
+                  class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600 dark:bg-gray-700 dark:text-gray-400">
                   Belum Ada
                 </span>
               </td>
               <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-900 dark:text-white">
-                <span v-if="butir.template_type" class="rounded bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                <span v-if="butir.template_type"
+                  class="rounded bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-300">
                   {{ formatTemplateType(butir.template_type) }}
                 </span>
                 <span v-else class="text-gray-400">-</span>
@@ -111,28 +115,20 @@
               <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
                 <div class="flex justify-end gap-2">
                   <!-- Add/Edit Button -->
-                  <router-link
-                    :to="`/akreditasi/butir-templates/${butir.id}`"
-                    :class="butir.has_template ? 'text-blue-600 hover:text-blue-900 dark:text-blue-400' : 'text-green-600 hover:text-green-900 dark:text-green-400'"
-                  >
+                  <router-link :to="`/mutu/akreditasi/butir-templates/${butir.id}`"
+                    :class="butir.has_template ? 'text-blue-600 hover:text-blue-900 dark:text-blue-400' : 'text-green-600 hover:text-green-900 dark:text-green-400'">
                     {{ butir.has_template ? 'Edit' : '+ Tambah' }}
                   </router-link>
 
                   <!-- Copy Button -->
-                  <button
-                    v-if="!butir.has_template"
-                    @click="showCopyModal(butir)"
-                    class="text-purple-600 hover:text-purple-900 dark:text-purple-400"
-                  >
+                  <button v-if="!butir.has_template" @click="showCopyModal(butir)"
+                    class="text-purple-600 hover:text-purple-900 dark:text-purple-400">
                     Copy
                   </button>
 
                   <!-- Delete Button -->
-                  <button
-                    v-if="butir.has_template"
-                    @click="confirmDelete(butir)"
-                    class="text-red-600 hover:text-red-900 dark:text-red-400"
-                  >
+                  <button v-if="butir.has_template" @click="confirmDelete(butir)"
+                    class="text-red-600 hover:text-red-900 dark:text-red-400">
                     Hapus
                   </button>
                 </div>
@@ -153,10 +149,8 @@
             <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
               Pilih Butir Sumber:
             </label>
-            <select
-              v-model="copyModal.sourceButirId"
-              class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            >
+            <select v-model="copyModal.sourceButirId"
+              class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
               <option value="">-- Pilih Butir --</option>
               <option v-for="butir in butirsWithTemplate" :key="butir.id" :value="butir.id">
                 {{ butir.kode }} - {{ butir.nama }} ({{ formatTemplateType(butir.template_type) }})
@@ -165,17 +159,12 @@
           </div>
 
           <div class="flex gap-3">
-            <button
-              @click="executeCopy"
-              :disabled="!copyModal.sourceButirId"
-              class="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+            <button @click="executeCopy" :disabled="!copyModal.sourceButirId"
+              class="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50">
               Copy Template
             </button>
-            <button
-              @click="closeCopyModal"
-              class="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-            >
+            <button @click="closeCopyModal"
+              class="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
               Batal
             </button>
           </div>

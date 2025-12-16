@@ -25,6 +25,45 @@ class AuthController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/login",
+     *     tags={"Authentication"},
+     *     summary="Login user",
+     *     description="Login menggunakan email/username dan password",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"email","password"},
+     *             @OA\Property(property="email", type="string", example="admin@example.com", description="Email atau username"),
+     *             @OA\Property(property="password", type="string", format="password", example="password123")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Login berhasil",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Login berhasil"),
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="object",
+     *                 @OA\Property(property="user", ref="#/components/schemas/User"),
+     *                 @OA\Property(property="token", type="string", example="1|abcdefghijklmnopqrstuvwxyz")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(ref="#/components/schemas/ValidationErrorResponse")
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Server error",
+     *         @OA\JsonContent(ref="#/components/schemas/ErrorResponse")
+     *     )
+     * )
+     *
      * Login user menggunakan legacy database
      */
     public function login(Request $request)
@@ -135,6 +174,27 @@ class AuthController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/logout",
+     *     tags={"Authentication"},
+     *     summary="Logout user",
+     *     description="Logout dan hapus token autentikasi",
+     *     security={{"sanctum":{}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Logout berhasil",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Logout berhasil")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthorized",
+     *         @OA\JsonContent(ref="#/components/schemas/ErrorResponse")
+     *     )
+     * )
+     *
      * Logout user
      */
     public function logout(Request $request)
@@ -165,6 +225,27 @@ class AuthController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/api/me",
+     *     tags={"Authentication"},
+     *     summary="Get authenticated user",
+     *     description="Mendapatkan informasi user yang sedang login",
+     *     security={{"sanctum":{}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="data", ref="#/components/schemas/User")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthorized",
+     *         @OA\JsonContent(ref="#/components/schemas/ErrorResponse")
+     *     )
+     * )
+     *
      * Get authenticated user
      */
     public function me(Request $request)
@@ -233,7 +314,7 @@ class AuthController extends Controller
                 'nip' => $user->nip,
                 'username' => $user->username,
                 'is_active' => $user->is_active,
-                'last_login_at' => $user->lastlogintime?->format('Y-m-d H:i:s'),
+                'last_login_at' => $user->lastlogintime ? $user->lastlogintime->format('Y-m-d H:i:s') : null,
                 'last_login_ip' => $user->lastloginip,
                 'pegawai_id' => $user->pegawai_id,
                 'use_ldap' => $user->use_ldap,
@@ -296,6 +377,93 @@ class AuthController extends Controller
         }
 
         return array_unique($permissions);
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/auth/change-password",
+     *     tags={"Authentication"},
+     *     summary="Change password",
+     *     description="Mengubah password user yang sedang login",
+     *     security={{"sanctum":{}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"old_password","new_password"},
+     *             @OA\Property(property="old_password", type="string", format="password", example="oldpassword123"),
+     *             @OA\Property(property="new_password", type="string", format="password", example="newpassword123")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Password berhasil diubah",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Password berhasil diubah")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(ref="#/components/schemas/ValidationErrorResponse")
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthorized",
+     *         @OA\JsonContent(ref="#/components/schemas/ErrorResponse")
+     *     )
+     * )
+     *
+     * Change password
+     */
+    public function changePassword(Request $request)
+    {
+        $request->validate([
+            'old_password' => 'required|string',
+            'new_password' => 'required|string|min:6',
+        ]);
+
+        try {
+            $user = $request->user();
+
+            // Verify old password
+            if (!$user->verifyPassword($request->old_password)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Password lama tidak sesuai',
+                ], 422);
+            }
+
+            // Update password dengan MD5 (sesuai legacy system)
+            DB::connection('legacy')->table('gate.sc_user')
+                ->where('userid', $user->userid)
+                ->update([
+                    'password' => md5($request->new_password),
+                    't_updatetime' => now(),
+                    't_updateip' => $request->ip(),
+                ]);
+
+            Log::info('User changed password', [
+                'userid' => $user->userid,
+                'ip' => $request->ip(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Password berhasil diubah',
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Change password failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengubah password',
+                'error' => config('app.debug') ? $e->getMessage() : null,
+            ], 500);
+        }
     }
 
     /**

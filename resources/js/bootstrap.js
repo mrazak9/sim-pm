@@ -17,6 +17,41 @@ if (token) {
     window.axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 }
 
+// Add session token to all requests
+axios.interceptors.request.use(config => {
+    // Re-check token on every request for reliability
+    const currentToken = localStorage.getItem('token');
+    if (currentToken) {
+        config.headers['Authorization'] = `Bearer ${currentToken}`;
+    }
+    
+    const sessionToken = localStorage.getItem('session_token');
+    if (sessionToken) {
+        config.headers['X-Session-Token'] = sessionToken;
+    }
+    return config;
+}, error => {
+    return Promise.reject(error);
+});
+
+// Handle session expiration
+axios.interceptors.response.use(
+    response => response,
+    error => {
+        // If session expired or invalid, redirect to module selection
+        if (error.response?.status === 403 && 
+            error.response?.data?.message?.toLowerCase().includes('session')) {
+            localStorage.removeItem('session_token');
+            // Only redirect if not already on module-selection or login page
+            if (!window.location.pathname.includes('/module-selection') && 
+                !window.location.pathname.includes('/login')) {
+                window.location.href = '/module-selection';
+            }
+        }
+        return Promise.reject(error);
+    }
+);
+
 /**
  * Echo exposes an expressive API for subscribing to channels and listening
  * for events that are broadcast by Laravel. Echo and event broadcasting

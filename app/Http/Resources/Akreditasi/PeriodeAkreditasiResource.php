@@ -26,7 +26,7 @@ class PeriodeAkreditasiResource extends JsonResource
             'jenjang' => $this->jenjang,
             'jenjang_label' => $this->getJenjangLabel(),
             'unit_kerja_id' => $this->unit_kerja_id,
-            'unit_kerja' => $this->whenLoaded('unitKerja', function() {
+            'unit_kerja' => $this->whenLoaded('unitKerja', function () {
                 return [
                     'id' => $this->unitKerja->id,
                     'kode_unit' => $this->unitKerja->kode_unit,
@@ -35,7 +35,7 @@ class PeriodeAkreditasiResource extends JsonResource
                 ];
             }),
             'program_studi_id' => $this->program_studi_id,
-            'program_studi' => $this->whenLoaded('programStudi', function() {
+            'program_studi' => $this->whenLoaded('programStudi', function () {
                 return [
                     'id' => $this->programStudi->id,
                     'kode_prodi' => $this->programStudi->kode_prodi,
@@ -67,10 +67,12 @@ class PeriodeAkreditasiResource extends JsonResource
             ),
 
             // Relationship counts
-            'butir_count' => $this->when(
-                $this->relationLoaded('pengisianButirs'),
-                fn() => $this->pengisianButirs->count()
-            ),
+            'butir_count' => $this->relationLoaded('butirAkreditasis')
+                ? $this->butirAkreditasis->count()
+                : $this->butirAkreditasis()->count(),
+            'butirs_count' => $this->relationLoaded('butirAkreditasis')
+                ? $this->butirAkreditasis->count()
+                : $this->butirAkreditasis()->count(),
             'dokumen_count' => $this->when(
                 $this->relationLoaded('dokumenAkreditasis'),
                 fn() => $this->dokumenAkreditasis->count()

@@ -243,8 +243,8 @@ class PeriodeAkreditasiService
             throw new \Exception('Periode Akreditasi tidak ditemukan');
         }
 
-        // Get total butir from butir_akreditasis based on instrumen
-        $totalButir = \App\Models\ButirAkreditasi::where('instrumen', $periode->instrumen)->count();
+        // Get total butir that belong to this periode (imported butir)
+        $totalButir = \App\Models\ButirAkreditasi::where('periode_akreditasi_id', $id)->count();
 
         // Get pengisian count
         $totalPengisian = $periode->pengisianButirs()->count();
@@ -260,7 +260,7 @@ class PeriodeAkreditasiService
         $filledButir = $periode->pengisianButirs()->distinct('butir_akreditasi_id')->count('butir_akreditasi_id');
         $approvedCount = $statusCounts['approved'] ?? 0;
         $completionPercentage = $totalButir > 0
-            ? round(($filledButir / $totalButir) * 100, 2)
+            ? min(100, round(($filledButir / $totalButir) * 100, 2))
             : 0;
 
         return [
@@ -299,8 +299,8 @@ class PeriodeAkreditasiService
         $basicStats = $this->getStatistics($id);
 
         // Progress by kategori
-        // Get all butir for this instrumen grouped by kategori
-        $allButirByKategori = \App\Models\ButirAkreditasi::where('instrumen', $periode->instrumen)
+        // Get all butir that belong to this periode grouped by kategori
+        $allButirByKategori = \App\Models\ButirAkreditasi::where('periode_akreditasi_id', $id)
             ->select('kategori', DB::raw('COUNT(*) as total'))
             ->groupBy('kategori')
             ->get()
@@ -408,7 +408,7 @@ class PeriodeAkreditasiService
         }
 
         // Progress trend (last 30 days)
-        $totalButir = \App\Models\ButirAkreditasi::where('instrumen', $periode->instrumen)->count();
+        $totalButir = \App\Models\ButirAkreditasi::where('periode_akreditasi_id', $id)->count();
         $trendData = [];
         for ($i = 29; $i >= 0; $i--) {
             $date = Carbon::now()->subDays($i)->startOfDay();
@@ -454,8 +454,8 @@ class PeriodeAkreditasiService
             throw new \Exception('Periode Akreditasi tidak ditemukan');
         }
 
-        // Get ALL butir for this instrumen (not just the ones with pengisian)
-        $allButir = \App\Models\ButirAkreditasi::where('instrumen', $periode->instrumen)->get();
+        // Get ALL butir that belong to this periode (imported butir)
+        $allButir = \App\Models\ButirAkreditasi::where('periode_akreditasi_id', $id)->get();
 
         // Load pengisian with relationships
         $periode->load([
@@ -738,9 +738,9 @@ class PeriodeAkreditasiService
         $periode->load(['pengisianButirs.butirAkreditasi']);
 
         // Get all butir for this periode (from template or periode-specific)
-        $allButir = \App\Models\ButirAkreditasi::where(function($query) use ($id) {
+        $allButir = \App\Models\ButirAkreditasi::where(function ($query) use ($id) {
             $query->where('periode_akreditasi_id', $id)
-                  ->orWhereNull('periode_akreditasi_id'); // Include templates if no periode-specific butir
+                ->orWhereNull('periode_akreditasi_id'); // Include templates if no periode-specific butir
         })->get();
 
         $totalWeight = 0;
@@ -1032,13 +1032,13 @@ class PeriodeAkreditasiService
         }
 
         $query = PeriodeAkreditasi::query()
-            ->where(function($q) use ($data) {
+            ->where(function ($q) use ($data) {
                 $q->whereBetween('tanggal_mulai', [$data['tanggal_mulai'], $data['tanggal_berakhir']])
-                  ->orWhereBetween('tanggal_berakhir', [$data['tanggal_mulai'], $data['tanggal_berakhir']])
-                  ->orWhere(function($q2) use ($data) {
-                      $q2->where('tanggal_mulai', '<=', $data['tanggal_mulai'])
-                         ->where('tanggal_berakhir', '>=', $data['tanggal_berakhir']);
-                  });
+                    ->orWhereBetween('tanggal_berakhir', [$data['tanggal_mulai'], $data['tanggal_berakhir']])
+                    ->orWhere(function ($q2) use ($data) {
+                        $q2->where('tanggal_mulai', '<=', $data['tanggal_mulai'])
+                            ->where('tanggal_berakhir', '>=', $data['tanggal_berakhir']);
+                    });
             });
 
         // Filter by same jenis_akreditasi

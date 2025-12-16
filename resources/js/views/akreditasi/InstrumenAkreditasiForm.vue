@@ -19,13 +19,9 @@
             <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
               Kode Instrumen <span class="text-red-500">*</span>
             </label>
-            <input
-              v-model="form.kode"
-              type="text"
-              required
+            <input v-model="form.kode" type="text" required
               class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              placeholder="Contoh: IAPT 9.0"
-            />
+              placeholder="Contoh: IAPT 9.0" />
             <p v-if="errors.kode" class="mt-1 text-sm text-red-600">{{ errors.kode[0] }}</p>
           </div>
 
@@ -34,13 +30,9 @@
             <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
               Nama Instrumen <span class="text-red-500">*</span>
             </label>
-            <input
-              v-model="form.nama"
-              type="text"
-              required
+            <input v-model="form.nama" type="text" required
               class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              placeholder="Contoh: Instrumen Akreditasi Program Studi 9.0"
-            />
+              placeholder="Contoh: Instrumen Akreditasi Program Studi 9.0" />
             <p v-if="errors.nama" class="mt-1 text-sm text-red-600">{{ errors.nama[0] }}</p>
           </div>
 
@@ -49,12 +41,9 @@
             <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
               Deskripsi
             </label>
-            <textarea
-              v-model="form.deskripsi"
-              rows="3"
+            <textarea v-model="form.deskripsi" rows="3"
               class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              placeholder="Deskripsi instrumen..."
-            ></textarea>
+              placeholder="Deskripsi instrumen..."></textarea>
             <p v-if="errors.deskripsi" class="mt-1 text-sm text-red-600">{{ errors.deskripsi[0] }}</p>
           </div>
 
@@ -64,11 +53,8 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Jenis Akreditasi <span class="text-red-500">*</span>
               </label>
-              <select
-                v-model="form.jenis"
-                required
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              >
+              <select v-model="form.jenis" required
+                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                 <option value="">Pilih Jenis</option>
                 <option value="program_studi">Program Studi</option>
                 <option value="institusi">Institusi</option>
@@ -81,11 +67,8 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Lembaga <span class="text-red-500">*</span>
               </label>
-              <select
-                v-model="form.lembaga"
-                required
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              >
+              <select v-model="form.lembaga" required
+                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                 <option value="">Pilih Lembaga</option>
                 <option value="BAN-PT">BAN-PT</option>
                 <option value="LAM">LAM</option>
@@ -101,14 +84,8 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Tahun Berlaku <span class="text-red-500">*</span>
               </label>
-              <input
-                v-model.number="form.tahun_berlaku"
-                type="number"
-                required
-                min="2000"
-                max="2100"
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              />
+              <input v-model.number="form.tahun_berlaku" type="number" required min="2000" max="2100"
+                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
               <p v-if="errors.tahun_berlaku" class="mt-1 text-sm text-red-600">{{ errors.tahun_berlaku[0] }}</p>
             </div>
 
@@ -118,11 +95,8 @@
               </label>
               <div class="flex items-center space-x-4 pt-2">
                 <label class="inline-flex items-center">
-                  <input
-                    v-model="form.is_active"
-                    type="checkbox"
-                    class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
-                  />
+                  <input v-model="form.is_active" type="checkbox"
+                    class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500" />
                   <span class="ml-2 text-sm text-gray-900 dark:text-white">Aktif</span>
                 </label>
               </div>
@@ -145,18 +119,13 @@
 
           <!-- Actions -->
           <div class="flex items-center gap-3">
-            <button
-              type="submit"
-              :disabled="loading"
-              class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50"
-            >
+            <button type="submit" :disabled="loading"
+              class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50">
               <span v-if="loading">Menyimpan...</span>
               <span v-else>{{ isEdit ? 'Update' : 'Simpan' }}</span>
             </button>
-            <router-link
-              to="/akreditasi/instrumen"
-              class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
-            >
+            <router-link to="/mutu/akreditasi/instrumen"
+              class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
               Batal
             </router-link>
           </div>

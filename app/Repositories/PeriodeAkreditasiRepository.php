@@ -30,7 +30,7 @@ class PeriodeAkreditasiRepository
      */
     public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $query = $this->model->with(['unitKerja', 'programStudi']);
+        $query = $this->model->with(['unitKerja', 'programStudi', 'butirAkreditasis']);
 
         // Filter by jenis_akreditasi
         if (isset($filters['jenis_akreditasi'])) {
@@ -72,11 +72,11 @@ class PeriodeAkreditasiRepository
         // Search
         if (isset($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('nama', 'LIKE', "%{$search}%")
-                  ->orWhere('jenis_akreditasi', 'LIKE', "%{$search}%")
-                  ->orWhere('lembaga', 'LIKE', "%{$search}%")
-                  ->orWhere('keterangan', 'LIKE', "%{$search}%");
+                    ->orWhere('jenis_akreditasi', 'LIKE', "%{$search}%")
+                    ->orWhere('lembaga', 'LIKE', "%{$search}%")
+                    ->orWhere('keterangan', 'LIKE', "%{$search}%");
             });
         }
 
@@ -86,9 +86,17 @@ class PeriodeAkreditasiRepository
 
         // Validate sort column to prevent SQL injection
         $allowedSortColumns = [
-            'id', 'nama', 'jenis_akreditasi', 'lembaga', 'instrumen',
-            'status', 'tanggal_mulai', 'tanggal_berakhir', 'deadline_pengumpulan',
-            'created_at', 'updated_at'
+            'id',
+            'nama',
+            'jenis_akreditasi',
+            'lembaga',
+            'instrumen',
+            'status',
+            'tanggal_mulai',
+            'tanggal_berakhir',
+            'deadline_pengumpulan',
+            'created_at',
+            'updated_at'
         ];
 
         if (in_array($sortBy, $allowedSortColumns)) {
@@ -107,7 +115,7 @@ class PeriodeAkreditasiRepository
     {
         $query = $this->model->query();
 
-        $defaultWith = ['unitKerja', 'programStudi', 'pengisianButirs', 'dokumenAkreditasis'];
+        $defaultWith = ['unitKerja', 'programStudi', 'pengisianButirs', 'dokumenAkreditasis', 'butirAkreditasis'];
 
         if (!empty($with)) {
             $query->with($with);

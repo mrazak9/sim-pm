@@ -81,7 +81,9 @@ export const useAuthStore = defineStore('auth', {
         this.isAuthenticated = false;
 
         localStorage.removeItem('token');
+        localStorage.removeItem('session_token');
         delete axios.defaults.headers.common['Authorization'];
+        delete axios.defaults.headers.common['X-Session-Token'];
       }
     },
 

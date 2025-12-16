@@ -13,29 +13,26 @@
       <div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
         <form @submit.prevent="handleSubmit" class="space-y-6">
           <!-- Tipe Butir -->
-          <div class="rounded-lg border-2 border-purple-200 bg-purple-50 p-4 dark:border-purple-800 dark:bg-purple-900/20">
+          <div
+            class="rounded-lg border-2 border-purple-200 bg-purple-50 p-4 dark:border-purple-800 dark:bg-purple-900/20">
             <label class="mb-3 block text-sm font-medium text-gray-900 dark:text-white">
               Tipe Butir <span class="text-red-500">*</span>
             </label>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label
-                :class="[
-                  'flex cursor-pointer items-center rounded-lg border-2 p-4 transition-all',
-                  butirType === 'template'
-                    ? 'border-purple-600 bg-purple-100 dark:border-purple-500 dark:bg-purple-900/40'
-                    : 'border-gray-300 hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-500'
-                ]"
-              >
-                <input
-                  type="radio"
-                  v-model="butirType"
-                  value="template"
-                  class="h-4 w-4 border-gray-300 text-purple-600 focus:ring-purple-500"
-                />
+              <label :class="[
+                'flex cursor-pointer items-center rounded-lg border-2 p-4 transition-all',
+                butirType === 'template'
+                  ? 'border-purple-600 bg-purple-100 dark:border-purple-500 dark:bg-purple-900/40'
+                  : 'border-gray-300 hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-500'
+              ]">
+                <input type="radio" v-model="butirType" value="template"
+                  class="h-4 w-4 border-gray-300 text-purple-600 focus:ring-purple-500" />
                 <div class="ml-3">
                   <div class="flex items-center gap-2">
-                    <svg class="h-5 w-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <svg class="h-5 w-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor"
+                      viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     <span class="font-medium text-gray-900 dark:text-white">Template</span>
                   </div>
@@ -45,24 +42,20 @@
                 </div>
               </label>
 
-              <label
-                :class="[
-                  'flex cursor-pointer items-center rounded-lg border-2 p-4 transition-all',
-                  butirType === 'periode'
-                    ? 'border-blue-600 bg-blue-100 dark:border-blue-500 dark:bg-blue-900/40'
-                    : 'border-gray-300 hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-500'
-                ]"
-              >
-                <input
-                  type="radio"
-                  v-model="butirType"
-                  value="periode"
-                  class="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500"
-                />
+              <label :class="[
+                'flex cursor-pointer items-center rounded-lg border-2 p-4 transition-all',
+                butirType === 'periode'
+                  ? 'border-blue-600 bg-blue-100 dark:border-blue-500 dark:bg-blue-900/40'
+                  : 'border-gray-300 hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-500'
+              ]">
+                <input type="radio" v-model="butirType" value="periode"
+                  class="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500" />
                 <div class="ml-3">
                   <div class="flex items-center gap-2">
-                    <svg class="h-5 w-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    <svg class="h-5 w-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
+                      viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
                     <span class="font-medium text-gray-900 dark:text-white">Per-Periode</span>
                   </div>
@@ -75,16 +68,14 @@
           </div>
 
           <!-- Periode Selection (only for per-periode type) -->
-          <div v-if="butirType === 'periode'" class="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
+          <div v-if="butirType === 'periode'"
+            class="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
             <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
               Periode Akreditasi <span class="text-red-500">*</span>
             </label>
-            <select
-              v-model="form.periode_akreditasi_id"
-              required
+            <select v-model="form.periode_akreditasi_id" required
               class="block w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              @change="handlePeriodeChange"
-            >
+              @change="handlePeriodeChange">
               <option :value="null">Pilih Periode</option>
               <option v-for="periode in periodeList" :key="periode.id" :value="periode.id">
                 {{ periode.nama }} ({{ periode.instrumen }})
@@ -101,18 +92,12 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Kode <span class="text-red-500">*</span>
               </label>
-              <input
-                v-model="form.kode"
-                type="text"
-                required
-                :class="[
-                  'block w-full rounded-lg border p-2.5 text-sm focus:ring-2',
-                  hasFieldError('kode')
-                    ? 'border-red-500 bg-red-50 text-red-900 placeholder-red-700 focus:border-red-500 focus:ring-red-500 dark:border-red-500 dark:bg-red-900/20 dark:text-red-400'
-                    : 'border-gray-300 bg-gray-50 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400'
-                ]"
-                placeholder="Contoh: 1.1"
-              />
+              <input v-model="form.kode" type="text" required :class="[
+                'block w-full rounded-lg border p-2.5 text-sm focus:ring-2',
+                hasFieldError('kode')
+                  ? 'border-red-500 bg-red-50 text-red-900 placeholder-red-700 focus:border-red-500 focus:ring-red-500 dark:border-red-500 dark:bg-red-900/20 dark:text-red-400'
+                  : 'border-gray-300 bg-gray-50 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400'
+              ]" placeholder="Contoh: 1.1" />
               <p v-if="hasFieldError('kode')" class="mt-1 text-sm text-red-600 dark:text-red-400">
                 {{ getFieldError('kode') }}
               </p>
@@ -122,18 +107,12 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Nama Butir <span class="text-red-500">*</span>
               </label>
-              <input
-                v-model="form.nama"
-                type="text"
-                required
-                :class="[
-                  'block w-full rounded-lg border p-2.5 text-sm focus:ring-2',
-                  hasFieldError('nama')
-                    ? 'border-red-500 bg-red-50 text-red-900 placeholder-red-700 focus:border-red-500 focus:ring-red-500 dark:border-red-500 dark:bg-red-900/20 dark:text-red-400'
-                    : 'border-gray-300 bg-gray-50 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400'
-                ]"
-                placeholder="Nama butir akreditasi"
-              />
+              <input v-model="form.nama" type="text" required :class="[
+                'block w-full rounded-lg border p-2.5 text-sm focus:ring-2',
+                hasFieldError('nama')
+                  ? 'border-red-500 bg-red-50 text-red-900 placeholder-red-700 focus:border-red-500 focus:ring-red-500 dark:border-red-500 dark:bg-red-900/20 dark:text-red-400'
+                  : 'border-gray-300 bg-gray-50 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400'
+              ]" placeholder="Nama butir akreditasi" />
               <p v-if="hasFieldError('nama')" class="mt-1 text-sm text-red-600 dark:text-red-400">
                 {{ getFieldError('nama') }}
               </p>
@@ -145,12 +124,9 @@
             <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
               Deskripsi
             </label>
-            <textarea
-              v-model="form.deskripsi"
-              rows="4"
+            <textarea v-model="form.deskripsi" rows="4"
               class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-              placeholder="Deskripsi butir akreditasi..."
-            ></textarea>
+              placeholder="Deskripsi butir akreditasi..."></textarea>
           </div>
 
           <!-- Instrumen, Kategori, Bobot -->
@@ -159,13 +135,9 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Instrumen <span class="text-red-500">*</span>
               </label>
-              <select
-                v-model="form.instrumen"
-                required
-                :disabled="butirType === 'periode'"
+              <select v-model="form.instrumen" required :disabled="butirType === 'periode'"
                 @change="handleInstrumenChange"
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              >
+                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                 <option value="">Pilih Instrumen</option>
                 <option v-for="ins in instrumenList" :key="ins" :value="ins">{{ ins }}</option>
               </select>
@@ -178,10 +150,8 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Kategori
               </label>
-              <select
-                v-model="form.kategori"
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              >
+              <select v-model="form.kategori"
+                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                 <option value="">Pilih Kategori</option>
                 <option v-for="kat in kategoriList" :key="kat" :value="kat">{{ kat }}</option>
               </select>
@@ -191,15 +161,9 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Bobot
               </label>
-              <input
-                v-model.number="form.bobot"
-                type="number"
-                step="0.01"
-                min="0"
-                max="100"
+              <input v-model.number="form.bobot" type="number" step="0.01" min="0" max="100"
                 class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                placeholder="0.00"
-              />
+                placeholder="0.00" />
             </div>
           </div>
 
@@ -209,18 +173,11 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Parent Butir
               </label>
-              <select
-                v-model="form.parent_id"
-                :disabled="loadingParents"
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              >
+              <select v-model="form.parent_id" :disabled="loadingParents"
+                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                 <option :value="null">Tidak ada (Root Level)</option>
-                <option
-                  v-for="parent in availableParents"
-                  :key="parent.id"
-                  :value="parent.id"
-                  :disabled="isCircularReference(parent.id)"
-                >
+                <option v-for="parent in availableParents" :key="parent.id" :value="parent.id"
+                  :disabled="isCircularReference(parent.id)">
                   {{ parent.kode }} - {{ parent.nama }}
                 </option>
               </select>
@@ -233,24 +190,17 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Urutan
               </label>
-              <input
-                v-model.number="form.urutan"
-                type="number"
-                min="0"
+              <input v-model.number="form.urutan" type="number" min="0"
                 class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                placeholder="0"
-              />
+                placeholder="0" />
             </div>
           </div>
 
           <!-- Is Mandatory Checkbox -->
           <div>
             <label class="flex items-center">
-              <input
-                v-model="form.is_mandatory"
-                type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 bg-gray-100 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 dark:focus:ring-blue-600"
-              />
+              <input v-model="form.is_mandatory" type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 bg-gray-100 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 dark:focus:ring-blue-600" />
               <span class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">
                 Butir Wajib
               </span>
@@ -265,12 +215,9 @@
             <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
               Metadata (JSON)
             </label>
-            <textarea
-              v-model="metadataString"
-              rows="4"
+            <textarea v-model="metadataString" rows="4"
               class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 font-mono text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-              placeholder='{"key": "value"}'
-            ></textarea>
+              placeholder='{"key": "value"}'></textarea>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
               Format JSON untuk data tambahan (opsional)
             </p>
@@ -283,11 +230,9 @@
           <div v-if="localError" class="rounded-lg bg-red-50 p-4 dark:bg-red-900/20">
             <div class="flex items-start">
               <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
+                <path fill-rule="evenodd"
                   d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                  clip-rule="evenodd"
-                />
+                  clip-rule="evenodd" />
               </svg>
               <div class="ml-3">
                 <h3 class="text-sm font-medium text-red-800 dark:text-red-400">
@@ -312,11 +257,9 @@
           <div v-if="successMessage" class="rounded-lg bg-green-50 p-4 dark:bg-green-900/20">
             <div class="flex items-start">
               <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
+                <path fill-rule="evenodd"
                   d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                  clip-rule="evenodd"
-                />
+                  clip-rule="evenodd" />
               </svg>
               <p class="ml-3 text-sm font-medium text-green-800 dark:text-green-400">
                 {{ successMessage }}
@@ -326,18 +269,13 @@
 
           <!-- Actions -->
           <div class="flex items-center gap-3">
-            <button
-              type="submit"
-              :disabled="loading || metadataError"
-              class="rounded-lg bg-blue-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
-            >
+            <button type="submit" :disabled="loading || metadataError"
+              class="rounded-lg bg-blue-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600">
               <span v-if="loading">Menyimpan...</span>
               <span v-else>{{ isEdit ? 'Update' : 'Simpan' }}</span>
             </button>
-            <router-link
-              to="/akreditasi/butir"
-              class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-center text-sm font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
-            >
+            <router-link to="/mutu/akreditasi/butir"
+              class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-center text-sm font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
               Batal
             </router-link>
           </div>

@@ -120,7 +120,8 @@ const handleLogin = async () => {
     const result = await authStore.login(form);
 
     if (result.success) {
-      router.push('/');
+      // Redirect to module selection instead of home
+      router.push('/module-selection');
     } else {
       error.value = result.message || 'Login gagal. Periksa username/email dan password Anda.';
     }

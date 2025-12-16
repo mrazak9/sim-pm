@@ -7,6 +7,46 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+# SIM-PM - Sistem Informasi Manajemen Penjaminan Mutu
+
+Aplikasi berbasis Laravel untuk manajemen penjaminan mutu perguruan tinggi.
+
+## 📚 Dokumentasi API
+
+Dokumentasi lengkap API tersedia dengan berbagai format:
+
+- **[Swagger UI](http://localhost:8000/api/documentation)** - Interactive API documentation
+- **[API Documentation](API_README.md)** - Complete API reference
+- **[Quick Reference](docs/QUICK_REFERENCE.md)** - Quick reference untuk developer
+- **[Postman Collection](docs/postman_collection.json)** - Import untuk testing
+
+### Quick Start API
+
+1. **Akses Swagger UI:**
+
+   ```
+   http://localhost:8000/api/documentation
+   ```
+
+2. **Login dan dapatkan token:**
+
+   ```bash
+   POST /api/login
+   {
+       "email": "admin@example.com",
+       "password": "password123"
+   }
+   ```
+
+3. **Gunakan token untuk request lainnya:**
+   ```
+   Authorization: Bearer {your-token}
+   ```
+
+Lihat [API_README.md](API_README.md) untuk dokumentasi lengkap.
+
+---
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

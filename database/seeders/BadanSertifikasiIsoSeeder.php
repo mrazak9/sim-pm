@@ -73,7 +73,8 @@ class BadanSertifikasiIsoSeeder extends Seeder
         ];
 
         foreach ($data as $item) {
-            DB::connection('legacy')->table('mutu.ms_biroiso')->updateOrInsert(
+            // DB::connection('legacy')->table('mutu.ms_biroiso')->updateOrInsert(
+            DB::connection()->table('mutu.ms_biroiso')->updateOrInsert(
                 ['kodebiroiso' => $item['kodebiroiso']],
                 $item
             );

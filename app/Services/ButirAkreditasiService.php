@@ -77,10 +77,10 @@ class ButirAkreditasiService
             }
             if (isset($filters['search'])) {
                 $search = $filters['search'];
-                $query->where(function($q) use ($search) {
+                $query->where(function ($q) use ($search) {
                     $q->where('nama', 'LIKE', "%{$search}%")
-                      ->orWhere('kode', 'LIKE', "%{$search}%")
-                      ->orWhere('deskripsi', 'LIKE', "%{$search}%");
+                        ->orWhere('kode', 'LIKE', "%{$search}%")
+                        ->orWhere('deskripsi', 'LIKE', "%{$search}%");
                 });
             }
 
@@ -607,6 +607,125 @@ class ButirAkreditasiService
     public function countByPeriode(int $periodeId): int
     {
         return ButirAkreditasi::byPeriode($periodeId)->count();
+    }
+
+    /**
+     * Add butir to periode
+     * This will create a new butir specifically for a periode
+     *
+     * @param int $periodeId Target periode ID
+     * @param array $data Butir data
+     * @return ButirAkreditasi
+     */
+    public function addButirToPeriode(int $periodeId, array $data): ButirAkreditasi
+    {
+        DB::beginTransaction();
+
+        try {
+            // Verify periode exists
+            $periode = \App\Models\PeriodeAkreditasi::findOrFail($periodeId);
+
+            // Set periode_akreditasi_id
+            $data['periode_akreditasi_id'] = $periodeId;
+
+            // Use instrumen from periode if not provided
+            if (!isset($data['instrumen']) && $periode->instrumen) {
+                $data['instrumen'] = $periode->instrumen;
+            }
+
+            // Validate parent if provided
+            if (isset($data['parent_id'])) {
+                $parent = $this->repository->findById($data['parent_id']);
+                if (!$parent) {
+                    throw new \Exception('Parent Butir tidak ditemukan');
+                }
+
+                // Check if parent belongs to same periode
+                if ($parent->periode_akreditasi_id !== $periodeId) {
+                    throw new \Exception('Parent Butir harus berada di periode yang sama');
+                }
+
+                // Check if parent is in same instrumen
+                if (isset($data['instrumen']) && $parent->instrumen !== $data['instrumen']) {
+                    throw new \Exception('Parent Butir harus memiliki instrumen yang sama');
+                }
+            }
+
+            // Auto-generate urutan if not provided
+            if (!isset($data['urutan'])) {
+                $maxUrutan = ButirAkreditasi::byPeriode($periodeId)
+                    ->where('parent_id', $data['parent_id'] ?? null)
+                    ->max('urutan');
+                $data['urutan'] = ($maxUrutan ?? 0) + 1;
+            }
+
+            // Set default is_mandatory if not provided
+            if (!isset($data['is_mandatory'])) {
+                $data['is_mandatory'] = true;
+            }
+
+            // Create butir
+            $butirAkreditasi = ButirAkreditasi::create($data);
+
+            DB::commit();
+            Log::info('Butir added to periode successfully', [
+                'periode_id' => $periodeId,
+                'butir_id' => $butirAkreditasi->id,
+                'kode' => $butirAkreditasi->kode
+            ]);
+
+            return $butirAkreditasi;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Failed to add butir to periode', [
+                'error' => $e->getMessage(),
+                'periode_id' => $periodeId,
+                'data' => $data
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Add multiple butir to periode
+     *
+     * @param int $periodeId Target periode ID
+     * @param array $butirsData Array of butir data
+     * @return array ['created_count' => int, 'butirs' => Collection]
+     */
+    public function addMultipleButirToPeriode(int $periodeId, array $butirsData): array
+    {
+        DB::beginTransaction();
+
+        try {
+            // Verify periode exists
+            $periode = \App\Models\PeriodeAkreditasi::findOrFail($periodeId);
+
+            $createdButirs = collect();
+
+            foreach ($butirsData as $butirData) {
+                $butir = $this->addButirToPeriode($periodeId, $butirData);
+                $createdButirs->push($butir);
+            }
+
+            DB::commit();
+            Log::info('Multiple butir added to periode successfully', [
+                'periode_id' => $periodeId,
+                'created_count' => $createdButirs->count()
+            ]);
+
+            return [
+                'created_count' => $createdButirs->count(),
+                'butirs' => $createdButirs,
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Failed to add multiple butir to periode', [
+                'error' => $e->getMessage(),
+                'periode_id' => $periodeId
+            ]);
+            throw $e;
+        }
     }
 
     // ==================== Controller Alias Methods ====================

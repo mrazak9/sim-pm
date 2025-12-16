@@ -65,9 +65,17 @@ class PeriodeAkreditasi extends Model
     }
 
     /**
-     * Get butir akreditasi through pengisian butir (many-to-many through)
+     * Get butir akreditasi that belong directly to this periode
      */
     public function butirAkreditasis()
+    {
+        return $this->hasMany(ButirAkreditasi::class, 'periode_akreditasi_id');
+    }
+
+    /**
+     * Get butir akreditasi through pengisian butir (many-to-many through)
+     */
+    public function butirAkreditasisThroughPengisian()
     {
         return $this->hasManyThrough(
             ButirAkreditasi::class,
@@ -107,13 +115,13 @@ class PeriodeAkreditasi extends Model
      */
     public function getProgressPersentaseAttribute()
     {
-        // Get total butir based on instrumen
-        $totalButir = \App\Models\ButirAkreditasi::where('instrumen', $this->instrumen)->count();
+        // Get total butir that belong to this periode (imported butir)
+        $totalButir = $this->butirAkreditasis()->count();
         if ($totalButir == 0) return 0;
 
         // Count filled butir (distinct)
         $butirFilled = $this->pengisianButirs()->distinct('butir_akreditasi_id')->count('butir_akreditasi_id');
-        return round(($butirFilled / $totalButir) * 100, 2);
+        return min(100, round(($butirFilled / $totalButir) * 100, 2));
     }
 
     public function getIsExpiredAttribute()

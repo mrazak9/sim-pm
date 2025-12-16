@@ -7,6 +7,7 @@ use App\Models\ProgramStudi;
 use App\Models\UnitKerja;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class PeriodeAkreditasiSeeder extends Seeder
 {
@@ -19,8 +20,9 @@ class PeriodeAkreditasiSeeder extends Seeder
         PeriodeAkreditasi::query()->delete();
 
         // Get sample program studi and unit kerja (jika ada)
-        $prodiSample = ProgramStudi::first();
-        $unitKerjaSample = UnitKerja::first();
+        // Note: Menggunakan DB query langsung karena untuk testing menggunakan data lokal
+        $prodiSample = DB::table('program_studis')->first();
+        $unitKerjaSample = DB::table('unit_kerjas')->first();
 
         // Sample Data: Periode Akreditasi Institusi
         PeriodeAkreditasi::create([
@@ -47,7 +49,7 @@ class PeriodeAkreditasiSeeder extends Seeder
         // Sample Data: Periode Akreditasi Program Studi (jika ada data prodi)
         if ($prodiSample) {
             PeriodeAkreditasi::create([
-                'nama' => 'Akreditasi ' . $prodiSample->nama . ' 2025',
+                'nama' => 'Akreditasi ' . $prodiSample->nama_prodi . ' 2025',
                 'jenis_akreditasi' => 'program_studi',
                 'lembaga' => 'BAN-PT',
                 'instrumen' => '4.0',
@@ -59,7 +61,7 @@ class PeriodeAkreditasiSeeder extends Seeder
                 'jadwal_visitasi' => Carbon::parse('2025-08-20'),
                 'tanggal_berakhir' => Carbon::parse('2025-09-30'),
                 'status' => 'persiapan',
-                'keterangan' => 'Periode akreditasi program studi ' . $prodiSample->nama . ' untuk perpanjangan akreditasi BAN-PT.',
+                'keterangan' => 'Periode akreditasi program studi ' . $prodiSample->nama_prodi . ' untuk perpanjangan akreditasi BAN-PT.',
                 'metadata' => [
                     'target_peringkat' => 'Baik Sekali',
                     'akreditasi_sebelumnya' => 'B',

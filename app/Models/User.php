@@ -63,6 +63,30 @@ class User extends Authenticatable
         return $this->belongsTo(Jabatan::class);
     }
 
+    public function moduleRoles()
+    {
+        return $this->hasMany(UserModuleRole::class);
+    }
+
+    public function modules()
+    {
+        return $this->belongsToMany(Module::class, 'user_module_roles')
+            ->withPivot(['role_id', 'unit_kerja_id', 'granted_at', 'granted_by'])
+            ->withTimestamps();
+    }
+
+    public function sessions()
+    {
+        return $this->hasMany(UserSession::class);
+    }
+
+    public function activeSession()
+    {
+        return $this->hasOne(UserSession::class)
+            ->where('last_activity', '>=', now()->subHours(8))
+            ->latest('last_activity');
+    }
+
     // Scopes
     public function scopeActive($query)
     {

@@ -41,6 +41,12 @@ use App\Http\Controllers\Api\JenisDokumenController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\BadanSertifikasiController;
 use App\Http\Controllers\Api\BadanSertifikasiIsoController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\AdminDashboardController;
+use App\Http\Controllers\Api\UserLoginHistoryController;
+use App\Http\Controllers\Api\AdminUnitKerjaController;
+use App\Http\Controllers\Api\AdminModulController;
+use App\Http\Controllers\Api\AdminMenuController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -66,8 +72,70 @@ Route::get('/settings/public', [SettingController::class, 'public']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
     Route::get('/user', function (Request $request) {
         return $request->user();
+    });
+
+    // Dashboard Routes
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/dashboard/student-body', [DashboardController::class, 'studentBody']);
+    Route::get('/dashboard/mahasiswa-asal', [DashboardController::class, 'mahasiswaAsal']);
+    Route::get('/dashboard/mahasiswa-baru-fakultas', [DashboardController::class, 'mahasiswaBaruFakultas']);
+    Route::get('/dashboard/mahasiswa-baru-prodi', [DashboardController::class, 'mahasiswaBaruProdi']);
+    Route::get('/dashboard/lulusan-fakultas', [DashboardController::class, 'lulusanFakultas']);
+    Route::get('/dashboard/lulusan-prodi', [DashboardController::class, 'lulusanProdi']);
+    Route::get('/dashboard/dosen', [DashboardController::class, 'dosen']);
+    Route::get('/dashboard/tendik', [App\Http\Controllers\Api\DashboardTendikController::class, 'index']);
+    Route::get('/dashboard/test-sdm', [DashboardController::class, 'testSdmConnection']);
+
+    // Admin Dashboard Routes
+    Route::get('/admin/login-statistics/debug', [AdminDashboardController::class, 'debugLoginStatistics']);
+    Route::get('/admin/login-statistics', [AdminDashboardController::class, 'loginStatistics']);
+    Route::get('/admin/login-time-distribution', [AdminDashboardController::class, 'loginTimeDistribution']);
+    Route::get('/admin/browser-statistics', [AdminDashboardController::class, 'browserStatistics']);
+    Route::get('/admin/user-roles', [AdminDashboardController::class, 'getUserRoles']);
+    Route::post('/admin/change-role', [AdminDashboardController::class, 'changeRole']);
+
+    // Admin Role Management Routes
+    Route::prefix('admin/roles')->group(function () {
+        Route::get('/', [App\Http\Controllers\Api\AdminRoleController::class, 'index']);
+        Route::get('/{koderole}', [App\Http\Controllers\Api\AdminRoleController::class, 'show']);
+        Route::post('/', [App\Http\Controllers\Api\AdminRoleController::class, 'store']);
+        Route::put('/{koderole}', [App\Http\Controllers\Api\AdminRoleController::class, 'update']);
+        Route::delete('/{koderole}', [App\Http\Controllers\Api\AdminRoleController::class, 'destroy']);
+    });
+
+    // Admin User Management Routes
+    Route::prefix('admin/users')->group(function () {
+        // Debug endpoint
+        Route::get('/debug', function () {
+            try {
+                $users = \App\Models\LegacyUser::limit(5)->get();
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Debug endpoint',
+                    'count' => $users->count(),
+                    'data' => $users->toArray()
+                ]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ], 500);
+            }
+        });
+
+        Route::get('/', [App\Http\Controllers\Api\AdminUserController::class, 'index']);
+        Route::get('/available-roles', [App\Http\Controllers\Api\AdminUserController::class, 'getAvailableRoles']);
+        Route::get('/{userid}', [App\Http\Controllers\Api\AdminUserController::class, 'show']);
+        Route::post('/', [App\Http\Controllers\Api\AdminUserController::class, 'store']);
+        Route::put('/{userid}', [App\Http\Controllers\Api\AdminUserController::class, 'update']);
+        Route::delete('/{userid}', [App\Http\Controllers\Api\AdminUserController::class, 'destroy']);
+        Route::get('/{userid}/roles', [App\Http\Controllers\Api\AdminUserController::class, 'getUserRoles']);
+        Route::post('/{userid}/roles', [App\Http\Controllers\Api\AdminUserController::class, 'assignRole']);
+        Route::delete('/{userid}/roles', [App\Http\Controllers\Api\AdminUserController::class, 'removeRole']);
     });
 
     // Master Data Routes
@@ -157,6 +225,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('instrumen-akreditasi', InstrumenAkreditasiController::class);
 
     // Periode Akreditasi Routes
+    // Static routes MUST be defined BEFORE dynamic routes with {id} parameter
+    Route::get('periode-akreditasi/template-count', [PeriodeAkreditasiController::class, 'getTemplateCount']);
     Route::get('periode-akreditasi/{id}/dashboard', [PeriodeAkreditasiController::class, 'dashboard']);
     Route::get('periode-akreditasi/{id}/statistics', [PeriodeAkreditasiController::class, 'statistics']);
     Route::get('periode-akreditasi/{id}/gap-analysis', [PeriodeAkreditasiController::class, 'gapAnalysis']);
@@ -165,8 +235,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('periode-akreditasi/{id}/export/excel', [PeriodeAkreditasiController::class, 'exportExcel']);
     Route::post('periode-akreditasi/{id}/copy-butir-from-template', [PeriodeAkreditasiController::class, 'copyButirFromTemplate']);
     Route::post('periode-akreditasi/{id}/copy-butir-from-periode', [PeriodeAkreditasiController::class, 'copyButirFromPeriode']);
+    Route::post('periode-akreditasi/{id}/add-butir', [PeriodeAkreditasiController::class, 'addButir']);
+    Route::post('periode-akreditasi/{id}/add-multiple-butir', [PeriodeAkreditasiController::class, 'addMultipleButir']);
     Route::get('periode-akreditasi/{id}/butir-count', [PeriodeAkreditasiController::class, 'getButirCount']);
-    Route::get('periode-akreditasi/template-count', [PeriodeAkreditasiController::class, 'getTemplateCount']);
     Route::apiResource('periode-akreditasi', PeriodeAkreditasiController::class);
 
     // Butir Akreditasi Routes
@@ -743,4 +814,70 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('qu-rekaphasilquesionerelearning/periode-list', [App\Http\Controllers\Api\QuRekaphasilquesionerelearningController::class, 'getPeriodeList']);
     Route::get('qu-rekaphasilquesionerelearning/unit-list', [App\Http\Controllers\Api\QuRekaphasilquesionerelearningController::class, 'getUnitList']);
     Route::post('qu-rekaphasilquesionerelearning/tarik-data', [App\Http\Controllers\Api\QuRekaphasilquesionerelearningController::class, 'tarikData']);
+
+    // Module Access Routes (Role & Module Selection)
+    Route::prefix('module-access')->group(function () {
+        Route::get('menu', [App\Http\Controllers\Api\ModuleAccessController::class, 'getMenu']);
+        Route::post('access', [App\Http\Controllers\Api\ModuleAccessController::class, 'accessModule']);
+        Route::get('current-session', [App\Http\Controllers\Api\ModuleAccessController::class, 'getCurrentSession']);
+        Route::post('switch', [App\Http\Controllers\Api\ModuleAccessController::class, 'switchContext']);
+        Route::post('end-session', [App\Http\Controllers\Api\ModuleAccessController::class, 'endSession']);
+    });
+
+    // Module Management Routes (Admin only)
+    Route::apiResource('modules', App\Http\Controllers\Api\ModuleController::class);
+    Route::post('modules/{id}/toggle-active', [App\Http\Controllers\Api\ModuleController::class, 'toggleActive']);
+
+    // User Module Role Assignment Routes (Admin only)
+    Route::prefix('user-module-roles')->group(function () {
+        Route::get('user/{userId}', [App\Http\Controllers\Api\UserModuleRoleController::class, 'getUserRoles']);
+        Route::post('assign', [App\Http\Controllers\Api\UserModuleRoleController::class, 'assign']);
+        Route::delete('{id}', [App\Http\Controllers\Api\UserModuleRoleController::class, 'revoke']);
+        Route::post('bulk-assign', [App\Http\Controllers\Api\UserModuleRoleController::class, 'bulkAssign']);
+    });
+
+    // User Login History Routes (Admin only)
+    Route::prefix('admin/user-login-history')->group(function () {
+        Route::get('/', [App\Http\Controllers\Api\UserLoginHistoryController::class, 'index']);
+        Route::get('/roles', [App\Http\Controllers\Api\UserLoginHistoryController::class, 'getRoles']);
+        Route::get('/statistics', [App\Http\Controllers\Api\UserLoginHistoryController::class, 'statistics']);
+    });
+
+    // Admin Unit Kerja Routes (Admin only)
+    Route::prefix('admin/unit-kerja')->group(function () {
+        Route::get('/', [AdminUnitKerjaController::class, 'index']);
+        Route::get('/{kodeunit}', [AdminUnitKerjaController::class, 'show']);
+        Route::put('/{kodeunit}', [AdminUnitKerjaController::class, 'update']);
+    });
+
+    // Admin Modul Routes (Admin only)
+    Route::prefix('admin/modul')->group(function () {
+        Route::get('/', [AdminModulController::class, 'index']);
+        Route::post('/', [AdminModulController::class, 'store']);
+        Route::put('/{kodemodul}', [AdminModulController::class, 'update']);
+        Route::delete('/{kodemodul}', [AdminModulController::class, 'destroy']);
+    });
+
+    // Admin Menu Routes (Admin only)
+    Route::prefix('admin/menu')->group(function () {
+        Route::get('/modul-list', [AdminMenuController::class, 'getModulList']);
+        Route::get('/navigation', [AdminMenuController::class, 'getNavigationMenu']);
+        Route::get('/', [AdminMenuController::class, 'index']);
+        Route::get('/{idmenu}', [AdminMenuController::class, 'show']);
+        Route::post('/', [AdminMenuController::class, 'store']);
+        Route::put('/{idmenu}', [AdminMenuController::class, 'update']);
+        Route::delete('/{idmenu}', [AdminMenuController::class, 'destroy']);
+        Route::post('/{idmenu}/files', [AdminMenuController::class, 'addFile']);
+        Route::delete('/files/{idmenufile}', [AdminMenuController::class, 'deleteFile']);
+        Route::post('/{idmenu}/access', [AdminMenuController::class, 'addAccess']);
+        Route::delete('/access/{idmenuakses}', [AdminMenuController::class, 'deleteAccess']);
+    });
+
+    // Admin Hak Akses Routes (Admin only)
+    Route::prefix('admin/hak-akses')->group(function () {
+        Route::get('/modul-list', [App\Http\Controllers\Api\AdminHakAksesController::class, 'getModulList']);
+        Route::get('/role-list', [App\Http\Controllers\Api\AdminHakAksesController::class, 'getRoleList']);
+        Route::get('/menu-access', [App\Http\Controllers\Api\AdminHakAksesController::class, 'getMenuAccess']);
+        Route::post('/save', [App\Http\Controllers\Api\AdminHakAksesController::class, 'saveAccess']);
+    });
 });

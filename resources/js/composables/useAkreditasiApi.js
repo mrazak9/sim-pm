@@ -142,11 +142,12 @@ export function useAkreditasiApi() {
         }
     }
 
-    const copyButirFromTemplate = async (id) => {
+    const copyButirFromTemplate = async (id, instrumen = null) => {
         loading.value = true
         error.value = null
         try {
-            const response = await axios.post(`/api/periode-akreditasi/${id}/copy-butir-from-template`)
+            const payload = instrumen ? { instrumen } : {}
+            const response = await axios.post(`/api/periode-akreditasi/${id}/copy-butir-from-template`, payload)
             return response.data
         } catch (err) {
             error.value = err.response?.data?.message || err.message

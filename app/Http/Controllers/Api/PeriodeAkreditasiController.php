@@ -306,23 +306,29 @@ class PeriodeAkreditasiController extends Controller
                 ], 404);
             }
 
-            // Use instrumen from periode
-            $instrumen = $periode->instrumen;
+            // Use instrumen from request if provided, otherwise use periode's instrumen
+            $instrumen = $request->input('instrumen') ?? $periode->instrumen;
 
             if (!$instrumen) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Periode belum memiliki instrumen yang ditentukan',
+                    'message' => 'Instrumen tidak ditentukan. Pilih instrumen template yang tersedia.',
                 ], 422);
             }
 
             $result = $this->butirAkreditasiService->copyButirFromTemplate($id, $instrumen);
+
+            // Update periode's instrumen if different
+            if ($periode->instrumen !== $instrumen) {
+                $periode->update(['instrumen' => $instrumen]);
+            }
 
             return response()->json([
                 'success' => true,
                 'message' => 'Butir berhasil di-copy dari template',
                 'data' => [
                     'copied_count' => $result['copied_count'],
+                    'instrumen' => $instrumen,
                 ],
             ]);
         } catch (\Exception $e) {
@@ -423,6 +429,80 @@ class PeriodeAkreditasiController extends Controller
                 'message' => 'Gagal mengambil jumlah template butir',
                 'error' => $e->getMessage(),
             ], 500);
+        }
+    }
+
+    /**
+     * Add butir to periode.
+     */
+    public function addButir(Request $request, string $id): JsonResponse
+    {
+        $request->validate([
+            'kode' => 'required|string|max:50',
+            'nama' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'instrumen' => 'nullable|string|max:50',
+            'kategori' => 'nullable|string|max:100',
+            'bobot' => 'nullable|numeric|min:0|max:100',
+            'parent_id' => 'nullable|integer|exists:butir_akreditasis,id',
+            'urutan' => 'nullable|integer|min:1',
+            'is_mandatory' => 'nullable|boolean',
+            'metadata' => 'nullable|array',
+        ]);
+
+        try {
+            $butir = $this->butirAkreditasiService->addButirToPeriode($id, $request->all());
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Butir berhasil ditambahkan ke periode',
+                'data' => $butir,
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menambahkan butir ke periode',
+                'error' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Add multiple butir to periode.
+     */
+    public function addMultipleButir(Request $request, string $id): JsonResponse
+    {
+        $request->validate([
+            'butirs' => 'required|array|min:1',
+            'butirs.*.kode' => 'required|string|max:50',
+            'butirs.*.nama' => 'required|string|max:255',
+            'butirs.*.deskripsi' => 'nullable|string',
+            'butirs.*.instrumen' => 'nullable|string|max:50',
+            'butirs.*.kategori' => 'nullable|string|max:100',
+            'butirs.*.bobot' => 'nullable|numeric|min:0|max:100',
+            'butirs.*.parent_id' => 'nullable|integer|exists:butir_akreditasis,id',
+            'butirs.*.urutan' => 'nullable|integer|min:1',
+            'butirs.*.is_mandatory' => 'nullable|boolean',
+            'butirs.*.metadata' => 'nullable|array',
+        ]);
+
+        try {
+            $result = $this->butirAkreditasiService->addMultipleButirToPeriode($id, $request->input('butirs'));
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Butir berhasil ditambahkan ke periode',
+                'data' => [
+                    'created_count' => $result['created_count'],
+                    'butirs' => $result['butirs'],
+                ],
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menambahkan butir ke periode',
+                'error' => $e->getMessage(),
+            ], 422);
         }
     }
 }

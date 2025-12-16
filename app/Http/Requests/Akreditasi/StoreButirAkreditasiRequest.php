@@ -33,6 +33,9 @@ class StoreButirAkreditasiRequest extends FormRequest
             'parent_id' => 'nullable|exists:butir_akreditasis,id',
             'urutan' => 'nullable|integer|min:0',
             'is_mandatory' => 'boolean',
+            'periode_akreditasi_id' => 'nullable|exists:periode_akreditasis,id',
+            'template_id' => 'nullable|exists:butir_akreditasis,id',
+            'metadata' => 'nullable|array',
         ];
     }
 
@@ -60,6 +63,9 @@ class StoreButirAkreditasiRequest extends FormRequest
             'urutan.integer' => 'Urutan harus berupa angka',
             'urutan.min' => 'Urutan minimal 0',
             'is_mandatory.boolean' => 'Status wajib harus berupa boolean',
+            'periode_akreditasi_id.exists' => 'Periode akreditasi tidak ditemukan',
+            'template_id.exists' => 'Template butir akreditasi tidak ditemukan',
+            'metadata.array' => 'Metadata harus berupa array',
         ];
     }
 

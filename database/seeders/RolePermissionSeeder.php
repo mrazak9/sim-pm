@@ -7,6 +7,7 @@ use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class RolePermissionSeeder extends Seeder
@@ -96,48 +97,87 @@ class RolePermissionSeeder extends Seeder
         // Admin - most permissions except user management
         $admin = Role::create(['name' => 'admin']);
         $admin->givePermissionTo([
-            'document.view', 'document.create', 'document.edit', 'document.approve',
-            'audit.view', 'audit.create', 'audit.edit',
-            'accreditation.view', 'accreditation.create', 'accreditation.edit',
-            'iku.view', 'iku.create', 'iku.edit',
-            'iku-target.view', 'iku-target.create', 'iku-target.edit',
-            'iku-progress.view', 'iku-progress.create', 'iku-progress.edit',
-            'survey.view', 'survey.create', 'survey.edit',
-            'spmi.view', 'spmi.create', 'spmi.edit',
-            'dashboard.view', 'report.view', 'report.export',
+            'document.view',
+            'document.create',
+            'document.edit',
+            'document.approve',
+            'audit.view',
+            'audit.create',
+            'audit.edit',
+            'accreditation.view',
+            'accreditation.create',
+            'accreditation.edit',
+            'iku.view',
+            'iku.create',
+            'iku.edit',
+            'iku-target.view',
+            'iku-target.create',
+            'iku-target.edit',
+            'iku-progress.view',
+            'iku-progress.create',
+            'iku-progress.edit',
+            'survey.view',
+            'survey.create',
+            'survey.edit',
+            'spmi.view',
+            'spmi.create',
+            'spmi.edit',
+            'dashboard.view',
+            'report.view',
+            'report.export',
         ]);
 
         // Auditor - audit and document view
         $auditor = Role::create(['name' => 'auditor']);
         $auditor->givePermissionTo([
             'document.view',
-            'audit.view', 'audit.create', 'audit.edit',
-            'dashboard.view', 'report.view',
+            'audit.view',
+            'audit.create',
+            'audit.edit',
+            'dashboard.view',
+            'report.view',
         ]);
 
         // Unit Head - unit-level management
         $unitHead = Role::create(['name' => 'unit-head']);
         $unitHead->givePermissionTo([
-            'document.view', 'document.create', 'document.edit',
+            'document.view',
+            'document.create',
+            'document.edit',
             'audit.view',
-            'accreditation.view', 'accreditation.create', 'accreditation.edit',
-            'iku.view', 'iku.create', 'iku.edit',
-            'iku-target.view', 'iku-target.create', 'iku-target.edit',
-            'iku-progress.view', 'iku-progress.create', 'iku-progress.edit',
-            'survey.view', 'survey.respond',
-            'spmi.view', 'spmi.create', 'spmi.edit',
-            'dashboard.view', 'report.view',
+            'accreditation.view',
+            'accreditation.create',
+            'accreditation.edit',
+            'iku.view',
+            'iku.create',
+            'iku.edit',
+            'iku-target.view',
+            'iku-target.create',
+            'iku-target.edit',
+            'iku-progress.view',
+            'iku-progress.create',
+            'iku-progress.edit',
+            'survey.view',
+            'survey.respond',
+            'spmi.view',
+            'spmi.create',
+            'spmi.edit',
+            'dashboard.view',
+            'report.view',
         ]);
 
         // Staff - basic access
         $staff = Role::create(['name' => 'staff']);
         $staff->givePermissionTo([
-            'document.view', 'document.create',
+            'document.view',
+            'document.create',
             'audit.view',
             'iku.view',
             'iku-target.view',
-            'iku-progress.view', 'iku-progress.create',
-            'survey.view', 'survey.respond',
+            'iku-progress.view',
+            'iku-progress.create',
+            'survey.view',
+            'survey.respond',
             'dashboard.view',
         ]);
 
@@ -149,8 +189,9 @@ class RolePermissionSeeder extends Seeder
         ]);
 
         // Get UnitKerja and Jabatan IDs for demo users
-        $lpm = \App\Models\UnitKerja::where('kode_unit', 'LPM')->first();
-        $fakultasTeknik = \App\Models\UnitKerja::where('kode_unit', 'FT')->first();
+        // Note: Menggunakan DB query langsung karena untuk testing menggunakan data lokal
+        $lpm = DB::table('unit_kerjas')->where('kode_unit', 'LPM')->first();
+        $fakultasTeknik = DB::table('unit_kerjas')->where('kode_unit', 'FT')->first();
         $jabatanRektor = \App\Models\Jabatan::where('kode_jabatan', 'REKTOR')->first();
         $jabatanDekan = \App\Models\Jabatan::where('kode_jabatan', 'DEKAN')->first();
         $jabatanDosen = \App\Models\Jabatan::where('kode_jabatan', 'DOSEN')->first();

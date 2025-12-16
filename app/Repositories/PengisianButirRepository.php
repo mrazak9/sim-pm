@@ -65,11 +65,11 @@ class PengisianButirRepository
         // Search
         if (isset($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('konten', 'LIKE', "%{$search}%")
-                  ->orWhere('konten_plain', 'LIKE', "%{$search}%")
-                  ->orWhere('notes', 'LIKE', "%{$search}%")
-                  ->orWhere('review_notes', 'LIKE', "%{$search}%");
+                    ->orWhere('konten_plain', 'LIKE', "%{$search}%")
+                    ->orWhere('notes', 'LIKE', "%{$search}%")
+                    ->orWhere('review_notes', 'LIKE', "%{$search}%");
             });
         }
 
@@ -157,7 +157,7 @@ class PengisianButirRepository
      */
     public function getSummary(int $periodeId): array
     {
-        // Get periode to know the instrumen
+        // Get periode
         $periode = \App\Models\PeriodeAkreditasi::find($periodeId);
         if (!$periode) {
             return [
@@ -168,16 +168,17 @@ class PengisianButirRepository
             ];
         }
 
-        // Get all butir for this instrumen
-        $totalButir = \App\Models\ButirAkreditasi::where('instrumen', $periode->instrumen)
-            ->count();
+        // Get total butir that belong to this periode (imported butir)
+        $totalButir = \App\Models\ButirAkreditasi::where('periode_akreditasi_id', $periodeId)->count();
 
         // Get pengisian for this periode
         $query = $this->model->where('periode_akreditasi_id', $periodeId);
-        $totalFilled = $query->count();
-        $totalUnfilled = $totalButir - $totalFilled;
+
+        // Count unique butir that have pengisian
+        $totalFilled = $query->clone()->distinct('butir_akreditasi_id')->count('butir_akreditasi_id');
+        $totalUnfilled = max(0, $totalButir - $totalFilled);
         $completionPercentage = $totalButir > 0
-            ? round(($totalFilled / $totalButir) * 100, 2)
+            ? min(100, round(($totalFilled / $totalButir) * 100, 2))
             : 0;
 
         return [
