@@ -30,11 +30,31 @@ class ButirAkreditasiRepository
      */
     public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $query = $this->model->with(['parent', 'children']);
+        $query = $this->model->with(['parent', 'children', 'instrumenAkreditasi']);
 
         // Filter by instrumen
         if (isset($filters['instrumen'])) {
             $query->where('instrumen', $filters['instrumen']);
+        }
+
+        // Filter by instrumen_id
+        if (isset($filters['instrumen_id'])) {
+            // Filter by instrumen_id, but also check if instrumen_id is NULL and fallback to instrumen string
+            $query->where(function ($q) use ($filters) {
+                $q->where('instrumen_id', $filters['instrumen_id']);
+
+                // Fallback: if instrumen_id is provided, also get the instrumen name and match by string
+                // This handles old data that doesn't have instrumen_id populated yet
+                if ($filters['instrumen_id']) {
+                    $instrumen = \App\Models\InstrumenAkreditasi::find($filters['instrumen_id']);
+                    if ($instrumen) {
+                        $q->orWhere(function ($q2) use ($instrumen) {
+                            $q2->whereNull('instrumen_id')
+                                ->where('instrumen', $instrumen->kode);
+                        });
+                    }
+                }
+            });
         }
 
         // Filter by kategori
@@ -47,15 +67,15 @@ class ButirAkreditasiRepository
             $query->where('is_mandatory', $filters['is_mandatory']);
         }
 
-        // Filter by periode_akreditasi_id
+        // Filter by periode_akreditasi_id using pivot table
         if (isset($filters['periode_akreditasi_id'])) {
-            $query->where('periode_akreditasi_id', $filters['periode_akreditasi_id']);
+            $query->whereHas('periodes', function ($q) use ($filters) {
+                $q->where('periode_akreditasi_id', $filters['periode_akreditasi_id']);
+            });
         }
 
-        // Filter template only (butir without periode)
-        if (isset($filters['template_only']) && $filters['template_only']) {
-            $query->whereNull('periode_akreditasi_id');
-        }
+        // Note: template_only filter removed - templates are master data that can be imported multiple times
+        // Template mode shows all butir that are not filtered by periode_akreditasi_id
 
         // Filter by parent_id (get children of specific parent)
         if (isset($filters['parent_id'])) {
@@ -69,10 +89,10 @@ class ButirAkreditasiRepository
         // Search
         if (isset($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('nama', 'LIKE', "%{$search}%")
-                  ->orWhere('kode', 'LIKE', "%{$search}%")
-                  ->orWhere('deskripsi', 'LIKE', "%{$search}%");
+                    ->orWhere('kode', 'LIKE', "%{$search}%")
+                    ->orWhere('deskripsi', 'LIKE', "%{$search}%");
             });
         }
 

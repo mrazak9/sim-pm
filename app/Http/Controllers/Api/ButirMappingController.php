@@ -44,7 +44,6 @@ class ButirMappingController extends Controller
                 'message' => 'Mapping berhasil dibuat',
                 'data' => $mappings,
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -74,7 +73,28 @@ class ButirMappingController extends Controller
                 'message' => 'Mapping berhasil diupdate',
                 'data' => $mappings,
             ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
+        }
+    }
 
+    /**
+     * Get sample data from data source
+     * GET /api/butir-akreditasis/{butirId}/mappings/sample
+     */
+    public function getSampleData(int $butirId)
+    {
+        try {
+            $sampleData = $this->service->getSampleData($butirId);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Sample data berhasil diambil',
+                'data' => $sampleData,
+            ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

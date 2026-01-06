@@ -30,7 +30,7 @@ class PeriodeAkreditasiRepository
      */
     public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $query = $this->model->with(['unitKerja', 'programStudi', 'butirAkreditasis']);
+        $query = $this->model->with(['unitKerja', 'programStudi', 'butirs']);
 
         // Filter by jenis_akreditasi
         if (isset($filters['jenis_akreditasi'])) {
@@ -115,7 +115,7 @@ class PeriodeAkreditasiRepository
     {
         $query = $this->model->query();
 
-        $defaultWith = ['unitKerja', 'programStudi', 'pengisianButirs', 'dokumenAkreditasis', 'butirAkreditasis'];
+        $defaultWith = ['unitKerja', 'programStudi', 'pengisianButirs', 'dokumenAkreditasis', 'butirs'];
 
         if (!empty($with)) {
             $query->with($with);

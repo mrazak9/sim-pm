@@ -9,6 +9,7 @@ use App\Http\Resources\Akreditasi\InstrumenAkreditasiResource;
 use App\Services\InstrumenAkreditasiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class InstrumenAkreditasiController extends Controller
 {
@@ -26,23 +27,71 @@ class InstrumenAkreditasiController extends Controller
     {
         try {
             $filters = $request->only(['jenis', 'lembaga', 'is_active', 'search']);
-            $perPage = (int) $request->get('per_page', 15);
+            $perPage = $request->get('per_page', 15);
 
-            $instrumens = $this->instrumenService->getAllInstrumen($filters, $perPage);
+            // Direct query to avoid service/repository issues
+            $query = \App\Models\InstrumenAkreditasi::query();
 
-            return response()->json([
-                'success' => true,
-                'data' => InstrumenAkreditasiResource::collection($instrumens)->response()->getData(true)['data'],
-                'meta' => [
-                    'current_page' => $instrumens->currentPage(),
-                    'from' => $instrumens->firstItem(),
-                    'last_page' => $instrumens->lastPage(),
-                    'per_page' => $instrumens->perPage(),
-                    'to' => $instrumens->lastItem(),
-                    'total' => $instrumens->total(),
-                ],
-            ]);
+            // Apply filters
+            if (!empty($filters['jenis'])) {
+                $query->where(function ($q) use ($filters) {
+                    $q->where('jenis', $filters['jenis'])
+                        ->orWhere('jenis', 'both');
+                });
+            }
+
+            if (!empty($filters['lembaga'])) {
+                $query->where('lembaga', $filters['lembaga']);
+            }
+
+            if (isset($filters['is_active'])) {
+                $isActive = filter_var($filters['is_active'], FILTER_VALIDATE_BOOLEAN);
+                $query->where('is_active', $isActive);
+            }
+
+            if (!empty($filters['search'])) {
+                $search = $filters['search'];
+                $query->where(function ($q) use ($search) {
+                    $q->where('kode', 'ilike', "%{$search}%")
+                        ->orWhere('nama', 'ilike', "%{$search}%")
+                        ->orWhere('deskripsi', 'ilike', "%{$search}%");
+                });
+            }
+
+            // Apply sorting
+            $query->orderBy('tahun_berlaku', 'desc')
+                ->orderBy('kode', 'asc');
+
+            // Paginate or get all
+            if ($perPage === 'all') {
+                $instrumens = $query->get();
+
+                return response()->json([
+                    'success' => true,
+                    'data' => InstrumenAkreditasiResource::collection($instrumens),
+                ]);
+            } else {
+                $instrumens = $query->paginate((int) $perPage);
+
+                return response()->json([
+                    'success' => true,
+                    'data' => InstrumenAkreditasiResource::collection($instrumens)->response()->getData(true)['data'],
+                    'meta' => [
+                        'current_page' => $instrumens->currentPage(),
+                        'from' => $instrumens->firstItem(),
+                        'last_page' => $instrumens->lastPage(),
+                        'per_page' => $instrumens->perPage(),
+                        'to' => $instrumens->lastItem(),
+                        'total' => $instrumens->total(),
+                    ],
+                ]);
+            }
         } catch (\Exception $e) {
+            Log::error('Failed to fetch instrumen', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to fetch instrumen',
@@ -57,13 +106,22 @@ class InstrumenAkreditasiController extends Controller
     public function active(): JsonResponse
     {
         try {
-            $instrumens = $this->instrumenService->getActiveInstrumen();
+            // Direct query to avoid service/repository issues
+            $instrumens = \App\Models\InstrumenAkreditasi::where('is_active', true)
+                ->orderBy('tahun_berlaku', 'desc')
+                ->orderBy('kode', 'asc')
+                ->get();
 
             return response()->json([
                 'success' => true,
                 'data' => InstrumenAkreditasiResource::collection($instrumens),
             ]);
         } catch (\Exception $e) {
+            Log::error('Failed to fetch active instrumen', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to fetch active instrumen',

@@ -77,21 +77,37 @@
           </tr>
 
           <!-- Data Rows -->
-          <tr v-for="(row, rowIndex) in rows" :key="rowIndex" class="hover:bg-gray-50">
+          <tr v-for="(row, rowIndex) in rows" :key="rowIndex" class="hover:bg-gray-50" :class="{ 'bg-blue-50/30': isRowSynced(row) }">
             <td
-              v-for="column in config.columns"
+              v-for="(column, colIndex) in config.columns"
               :key="column.name"
               class="px-4 py-3"
             >
-              <!-- Render field based on type -->
-              <component
-                :is="getFieldComponent(column.type)"
-                :config="column"
-                :modelValue="row[column.name]"
-                @update:modelValue="(value) => handleUpdateCell(rowIndex, column.name, value)"
-                :readonly="readonly"
-                :error="getCellError(rowIndex, column.name)"
-              />
+              <div class="flex items-center gap-2">
+                <!-- Sync Badge (only on first column) -->
+                <span
+                  v-if="colIndex === 0 && isRowSynced(row)"
+                  class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+                  title="Data dari sinkronisasi"
+                >
+                  <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Sync
+                </span>
+                
+                <!-- Render field based on type -->
+                <div class="flex-1">
+                  <component
+                    :is="getFieldComponent(column.type)"
+                    :config="column"
+                    :modelValue="row[column.name]"
+                    @update:modelValue="(value) => handleUpdateCell(rowIndex, column.name, value)"
+                    :readonly="readonly"
+                    :error="getCellError(rowIndex, column.name)"
+                  />
+                </div>
+              </div>
             </td>
 
             <!-- Delete Button -->
@@ -186,6 +202,11 @@ const numericColumns = computed(() => {
     ['number', 'currency', 'decimal', 'percentage'].includes(col.type)
   )
 })
+
+// Check if row is from sync
+const isRowSynced = (row) => {
+  return row.metadata?.source === 'sync'
+}
 
 // Field component mapping
 const getFieldComponent = (type) => {

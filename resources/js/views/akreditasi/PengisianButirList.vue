@@ -10,12 +10,20 @@
           </p>
         </div>
         <div class="flex items-center gap-2">
+          <button @click="showImportModal = true"
+            class="inline-flex items-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700">
+            <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            Import Butir
+          </button>
           <button @click="showAddButirModal = true"
             class="inline-flex items-center rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
             <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
-            Tambah Butir
+            Buat Butir Baru
           </button>
           <router-link :to="`/mutu/akreditasi/periode/${periodeId}`"
             class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
@@ -243,6 +251,10 @@
           </table>
         </div>
       </div>
+      <!-- Import Butir Modal -->
+      <ImportButirModal :is-open="showImportModal" :periode-id="periodeId" :instrumen-id="periode?.instrumen_id"
+        @update:show="showImportModal = $event" @imported="handleImportSuccess" />
+
       <!-- Add Butir Modal -->
       <AddButirModal :is-open="showAddButirModal" :periode-id="periodeId" :existing-butir-kodes="existingButirKodes"
         @close="showAddButirModal = false" @success="handleAddButirSuccess" />
@@ -255,16 +267,18 @@ import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAkreditasiApi } from '@/composables/useAkreditasiApi'
 import MainLayout from '@/layouts/MainLayout.vue'
+import ImportButirModal from '@/components/akreditasi/ImportButirModal.vue'
 import AddButirModal from '@/components/akreditasi/AddButirModal.vue'
 
 const route = useRoute()
-const { loading, error, getPeriodeDetail, getButirList, getPengisianList, getPengisianSummary } = useAkreditasiApi()
+const { loading, error, getPeriodeDetail, getPeriodeButirs, getPengisianList, getPengisianSummary } = useAkreditasiApi()
 
 const periodeId = computed(() => route.params.periodeId)
 const periode = ref(null)
 const butirList = ref([])
 const summary = ref(null)
 const availableKategori = ref([])
+const showImportModal = ref(false)
 const showAddButirModal = ref(false)
 
 const existingButirKodes = computed(() => butirList.value.map(b => b.kode))
@@ -299,13 +313,10 @@ const fetchButirList = async () => {
   try {
     console.log('Fetching butir list for periode:', periodeId.value)
 
-    // Fetch butir yang sudah di-import ke periode ini (bukan template)
-    const butirResponse = await getButirList({
-      periode_akreditasi_id: periodeId.value,
-      per_page: 'all'
-    })
+    // Fetch butir yang sudah di-import ke periode ini via pivot table
+    const butirResult = await getPeriodeButirs(periodeId.value)
 
-    console.log('Butir response:', butirResponse)
+    console.log('Butir response:', butirResult)
 
     // Fetch pengisian data for this periode
     const pengisianResponse = await getPengisianList({
@@ -328,16 +339,8 @@ const fetchButirList = async () => {
       })
     }
 
-    // Handle both paginated and non-paginated responses
-    let butirData = []
-    if (butirResponse.data?.data) {
-      butirData = butirResponse.data.data
-    } else if (Array.isArray(butirResponse.data)) {
-      butirData = butirResponse.data
-    } else if (butirResponse.data) {
-      // Handle case where data is directly in response.data
-      butirData = butirResponse.data
-    }
+    // Get butir data from response
+    let butirData = butirResult.data || []
 
     console.log('Butir data:', butirData.length, 'items')
     console.log('Pengisian map:', Object.keys(pengisianMap).length, 'items')
@@ -373,7 +376,7 @@ const fetchButirList = async () => {
     butirList.value = butirData
 
     // Extract unique kategori from all butir (before filtering)
-    const allButirData = butirResponse.data?.data || butirResponse.data || []
+    const allButirData = butirResult.data || []
     const kategoriSet = new Set(allButirData.map(b => b.kategori).filter(Boolean))
     availableKategori.value = Array.from(kategoriSet).sort()
   } catch (err) {
@@ -418,6 +421,12 @@ const getProgressBarClass = (percentage) => {
   if (percentage >= 50) return 'bg-yellow-600'
   if (percentage >= 25) return 'bg-orange-600'
   return 'bg-red-600'
+}
+
+const handleImportSuccess = (result) => {
+  showImportModal.value = false
+  fetchButirList()
+  fetchSummary()
 }
 
 const handleAddButirSuccess = () => {

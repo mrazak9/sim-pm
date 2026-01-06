@@ -168,8 +168,10 @@ class PengisianButirRepository
             ];
         }
 
-        // Get total butir that belong to this periode (imported butir)
-        $totalButir = \App\Models\ButirAkreditasi::where('periode_akreditasi_id', $periodeId)->count();
+        // Get total butir that belong to this periode through pivot table
+        $totalButir = \App\Models\ButirAkreditasi::whereHas('periodes', function ($q) use ($periodeId) {
+            $q->where('periode_akreditasi_id', $periodeId);
+        })->count();
 
         // Get pengisian for this periode
         $query = $this->model->where('periode_akreditasi_id', $periodeId);

@@ -67,12 +67,12 @@ class PeriodeAkreditasiResource extends JsonResource
             ),
 
             // Relationship counts
-            'butir_count' => $this->relationLoaded('butirAkreditasis')
-                ? $this->butirAkreditasis->count()
-                : $this->butirAkreditasis()->count(),
-            'butirs_count' => $this->relationLoaded('butirAkreditasis')
-                ? $this->butirAkreditasis->count()
-                : $this->butirAkreditasis()->count(),
+            'butir_count' => $this->relationLoaded('butirs')
+                ? $this->butirs->count()
+                : $this->butirs()->count(),
+            'butirs_count' => $this->relationLoaded('butirs')
+                ? $this->butirs->count()
+                : $this->butirs()->count(),
             'dokumen_count' => $this->when(
                 $this->relationLoaded('dokumenAkreditasis'),
                 fn() => $this->dokumenAkreditasis->count()

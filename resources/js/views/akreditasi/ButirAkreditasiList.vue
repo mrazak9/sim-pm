@@ -74,7 +74,18 @@
                   d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
                   clip-rule="evenodd" />
               </svg>
-              Template butir dapat di-copy ke berbagai periode
+              Master data butir - dapat di-import ke banyak periode
+            </span>
+          </div>
+          <div v-else class="ml-auto">
+            <span
+              class="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800 dark:bg-blue-900/50 dark:text-blue-200">
+              <svg class="mr-1 h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                  clip-rule="evenodd" />
+              </svg>
+              Butir yang sudah di-import ke periode tertentu
             </span>
           </div>
         </div>
@@ -97,11 +108,11 @@
           </div>
           <div>
             <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Instrumen</label>
-            <select v-model="filters.instrumen"
+            <select v-model="filters.instrumen_id"
               class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-blue-500 dark:focus:ring-blue-500"
               @change="handleInstrumenChange">
               <option value="">Semua Instrumen</option>
-              <option v-for="ins in instrumenList" :key="ins" :value="ins">{{ ins }}</option>
+              <option v-for="ins in instrumenList" :key="ins.id" :value="ins.id">{{ ins.nama }}</option>
             </select>
           </div>
           <div>
@@ -162,8 +173,17 @@
 
       <!-- Hierarchical Tree View -->
       <div v-else-if="viewMode === 'tree'" class="p-6">
-        <div v-if="treeData.length === 0" class="py-12 text-center text-gray-500 dark:text-gray-400">
-          Tidak ada data butir akreditasi
+        <div v-if="treeData.length === 0" class="py-12 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <p class="mt-4 text-gray-500 dark:text-gray-400">Tidak ada data butir akreditasi</p>
+          <p v-if="butirMode === 'template' && filters.instrumen_id"
+            class="mt-2 text-sm text-gray-400 dark:text-gray-500">
+            Butir dengan instrumen ini mungkin sudah di-import ke periode.<br>
+            Coba beralih ke mode <strong>Per-Periode</strong> untuk melihat butir yang sudah di-import.
+          </p>
         </div>
         <div v-else class="space-y-2">
           <TreeNode v-for="node in treeData" :key="node.id" :node="node" :level="0" @edit="editButir"
@@ -187,8 +207,19 @@
           </thead>
           <tbody>
             <tr v-if="butirs.length === 0">
-              <td colspan="7" class="px-6 py-8 text-center text-gray-900 dark:text-white">
-                Tidak ada data butir akreditasi
+              <td colspan="7" class="px-6 py-8 text-center">
+                <div class="flex flex-col items-center">
+                  <svg class="h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <p class="mt-4 text-gray-900 dark:text-white">Tidak ada data butir akreditasi</p>
+                  <p v-if="butirMode === 'template' && filters.instrumen_id"
+                    class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    Butir dengan instrumen ini mungkin sudah di-import ke periode.<br>
+                    Coba beralih ke mode <strong>Per-Periode</strong> untuk melihat butir yang sudah di-import.
+                  </p>
+                </div>
               </td>
             </tr>
             <tr v-else v-for="butir in butirs" :key="butir.id"
@@ -303,7 +334,7 @@ const showDeleteModal = ref(false)
 const butirToDelete = ref(null)
 
 const filters = ref({
-  instrumen: '',
+  instrumen_id: '',
   kategori: '',
   is_mandatory: '',
   periode_akreditasi_id: '',
@@ -338,9 +369,9 @@ const fetchButirs = async () => {
   try {
     const params = { ...filters.value, per_page: 'all' }
 
-    // Apply template_only filter in template mode
+    // In template mode, don't filter by periode (show all master butir)
+    // In per-periode mode, filter by selected periode
     if (butirMode.value === 'template') {
-      params.template_only = true
       delete params.periode_akreditasi_id
     }
 
@@ -362,33 +393,97 @@ const fetchButirs = async () => {
 
 const fetchInstrumen = async () => {
   try {
-    const response = await getInstrumenList()
-    // response is already response.data from composable
-    instrumenList.value = response.data || []
-    console.log('Instrumen loaded:', instrumenList.value)
+    // Import axios at the top if not already imported
+    const axios = (await import('axios')).default
+
+    // Fetch all instrumen akreditasi directly using axios (includes auth headers)
+    const response = await axios.get('/api/instrumen-akreditasi', {
+      params: {
+        per_page: 100,
+        is_active: true
+      }
+    })
+
+    if (response.data.success && response.data.data) {
+      instrumenList.value = response.data.data.map(ins => ({
+        id: ins.id,
+        nama: ins.nama,
+        kode: ins.kode
+      }))
+      console.log('Instrumen loaded:', instrumenList.value.length, 'items')
+    } else {
+      // Fallback: get from butir if instrumen endpoint fails
+      console.warn('Instrumen endpoint failed, using fallback')
+      const butirsResponse = await getButirList({ per_page: 'all', template_only: butirMode.value === 'template' })
+      const butirs = butirsResponse.data || []
+
+      const instrumenMap = new Map()
+      butirs.forEach(butir => {
+        if (butir.instrumen_id && butir.instrumen_akreditasi) {
+          if (!instrumenMap.has(butir.instrumen_id)) {
+            instrumenMap.set(butir.instrumen_id, {
+              id: butir.instrumen_id,
+              nama: butir.instrumen_akreditasi.nama || butir.instrumen
+            })
+          }
+        }
+      })
+
+      instrumenList.value = Array.from(instrumenMap.values()).sort((a, b) =>
+        a.nama.localeCompare(b.nama)
+      )
+      console.log('Instrumen loaded (fallback):', instrumenList.value.length, 'items')
+    }
   } catch (error) {
     console.error('Failed to fetch instrumen:', error)
+    console.error('Error details:', error.response?.data)
+    // Try fallback
+    try {
+      const butirsResponse = await getButirList({ per_page: 'all', template_only: butirMode.value === 'template' })
+      const butirs = butirsResponse.data || []
+
+      const instrumenMap = new Map()
+      butirs.forEach(butir => {
+        if (butir.instrumen_id && butir.instrumen_akreditasi) {
+          if (!instrumenMap.has(butir.instrumen_id)) {
+            instrumenMap.set(butir.instrumen_id, {
+              id: butir.instrumen_id,
+              nama: butir.instrumen_akreditasi.nama || butir.instrumen
+            })
+          }
+        }
+      })
+
+      instrumenList.value = Array.from(instrumenMap.values())
+      console.log('Instrumen loaded (error fallback):', instrumenList.value.length, 'items')
+    } catch (fallbackError) {
+      console.error('Fallback also failed:', fallbackError)
+    }
   }
 }
 
-const fetchKategori = async (instrumen = null) => {
+const fetchKategori = async (instrumenId = null) => {
   try {
-    // Use specified instrumen or from filters, fallback to empty string for all
-    const targetInstrumen = instrumen !== null ? instrumen : (filters.value.instrumen || '')
+    // Use specified instrumen_id or from filters
+    const targetInstrumenId = instrumenId !== null ? instrumenId : filters.value.instrumen_id
 
-    if (!targetInstrumen) {
-      // If no instrumen selected, get all kategori from all butir
-      const response = await getButirList({ per_page: 'all', template_only: butirMode.value === 'template' })
-      const butirs = response.data || []
-      const uniqueKategori = [...new Set(butirs.map(b => b.kategori).filter(k => k))]
-      kategoriList.value = uniqueKategori.sort()
-      console.log('Kategori loaded (all):', kategoriList.value)
-    } else {
-      const response = await getKategoriList(targetInstrumen)
-      // response is already response.data from composable
-      kategoriList.value = response.data || []
-      console.log('Kategori loaded for', targetInstrumen + ':', kategoriList.value)
+    const params = { per_page: 'all' }
+
+    // In template mode, show all butir (master data)
+    // In per-periode mode, filter by selected periode
+    if (butirMode.value === 'periode' && filters.value.periode_akreditasi_id) {
+      params.periode_akreditasi_id = filters.value.periode_akreditasi_id
     }
+
+    if (targetInstrumenId) {
+      params.instrumen_id = targetInstrumenId
+    }
+
+    const response = await getButirList(params)
+    const butirs = response.data || []
+    const uniqueKategori = [...new Set(butirs.map(b => b.kategori).filter(k => k))]
+    kategoriList.value = uniqueKategori.sort()
+    console.log('Kategori loaded:', kategoriList.value)
   } catch (error) {
     console.error('Failed to fetch kategori:', error)
   }
@@ -397,8 +492,8 @@ const fetchKategori = async (instrumen = null) => {
 const handleInstrumenChange = async () => {
   // Reset kategori filter when instrumen changes
   filters.value.kategori = ''
-  // Reload kategori based on selected instrumen
-  await fetchKategori(filters.value.instrumen)
+  // Reload kategori based on selected instrumen_id
+  await fetchKategori(filters.value.instrumen_id)
   // Reload butir list
   await fetchButirs()
 }

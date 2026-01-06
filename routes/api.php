@@ -19,6 +19,9 @@ use App\Http\Controllers\Api\PengisianButirController;
 use App\Http\Controllers\Api\ButirCommentController;
 use App\Http\Controllers\Api\ButirDataController;
 use App\Http\Controllers\Api\ButirMappingController;
+use App\Http\Controllers\Api\DataSyncController;
+use App\Http\Controllers\Api\DataSourceController;
+use App\Http\Controllers\Api\DataSourceMappingController;
 use App\Http\Controllers\Api\DokumenAkreditasiController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\DocumentController;
@@ -47,6 +50,9 @@ use App\Http\Controllers\Api\UserLoginHistoryController;
 use App\Http\Controllers\Api\AdminUnitKerjaController;
 use App\Http\Controllers\Api\AdminModulController;
 use App\Http\Controllers\Api\AdminMenuController;
+use App\Http\Controllers\Api\BorangController;
+use App\Http\Controllers\Api\BorangMappingController;
+use App\Http\Controllers\Api\BorangSyncController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -238,6 +244,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('periode-akreditasi/{id}/add-butir', [PeriodeAkreditasiController::class, 'addButir']);
     Route::post('periode-akreditasi/{id}/add-multiple-butir', [PeriodeAkreditasiController::class, 'addMultipleButir']);
     Route::get('periode-akreditasi/{id}/butir-count', [PeriodeAkreditasiController::class, 'getButirCount']);
+
+    // Pivot Table Routes - Periode Butir Management
+    Route::get('periode-akreditasi/{id}/butirs', [PeriodeAkreditasiController::class, 'getButirs']);
+    Route::post('periode-akreditasi/{id}/butirs', [PeriodeAkreditasiController::class, 'importButir']);
+    Route::put('periode-akreditasi/{id}/butirs/reorder', [PeriodeAkreditasiController::class, 'reorderButir']);
+    Route::patch('periode-akreditasi/{id}/butirs/{butirId}/toggle', [PeriodeAkreditasiController::class, 'toggleButirActive']);
+    Route::delete('periode-akreditasi/{id}/butirs/{butirId}', [PeriodeAkreditasiController::class, 'removeButir']);
+
     Route::apiResource('periode-akreditasi', PeriodeAkreditasiController::class);
 
     // Butir Akreditasi Routes
@@ -280,11 +294,30 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/query', [ButirDataController::class, 'query']);
     });
 
+    // Data Sync Routes - SIAKAD Integration
+    Route::post('pengisian-butir/{id}/sync-data', [DataSyncController::class, 'syncData']);
+    Route::get('pengisian-butir/{id}/sync-logs', [DataSyncController::class, 'getSyncLogs']);
+    Route::get('pengisian-butir/{id}/preview-sync', [DataSyncController::class, 'previewSync']);
+
+    // Data Source Mapping Routes - Master Data for Table/Column Mapping
+    Route::get('data-source-mappings/options', [DataSourceMappingController::class, 'options']);
+    Route::post('data-source-mappings/test-connection', [DataSourceMappingController::class, 'testConnectionDirect']);
+    Route::post('data-source-mappings/sample-data', [DataSourceMappingController::class, 'getSampleData']);
+    Route::post('data-source-mappings/mapped-sample-data', [DataSourceMappingController::class, 'getMappedSampleData']);
+    Route::post('data-source-mappings/{id}/toggle-active', [DataSourceMappingController::class, 'toggleActive']);
+    Route::post('data-source-mappings/{id}/test-connection', [DataSourceMappingController::class, 'testConnection']);
+    Route::apiResource('data-source-mappings', DataSourceMappingController::class);
+
+    // Data Source Routes - Available External Data Sources
+    Route::get('data-sources', [DataSourceController::class, 'index']);
+    Route::get('data-sources/{type}/fields', [DataSourceController::class, 'getFields']);
+
     // Butir Column Mapping Routes
     Route::prefix('butir-akreditasis/{butirId}')->group(function () {
         Route::get('/mappings', [ButirMappingController::class, 'index']);
         Route::post('/mappings/setup', [ButirMappingController::class, 'setupFromFormConfig']);
         Route::put('/mappings', [ButirMappingController::class, 'update']);
+        Route::get('/mappings/sample', [ButirMappingController::class, 'getSampleData']);
     });
 
     // Butir Comments Routes (Collaboration Feature)
@@ -881,3 +914,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/save', [App\Http\Controllers\Api\AdminHakAksesController::class, 'saveAccess']);
     });
 });
+
+// Borang Akreditasi Routes (Akreditasi Old - untuk perbandingan)
+require base_path('routes/borang.php');

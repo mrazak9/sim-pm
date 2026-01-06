@@ -3,10 +3,7 @@
     <div>
       <!-- Breadcrumb Navigation -->
       <nav class="mb-4 flex items-center text-sm text-gray-500 dark:text-gray-400">
-        <button
-          @click="handleCancel"
-          class="flex items-center hover:text-blue-600 dark:hover:text-blue-400 transition"
-        >
+        <button @click="handleCancel" class="flex items-center hover:text-blue-600 dark:hover:text-blue-400 transition">
           <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
@@ -32,42 +29,37 @@
         <div class="flex items-start justify-between mb-2">
           <h3 class="font-semibold text-blue-900 dark:text-blue-300">Butir Akreditasi</h3>
           <!-- Loading Mapping State -->
-          <span
-            v-if="loadingMapping"
-            class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 flex items-center gap-2"
-          >
+          <span v-if="loadingMapping"
+            class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 flex items-center gap-2">
             <svg class="animate-spin h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              <path class="opacity-75" fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+              </path>
             </svg>
             Mengecek mapping...
           </span>
           <!-- Template Badge -->
-          <span
-            v-else-if="hasColumnMapping"
-            class="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-          >
+          <span v-else-if="hasColumnMapping"
+            class="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
             ✨ Form Tabel (Column Mapping)
           </span>
-          <span
-            v-else-if="hasDynamicForm"
-            class="px-3 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-          >
+          <span v-else-if="hasDynamicForm"
+            class="px-3 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
             📋 {{ selectedButir.metadata?.form_config?.type === 'table' ? 'Form Tabel (Legacy)' :
-                 selectedButir.metadata?.form_config?.type === 'narrative' ? 'Form Narasi (Legacy)' :
-                 'Form Template (Legacy)' }}
+              selectedButir.metadata?.form_config?.type === 'narrative' ? 'Form Narasi (Legacy)' :
+                'Form Template (Legacy)' }}
           </span>
-          <span
-            v-else
-            class="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
-          >
+          <span v-else
+            class="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400">
             Rich Text Editor
           </span>
         </div>
         <div class="space-y-1 text-sm text-blue-800 dark:text-blue-400">
           <p><span class="font-medium">Kode:</span> {{ selectedButir.kode }}</p>
           <p><span class="font-medium">Nama:</span> {{ selectedButir.nama }}</p>
-          <p v-if="selectedButir.deskripsi"><span class="font-medium">Deskripsi:</span> {{ selectedButir.deskripsi }}</p>
+          <p v-if="selectedButir.deskripsi"><span class="font-medium">Deskripsi:</span> {{ selectedButir.deskripsi }}
+          </p>
           <!-- Debug info -->
           <p v-if="hasColumnMapping" class="pt-2 border-t border-blue-200">
             <span class="font-medium text-green-600">✓ Column Mapping aktif</span>
@@ -81,30 +73,25 @@
       </div>
 
       <!-- Lock Status Indicator (only in edit mode) -->
-      <LockStatusIndicator
-        v-if="isEdit && route.params.id"
-        :pengisian-butir-id="parseInt(route.params.id)"
-        :show-active-status="true"
-        :auto-refresh="true"
-        :refresh-interval="60000"
-        @lock-status-changed="handleLockStatusChanged"
-        @contact-admin="handleContactAdmin"
-      />
+      <LockStatusIndicator v-if="isEdit && route.params.id" :pengisian-butir-id="parseInt(route.params.id)"
+        :show-active-status="true" :auto-refresh="true" :refresh-interval="60000"
+        @lock-status-changed="handleLockStatusChanged" @contact-admin="handleContactAdmin" />
+
+      <!-- Sync Data Button (only in edit mode with data source enabled) -->
+      <SyncDataButton v-if="isEdit && route.params.id && hasDataSource" :pengisian-butir-id="parseInt(route.params.id)"
+        :data-source="dataSourceConfig" :last-sync="lastSyncTime" @synced="handleDataSynced" class="mb-6" />
 
       <div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
         <form @submit.prevent="handleSubmit" class="space-y-6">
           <!-- Periode & Butir Selection (only for create without query params) -->
-          <div v-if="!isEdit && !route.query.periode_id && !route.query.butir_id" class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div v-if="!isEdit && !route.query.periode_id && !route.query.butir_id"
+            class="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div>
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Periode Akreditasi <span class="text-red-500">*</span>
               </label>
-              <select
-                v-model="form.periode_akreditasi_id"
-                required
-                @change="handlePeriodeChange"
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              >
+              <select v-model="form.periode_akreditasi_id" required @change="handlePeriodeChange"
+                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                 <option value="">Pilih Periode</option>
                 <option v-for="periode in periodeList" :key="periode.id" :value="periode.id">
                   {{ periode.nama }}
@@ -116,13 +103,9 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Butir Akreditasi <span class="text-red-500">*</span>
               </label>
-              <select
-                v-model="form.butir_akreditasi_id"
-                required
-                @change="handleButirChange"
+              <select v-model="form.butir_akreditasi_id" required @change="handleButirChange"
                 :disabled="!form.periode_akreditasi_id || loadingButirs"
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              >
+                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                 <option value="">Pilih Butir</option>
                 <option v-for="butir in butirList" :key="butir.id" :value="butir.id">
                   {{ butir.kode }} - {{ butir.nama }}
@@ -139,14 +122,9 @@
           <div>
             <!-- NEW: Column Mapping Form (c1-c30 system) -->
             <div v-if="hasColumnMapping && isEdit">
-              <ButirDataTableForm
-                :key="`butir-data-form-${form.butir_akreditasi_id}`"
-                :butir-id="form.butir_akreditasi_id"
-                :pengisian-butir-id="parseInt(route.params.id)"
-                :readonly="isLocked"
-                @saved="handleButirDataSaved"
-                @error="handleButirDataError"
-              />
+              <ButirDataTableForm :key="`butir-data-form-${form.butir_akreditasi_id}`"
+                :butir-id="form.butir_akreditasi_id" :pengisian-butir-id="parseInt(route.params.id)"
+                :readonly="isLocked" @saved="handleButirDataSaved" @error="handleButirDataError" />
             </div>
 
             <!-- DEPRECATED: Old Dynamic Form (form_config - will be removed) -->
@@ -154,19 +132,16 @@
               <div class="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm">
                 <div class="flex items-center gap-2 text-yellow-800">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
-                  <span class="font-medium">Form ini menggunakan sistem lama (form_config). Akan diupgrade ke column mapping.</span>
+                  <span class="font-medium">Form ini menggunakan sistem lama (form_config). Akan diupgrade ke column
+                    mapping.</span>
                 </div>
               </div>
-              <DynamicFormRenderer
-                :key="`dynamic-form-${form.butir_akreditasi_id}`"
-                :form-config="selectedButir.metadata?.form_config"
-                v-model="form.form_data"
-                :readonly="isLocked"
-                @validate="handleFormValidation"
-                @completion="handleCompletionChange"
-              />
+              <DynamicFormRenderer :key="`dynamic-form-${form.butir_akreditasi_id}`"
+                :form-config="selectedButir.metadata?.form_config" v-model="form.form_data" :readonly="isLocked"
+                @validate="handleFormValidation" @completion="handleCompletionChange" />
             </div>
 
             <!-- Legacy Rich Text Editor (default for narrative/free-text butirs) -->
@@ -174,11 +149,8 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Konten <span class="text-red-500">*</span>
               </label>
-              <RichTextEditor
-                v-model="form.konten"
-                :error="hasFieldError('konten') ? getFieldError('konten') : ''"
-                :showCharCount="true"
-              />
+              <RichTextEditor v-model="form.konten" :error="hasFieldError('konten') ? getFieldError('konten') : ''"
+                :showCharCount="true" />
             </div>
           </div>
 
@@ -187,12 +159,9 @@
             <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
               Catatan
             </label>
-            <textarea
-              v-model="form.notes"
-              rows="3"
+            <textarea v-model="form.notes" rows="3"
               class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-              placeholder="Catatan tambahan untuk pengisian ini..."
-            ></textarea>
+              placeholder="Catatan tambahan untuk pengisian ini..."></textarea>
           </div>
 
           <!-- Completion Status -->
@@ -201,24 +170,15 @@
               <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 Persentase Penyelesaian (%)
               </label>
-              <input
-                v-model.number="form.completion_percentage"
-                type="number"
-                min="0"
-                max="100"
-                step="1"
+              <input v-model.number="form.completion_percentage" type="number" min="0" max="100" step="1"
                 class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                placeholder="0"
-              />
+                placeholder="0" />
             </div>
 
             <div class="flex items-center">
               <label class="flex items-center">
-                <input
-                  v-model="form.is_complete"
-                  type="checkbox"
-                  class="h-4 w-4 rounded border-gray-300 bg-gray-100 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 dark:focus:ring-blue-600"
-                />
+                <input v-model="form.is_complete" type="checkbox"
+                  class="h-4 w-4 rounded border-gray-300 bg-gray-100 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 dark:focus:ring-blue-600" />
                 <span class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">
                   Tandai sebagai selesai
                 </span>
@@ -232,11 +192,8 @@
               Status
             </label>
             <div class="flex items-center gap-2">
-              <select
-                v-model="form.status"
-                disabled
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              >
+              <select v-model="form.status" disabled
+                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                 <option value="draft">Draft</option>
                 <option value="submitted">Diajukan</option>
                 <option value="review">Dalam Review</option>
@@ -253,7 +210,8 @@
             <!-- Debug Info for Approval Buttons -->
             <div v-if="form.status === 'draft'" class="mt-2 rounded-lg bg-blue-50 p-3 dark:bg-blue-900/20">
               <p class="text-xs text-blue-800 dark:text-blue-300">
-                💡 Tombol "Approve" dan "Minta Revisi" akan muncul setelah butir ini diajukan untuk review (status: submitted/review)
+                💡 Tombol "Approve" dan "Minta Revisi" akan muncul setelah butir ini diajukan untuk review (status:
+                submitted/review)
               </p>
             </div>
             <div v-if="form.status === 'approved'" class="mt-2 rounded-lg bg-green-50 p-3 dark:bg-green-900/20">
@@ -264,7 +222,8 @@
           </div>
 
           <!-- Review Notes (if status is revision) -->
-          <div v-if="isEdit && form.status === 'revision' && form.review_notes" class="rounded-lg bg-yellow-50 p-4 dark:bg-yellow-900/20">
+          <div v-if="isEdit && form.status === 'revision' && form.review_notes"
+            class="rounded-lg bg-yellow-50 p-4 dark:bg-yellow-900/20">
             <h4 class="mb-2 font-semibold text-yellow-900 dark:text-yellow-300">Catatan Review</h4>
             <p class="text-sm text-yellow-800 dark:text-yellow-400">{{ form.review_notes }}</p>
           </div>
@@ -273,11 +232,9 @@
           <div v-if="localError" class="rounded-lg bg-red-50 p-4 dark:bg-red-900/20">
             <div class="flex items-start">
               <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
+                <path fill-rule="evenodd"
                   d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                  clip-rule="evenodd"
-                />
+                  clip-rule="evenodd" />
               </svg>
               <div class="ml-3">
                 <h3 class="text-sm font-medium text-red-800 dark:text-red-400">
@@ -302,11 +259,9 @@
           <div v-if="successMessage" class="rounded-lg bg-green-50 p-4 dark:bg-green-900/20">
             <div class="flex items-start">
               <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
+                <path fill-rule="evenodd"
                   d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                  clip-rule="evenodd"
-                />
+                  clip-rule="evenodd" />
               </svg>
               <p class="ml-3 text-sm font-medium text-green-800 dark:text-green-400">
                 {{ successMessage }}
@@ -317,8 +272,10 @@
           <!-- Column Mapping Info (no main save button needed) -->
           <div v-if="hasColumnMapping && isEdit" class="p-4 bg-green-50 border border-green-200 rounded-lg">
             <div class="flex items-start gap-2">
-              <svg class="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg class="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <div class="flex-1">
                 <h4 class="text-sm font-medium text-green-800 mb-1">Data Column Mapping</h4>
@@ -332,102 +289,63 @@
 
           <!-- Metadata Save Button (for column mapping mode) -->
           <div v-if="hasColumnMapping && isEdit" class="flex items-center gap-3">
-            <button
-              type="button"
-              @click="handleSaveMetadata"
-              :disabled="loading"
-              class="rounded-lg bg-blue-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
-            >
+            <button type="button" @click="handleSaveMetadata" :disabled="loading"
+              class="rounded-lg bg-blue-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600">
               <span v-if="loading">Menyimpan...</span>
               <span v-else>Simpan Catatan & Status</span>
             </button>
-            <button
-              v-if="form.status === 'draft'"
-              type="button"
-              @click="handleSubmitForReview"
-              :disabled="loading"
-              class="rounded-lg bg-green-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 disabled:opacity-50"
-            >
+            <button v-if="form.status === 'draft'" type="button" @click="handleSubmitForReview" :disabled="loading"
+              class="rounded-lg bg-green-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 disabled:opacity-50">
               <span v-if="loading">Mengajukan...</span>
               <span v-else>Ajukan untuk Review</span>
             </button>
             <!-- Reviewer Actions (Approve/Revision) -->
-            <button
-              v-if="isEdit && (form.status === 'submitted' || form.status === 'review')"
-              type="button"
-              @click="handleApprove"
-              :disabled="loading"
-              class="rounded-lg bg-green-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 disabled:opacity-50"
-            >
+            <button v-if="isEdit && (form.status === 'submitted' || form.status === 'review')" type="button"
+              @click="handleApprove" :disabled="loading"
+              class="rounded-lg bg-green-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 disabled:opacity-50">
               <span v-if="loading">Menyetujui...</span>
               <span v-else>✓ Approve</span>
             </button>
-            <button
-              v-if="isEdit && (form.status === 'submitted' || form.status === 'review')"
-              type="button"
-              @click="handleRequestRevision"
-              :disabled="loading"
-              class="rounded-lg bg-orange-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-300 disabled:opacity-50"
-            >
+            <button v-if="isEdit && (form.status === 'submitted' || form.status === 'review')" type="button"
+              @click="handleRequestRevision" :disabled="loading"
+              class="rounded-lg bg-orange-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-300 disabled:opacity-50">
               <span v-if="loading">Memproses...</span>
               <span v-else">✎ Minta Revisi</span>
             </button>
-            <button
-              type="button"
-              @click="handleCancel"
-              class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-center text-sm font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
-            >
+            <button type="button" @click="handleCancel"
+              class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-center text-sm font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
               Kembali
             </button>
           </div>
 
           <!-- Actions -->
           <div v-if="!hasColumnMapping" class="flex items-center gap-3">
-            <button
-              type="submit"
-              :disabled="loading"
-              @click="console.log('🔵 Simpan Draft button clicked')"
-              class="rounded-lg bg-blue-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
-            >
+            <button type="submit" :disabled="loading" @click="console.log('🔵 Simpan Draft button clicked')"
+              class="rounded-lg bg-blue-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600">
               <span v-if="loading">Menyimpan...</span>
               <span v-else>Simpan Draft</span>
             </button>
-            <button
-              v-if="isEdit && form.status === 'draft'"
-              type="button"
-              @click="handleSubmitForReview"
+            <button v-if="isEdit && form.status === 'draft'" type="button" @click="handleSubmitForReview"
               :disabled="loading"
-              class="rounded-lg bg-green-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 disabled:opacity-50"
-            >
+              class="rounded-lg bg-green-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 disabled:opacity-50">
               <span v-if="loading">Mengajukan...</span>
               <span v-else>Ajukan untuk Review</span>
             </button>
             <!-- Reviewer Actions (Approve/Revision) -->
-            <button
-              v-if="isEdit && (form.status === 'submitted' || form.status === 'review')"
-              type="button"
-              @click="handleApprove"
-              :disabled="loading"
-              class="rounded-lg bg-green-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 disabled:opacity-50"
-            >
+            <button v-if="isEdit && (form.status === 'submitted' || form.status === 'review')" type="button"
+              @click="handleApprove" :disabled="loading"
+              class="rounded-lg bg-green-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 disabled:opacity-50">
               <span v-if="loading">Menyetujui...</span>
               <span v-else>✓ Approve</span>
             </button>
-            <button
-              v-if="isEdit && (form.status === 'submitted' || form.status === 'review')"
-              type="button"
-              @click="handleRequestRevision"
-              :disabled="loading"
-              class="rounded-lg bg-orange-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-300 disabled:opacity-50"
-            >
+            <button v-if="isEdit && (form.status === 'submitted' || form.status === 'review')" type="button"
+              @click="handleRequestRevision" :disabled="loading"
+              class="rounded-lg bg-orange-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-300 disabled:opacity-50">
               <span v-if="loading">Memproses...</span>
               <span v-else>✎ Minta Revisi</span>
             </button>
-            <button
-              type="button"
-              @click="handleCancel"
-              class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-center text-sm font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
-            >
+            <button type="button" @click="handleCancel"
+              class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-center text-sm font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
               Batal
             </button>
           </div>
@@ -436,26 +354,18 @@
 
       <!-- Edit Lock Indicator (only in edit mode) -->
       <div v-if="isEdit && route.params.id" class="mt-6">
-        <EditLockIndicator
-          :pengisian-butir-id="parseInt(route.params.id)"
-          :auto-refresh="true"
-        />
+        <EditLockIndicator :pengisian-butir-id="parseInt(route.params.id)" :auto-refresh="true" />
       </div>
 
       <!-- Version History Timeline (only in edit mode) -->
       <div v-if="isEdit && route.params.id" class="mt-6">
-        <VersionHistoryTimeline
-          :pengisian-butir-id="parseInt(route.params.id)"
-          :can-restore="form.status === 'draft' && !isLocked"
-          @version-restored="handleVersionRestored"
-        />
+        <VersionHistoryTimeline :pengisian-butir-id="parseInt(route.params.id)"
+          :can-restore="form.status === 'draft' && !isLocked" @version-restored="handleVersionRestored" />
       </div>
 
       <!-- Comment/Discussion Panel (only in edit mode) -->
       <div v-if="isEdit && route.params.id" class="mt-6">
-        <ButirCommentPanel
-          :pengisian-butir-id="parseInt(route.params.id)"
-        />
+        <ButirCommentPanel :pengisian-butir-id="parseInt(route.params.id)" />
       </div>
     </div>
   </MainLayout>
@@ -474,6 +384,7 @@ import LockStatusIndicator from '@/components/akreditasi/LockStatusIndicator.vue
 import VersionHistoryTimeline from '@/components/akreditasi/VersionHistoryTimeline.vue'
 import EditLockIndicator from '@/components/akreditasi/EditLockIndicator.vue'
 import ButirCommentPanel from '@/components/akreditasi/ButirCommentPanel.vue'
+import SyncDataButton from '@/components/SyncDataButton.vue'
 import axios from 'axios'
 
 const route = useRoute()
@@ -509,6 +420,21 @@ const selectedButir = ref(null)
 // Check if selected butir uses dynamic form
 const hasDynamicForm = computed(() => {
   return selectedButir.value && selectedButir.value.metadata?.form_config
+})
+
+// Check if butir has data source enabled
+const hasDataSource = computed(() => {
+  return selectedButir.value?.metadata?.data_source?.enabled === true
+})
+
+// Get data source config
+const dataSourceConfig = computed(() => {
+  return selectedButir.value?.metadata?.data_source || null
+})
+
+// Get last sync time (from form metadata or pengisian butir)
+const lastSyncTime = computed(() => {
+  return form.value.metadata?.last_sync_at || null
 })
 
 // Clear messages when form changes
@@ -971,6 +897,27 @@ const handleVersionRestored = async (restoredData) => {
   } catch (err) {
     console.error('Error reloading after restore:', err)
     localError.value = 'Gagal memuat data setelah restore'
+  }
+}
+
+// Handle data synced from external source
+const handleDataSynced = async (result) => {
+  console.log('Data synced:', result)
+
+  // Show success message
+  successMessage.value = `Data berhasil disinkronkan! ${result.inserted || 0} baru, ${result.updated || 0} diperbarui`
+
+  // Update last sync time in form metadata
+  if (!form.value.metadata) {
+    form.value.metadata = {}
+  }
+  form.value.metadata.last_sync_at = result.sync_at
+
+  // Refresh butir data table if using column mapping
+  if (hasColumnMapping.value) {
+    // The ButirDataTableForm component will auto-refresh via its own mechanism
+    // We just need to show the success message
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 }
 

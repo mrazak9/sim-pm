@@ -15,8 +15,7 @@ class ButirAkreditasi extends Model
         'nama',
         'deskripsi',
         'instrumen',
-        'periode_akreditasi_id',
-        'template_id',
+        'instrumen_id',
         'kategori',
         'bobot',
         'parent_id',
@@ -35,6 +34,24 @@ class ButirAkreditasi extends Model
     /**
      * Relationships
      */
+    public function instrumenAkreditasi()
+    {
+        return $this->belongsTo(InstrumenAkreditasi::class, 'instrumen_id');
+    }
+
+    public function periodes()
+    {
+        return $this->belongsToMany(
+            PeriodeAkreditasi::class,
+            'periode_butirs',
+            'butir_akreditasi_id',
+            'periode_akreditasi_id'
+        )
+            ->withPivot(['urutan', 'is_active'])
+            ->withTimestamps()
+            ->orderByPivot('urutan');
+    }
+
     public function parent()
     {
         return $this->belongsTo(ButirAkreditasi::class, 'parent_id');
@@ -43,21 +60,6 @@ class ButirAkreditasi extends Model
     public function children()
     {
         return $this->hasMany(ButirAkreditasi::class, 'parent_id')->orderBy('urutan');
-    }
-
-    public function periodeAkreditasi()
-    {
-        return $this->belongsTo(PeriodeAkreditasi::class, 'periode_akreditasi_id');
-    }
-
-    public function template()
-    {
-        return $this->belongsTo(ButirAkreditasi::class, 'template_id');
-    }
-
-    public function copiedButirs()
-    {
-        return $this->hasMany(ButirAkreditasi::class, 'template_id');
     }
 
     public function pengisianButirs()
@@ -91,19 +93,9 @@ class ButirAkreditasi extends Model
     /**
      * Scopes
      */
-    public function scopeByInstrumen($query, $instrumen)
+    public function scopeByInstrumen($query, $instrumenId)
     {
-        return $query->where('instrumen', $instrumen);
-    }
-
-    public function scopeTemplatesOnly($query)
-    {
-        return $query->whereNull('periode_akreditasi_id');
-    }
-
-    public function scopeByPeriode($query, $periodeId)
-    {
-        return $query->where('periode_akreditasi_id', $periodeId);
+        return $query->where('instrumen_id', $instrumenId);
     }
 
     public function scopeParentOnly($query)
@@ -135,5 +127,16 @@ class ButirAkreditasi extends Model
             return $this->parent->kode . '.' . $this->kode;
         }
         return $this->kode;
+    }
+
+    public function getDataSourceAttribute()
+    {
+        return $this->metadata['data_source'] ?? null;
+    }
+
+    public function hasDataSource(): bool
+    {
+        $dataSource = $this->data_source;
+        return $dataSource && ($dataSource['enabled'] ?? false);
     }
 }

@@ -65,12 +65,30 @@ class PeriodeAkreditasi extends Model
     }
 
     /**
-     * Get butir akreditasi that belong directly to this periode
+     * Get butir akreditasi through pivot table (many-to-many)
      */
-    public function butirAkreditasis()
+    public function butirs()
     {
-        return $this->hasMany(ButirAkreditasi::class, 'periode_akreditasi_id');
+        return $this->belongsToMany(
+            ButirAkreditasi::class,
+            'periode_butirs',
+            'periode_akreditasi_id',
+            'butir_akreditasi_id'
+        )
+            ->withPivot(['urutan', 'is_active'])
+            ->withTimestamps()
+            ->orderByPivot('urutan');
     }
+
+    /**
+     * Get only active butir akreditasi
+     */
+    public function activeButirs()
+    {
+        return $this->butirs()->wherePivot('is_active', true);
+    }
+
+
 
     /**
      * Get butir akreditasi through pengisian butir (many-to-many through)
@@ -115,8 +133,8 @@ class PeriodeAkreditasi extends Model
      */
     public function getProgressPersentaseAttribute()
     {
-        // Get total butir that belong to this periode (imported butir)
-        $totalButir = $this->butirAkreditasis()->count();
+        // Get total active butir from pivot table
+        $totalButir = $this->activeButirs()->count();
         if ($totalButir == 0) return 0;
 
         // Count filled butir (distinct)

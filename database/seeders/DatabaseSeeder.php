@@ -48,6 +48,11 @@ class DatabaseSeeder extends Seeder
         $this->call(PeriodeAkreditasiSeeder::class);
         $this->command->newLine();
 
+        // 7. Seed Borang Akreditasi Old Menu
+        $this->command->info('📋 Step 7: Seeding Borang Akreditasi Old Menu');
+        $this->call(BorangAkreditasiOldMenuSeeder::class);
+        $this->command->newLine();
+
         $this->command->info('✅ Database seeding completed successfully!');
         $this->command->newLine();
     }

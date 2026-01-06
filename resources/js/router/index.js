@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import akreditasiOldRoutes from './modules/akreditasi-old.js';
 
 const routes = [
   // Root redirect
@@ -375,6 +376,25 @@ const routes = [
     path: '/mutu/akreditasi/butir-templates/:id',
     name: 'butir-template-builder',
     component: () => import('@/views/akreditasi/ButirTemplateBuilder.vue'),
+    meta: { requiresAuth: true },
+  },
+  // Data Source Mapping Routes
+  {
+    path: '/mutu/akreditasi/data-source-mappings',
+    name: 'data-source-mapping-list',
+    component: () => import('@/views/akreditasi/DataSourceMappingList.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/mutu/akreditasi/data-source-mappings/create',
+    name: 'data-source-mapping-create',
+    component: () => import('@/views/akreditasi/DataSourceMappingForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/mutu/akreditasi/data-source-mappings/:id/edit',
+    name: 'data-source-mapping-edit',
+    component: () => import('@/views/akreditasi/DataSourceMappingForm.vue'),
     meta: { requiresAuth: true },
   },
   // Pengisian Butir Routes
@@ -1065,6 +1085,8 @@ const routes = [
     component: () => import('@/views/settings/SettingsList.vue'),
     meta: { requiresAuth: true },
   },
+  // Borang Akreditasi Old Routes
+  ...akreditasiOldRoutes,
 ];
 
 const router = createRouter({

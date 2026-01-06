@@ -195,6 +195,36 @@ export function useAkreditasiApi() {
         }
     }
 
+    const getPeriodeButirs = async (periodeId) => {
+        loading.value = true
+        error.value = null
+        try {
+            const response = await axios.get(`/api/periode-akreditasi/${periodeId}/butirs`)
+            return response.data
+        } catch (err) {
+            error.value = err.response?.data?.message || err.message
+            throw err
+        } finally {
+            loading.value = false
+        }
+    }
+
+    const importButirToPeriode = async (periodeId, butirIds) => {
+        loading.value = true
+        error.value = null
+        try {
+            const response = await axios.post(`/api/periode-akreditasi/${periodeId}/butirs`, {
+                butir_ids: butirIds
+            })
+            return response.data
+        } catch (err) {
+            error.value = err.response?.data?.message || err.message
+            throw err
+        } finally {
+            loading.value = false
+        }
+    }
+
     // Butir Akreditasi API
     const getButirList = async (filters = {}) => {
         loading.value = true
@@ -498,6 +528,8 @@ export function useAkreditasiApi() {
         copyButirFromPeriode,
         getButirCount,
         getTemplateCount,
+        getPeriodeButirs,
+        importButirToPeriode,
         // Butir Akreditasi
         getButirList,
         getButirByKategori,

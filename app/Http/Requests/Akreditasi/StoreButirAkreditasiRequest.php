@@ -5,6 +5,7 @@ namespace App\Http\Requests\Akreditasi;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 
 class StoreButirAkreditasiRequest extends FormRequest
 {
@@ -24,7 +25,13 @@ class StoreButirAkreditasiRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kode' => 'required|string|max:50|unique:butir_akreditasis,kode',
+            'kode' => [
+                'required',
+                'string',
+                'max:50',
+                // No unique constraint - same kode can exist for different instrumen
+                // This is valid in accreditation system
+            ],
             'nama' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
             'instrumen' => 'required|string|max:50',

@@ -31,7 +31,8 @@ class UpdateButirAkreditasiRequest extends FormRequest
                 'sometimes',
                 'string',
                 'max:50',
-                Rule::unique('butir_akreditasis', 'kode')->ignore($butirId),
+                // No unique constraint - same kode can exist for different instrumen
+                // This is valid in accreditation system
             ],
             'nama' => 'sometimes|string|max:255',
             'deskripsi' => 'nullable|string',

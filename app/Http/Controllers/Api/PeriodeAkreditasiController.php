@@ -505,4 +505,155 @@ class PeriodeAkreditasiController extends Controller
             ], 422);
         }
     }
+
+    /**
+     * Get butir in periode (via pivot table).
+     */
+    public function getButirs(string $id): JsonResponse
+    {
+        try {
+            $periode = $this->periodeAkreditasiService->findById($id);
+
+            if (!$periode) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Periode akreditasi tidak ditemukan',
+                ], 404);
+            }
+
+            // Load butirs with pivot data
+            $periode->load(['butirs' => function ($query) {
+                $query->orderByPivot('urutan');
+            }]);
+
+            $butirs = $periode->butirs->map(function ($butir) {
+                return [
+                    'id' => $butir->id,
+                    'kode' => $butir->kode,
+                    'nama' => $butir->nama,
+                    'deskripsi' => $butir->deskripsi,
+                    'kategori' => $butir->kategori,
+                    'bobot' => $butir->bobot,
+                    'is_mandatory' => $butir->is_mandatory,
+                    'pivot' => [
+                        'urutan' => $butir->pivot->urutan,
+                        'is_active' => $butir->pivot->is_active,
+                        'created_at' => $butir->pivot->created_at,
+                        'updated_at' => $butir->pivot->updated_at,
+                    ],
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Data butir berhasil diambil',
+                'data' => $butirs,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengambil data butir',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Import butir to periode (via pivot table).
+     */
+    public function importButir(Request $request, string $id): JsonResponse
+    {
+        $request->validate([
+            'butir_ids' => 'required|array|min:1',
+            'butir_ids.*' => 'required|integer|exists:butir_akreditasis,id',
+        ]);
+
+        try {
+            $result = $this->periodeAkreditasiService->importButir($id, $request->input('butir_ids'));
+
+            return response()->json([
+                'success' => true,
+                'message' => $result['message'],
+                'data' => $result,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal import butir',
+                'error' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Reorder butir in periode.
+     */
+    public function reorderButir(Request $request, string $id): JsonResponse
+    {
+        $request->validate([
+            'order' => 'required|array|min:1',
+            'order.*.butir_id' => 'required|integer|exists:butir_akreditasis,id',
+            'order.*.urutan' => 'required|integer|min:1',
+        ]);
+
+        try {
+            $this->periodeAkreditasiService->reorderButir($id, $request->input('order'));
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Urutan butir berhasil diupdate',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengupdate urutan butir',
+                'error' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Toggle butir active status.
+     */
+    public function toggleButirActive(string $id, string $butirId): JsonResponse
+    {
+        try {
+            $newStatus = $this->periodeAkreditasiService->toggleButirActive($id, $butirId);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Status butir berhasil diupdate',
+                'data' => [
+                    'is_active' => $newStatus,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengupdate status butir',
+                'error' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Remove butir from periode.
+     */
+    public function removeButir(string $id, string $butirId): JsonResponse
+    {
+        try {
+            $this->periodeAkreditasiService->removeButir($id, $butirId);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Butir berhasil dihapus dari periode',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus butir dari periode',
+                'error' => $e->getMessage(),
+            ], 422);
+        }
+    }
 }

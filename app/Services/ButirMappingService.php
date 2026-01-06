@@ -70,7 +70,6 @@ class ButirMappingService
             DB::commit();
 
             return $mappings;
-
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
@@ -98,7 +97,6 @@ class ButirMappingService
             DB::commit();
 
             return $mappings;
-
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
@@ -159,5 +157,184 @@ class ButirMappingService
         return ButirColumnMapping::where('butir_akreditasi_id', $butirId)
             ->pluck('field_name', 'column_name')
             ->toArray();
+    }
+
+    /**
+     * Get sample data from data source
+     *
+     * @param int $butirId
+     * @param int $limit
+     * @return array
+     */
+    public function getSampleData(int $butirId, int $limit = 5): array
+    {
+        $butir = ButirAkreditasi::findOrFail($butirId);
+        $dataSource = $butir->data_source;
+
+        if (!$dataSource || !($dataSource['enabled'] ?? false)) {
+            throw new \Exception("Data source tidak aktif untuk butir ini");
+        }
+
+        $mode = $dataSource['mode'] ?? null;
+
+        if ($mode === 'mapping') {
+            return $this->getSampleFromMapping($dataSource, $limit);
+        } elseif ($mode === 'manual') {
+            return $this->getSampleFromManual($dataSource, $limit);
+        }
+
+        throw new \Exception("Mode data source tidak valid");
+    }
+
+    /**
+     * Get sample data from mapping mode
+     *
+     * @param array $dataSource
+     * @param int $limit
+     * @return array
+     */
+    protected function getSampleFromMapping(array $dataSource, int $limit): array
+    {
+        $mappingId = $dataSource['mapping_id'] ?? null;
+
+        if (!$mappingId) {
+            throw new \Exception("Mapping ID tidak ditemukan");
+        }
+
+        $mapping = \App\Models\DataSourceMapping::find($mappingId);
+
+        if (!$mapping) {
+            throw new \Exception("Mapping tidak ditemukan");
+        }
+
+        $connection = $mapping->connection;
+        $tableName = $mapping->table_name;
+        $columnMappings = $mapping->column_mappings ?? [];
+
+        // Build query
+        $query = DB::connection($connection)->table($tableName);
+
+        // Apply filters from data source
+        $filters = $dataSource['filters'] ?? [];
+        foreach ($filters as $filter) {
+            $field = $filter['field'] ?? null;
+            $operator = $filter['operator'] ?? '=';
+            $value = $filter['value'] ?? null;
+
+            if ($field && $value !== null) {
+                if ($operator === 'IN') {
+                    $values = is_array($value) ? $value : explode(',', $value);
+                    $query->whereIn($field, $values);
+                } else {
+                    $query->where($field, $operator, $value);
+                }
+            }
+        }
+
+        // Get sample data
+        $results = $query->limit($limit)->get();
+
+        return [
+            'count' => $results->count(),
+            'total_available' => DB::connection($connection)->table($tableName)->count(),
+            'columns' => array_keys($columnMappings),
+            'data' => $results->toArray(),
+            'mapping_info' => [
+                'name' => $mapping->name,
+                'type' => $mapping->type,
+                'connection' => $connection,
+                'table' => $tableName,
+            ],
+        ];
+    }
+
+    /**
+     * Get sample data from manual mode
+     *
+     * @param array $dataSource
+     * @param int $limit
+     * @return array
+     */
+    protected function getSampleFromManual(array $dataSource, int $limit): array
+    {
+        $connection = $dataSource['connection'] ?? null;
+        $type = $dataSource['type'] ?? null;
+        $customQuery = $dataSource['query'] ?? null;
+
+        if (!$connection) {
+            throw new \Exception("Connection tidak ditemukan");
+        }
+
+        // Build query based on type
+        if ($type === 'custom' && $customQuery) {
+            // Execute custom query with limit
+            $query = $customQuery;
+
+            // Add LIMIT if not exists
+            if (stripos($query, 'LIMIT') === false) {
+                $query .= " LIMIT {$limit}";
+            }
+
+            $results = DB::connection($connection)->select($query);
+        } else {
+            // Build query from type
+            $tableName = $this->getTableNameFromType($type, $connection);
+
+            if (!$tableName) {
+                throw new \Exception("Tipe data tidak valid");
+            }
+
+            $query = DB::connection($connection)->table($tableName);
+
+            // Apply filters
+            $filters = $dataSource['filters'] ?? [];
+            foreach ($filters as $filter) {
+                $field = $filter['field'] ?? null;
+                $operator = $filter['operator'] ?? '=';
+                $value = $filter['value'] ?? null;
+
+                if ($field && $value !== null) {
+                    if ($operator === 'IN') {
+                        $values = is_array($value) ? $value : explode(',', $value);
+                        $query->whereIn($field, $values);
+                    } else {
+                        $query->where($field, $operator, $value);
+                    }
+                }
+            }
+
+            $results = $query->limit($limit)->get()->toArray();
+        }
+
+        return [
+            'count' => count($results),
+            'data' => $results,
+            'source_info' => [
+                'type' => $type,
+                'connection' => $connection,
+            ],
+        ];
+    }
+
+    /**
+     * Get table name from data type
+     *
+     * @param string $type
+     * @param string $connection
+     * @return string|null
+     */
+    protected function getTableNameFromType(string $type, string $connection): ?string
+    {
+        // Map common types to table names
+        $typeMap = [
+            'mahasiswa' => 'mahasiswa',
+            'dosen' => 'dosen',
+            'penelitian' => 'penelitian',
+            'pengabdian' => 'pengabdian',
+            'publikasi' => 'publikasi',
+            'lulusan' => 'lulusan',
+        ];
+
+        return $typeMap[$type] ?? null;
     }
 }

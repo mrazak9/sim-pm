@@ -243,8 +243,10 @@ class PeriodeAkreditasiService
             throw new \Exception('Periode Akreditasi tidak ditemukan');
         }
 
-        // Get total butir that belong to this periode (imported butir)
-        $totalButir = \App\Models\ButirAkreditasi::where('periode_akreditasi_id', $id)->count();
+        // Get total butir that belong to this periode through pivot table
+        $totalButir = \App\Models\ButirAkreditasi::whereHas('periodes', function ($q) use ($id) {
+            $q->where('periode_akreditasi_id', $id);
+        })->count();
 
         // Get pengisian count
         $totalPengisian = $periode->pengisianButirs()->count();
@@ -299,8 +301,10 @@ class PeriodeAkreditasiService
         $basicStats = $this->getStatistics($id);
 
         // Progress by kategori
-        // Get all butir that belong to this periode grouped by kategori
-        $allButirByKategori = \App\Models\ButirAkreditasi::where('periode_akreditasi_id', $id)
+        // Get all butir that belong to this periode through pivot table grouped by kategori
+        $allButirByKategori = \App\Models\ButirAkreditasi::whereHas('periodes', function ($q) use ($id) {
+            $q->where('periode_akreditasi_id', $id);
+        })
             ->select('kategori', DB::raw('COUNT(*) as total'))
             ->groupBy('kategori')
             ->get()
@@ -408,7 +412,9 @@ class PeriodeAkreditasiService
         }
 
         // Progress trend (last 30 days)
-        $totalButir = \App\Models\ButirAkreditasi::where('periode_akreditasi_id', $id)->count();
+        $totalButir = \App\Models\ButirAkreditasi::whereHas('periodes', function ($q) use ($id) {
+            $q->where('periode_akreditasi_id', $id);
+        })->count();
         $trendData = [];
         for ($i = 29; $i >= 0; $i--) {
             $date = Carbon::now()->subDays($i)->startOfDay();
@@ -454,8 +460,10 @@ class PeriodeAkreditasiService
             throw new \Exception('Periode Akreditasi tidak ditemukan');
         }
 
-        // Get ALL butir that belong to this periode (imported butir)
-        $allButir = \App\Models\ButirAkreditasi::where('periode_akreditasi_id', $id)->get();
+        // Get ALL butir that belong to this periode through pivot table
+        $allButir = \App\Models\ButirAkreditasi::whereHas('periodes', function ($q) use ($id) {
+            $q->where('periode_akreditasi_id', $id);
+        })->get();
 
         // Load pengisian with relationships
         $periode->load([
@@ -737,10 +745,9 @@ class PeriodeAkreditasiService
         // Load relationships
         $periode->load(['pengisianButirs.butirAkreditasi']);
 
-        // Get all butir for this periode (from template or periode-specific)
-        $allButir = \App\Models\ButirAkreditasi::where(function ($query) use ($id) {
-            $query->where('periode_akreditasi_id', $id)
-                ->orWhereNull('periode_akreditasi_id'); // Include templates if no periode-specific butir
+        // Get all butir for this periode through pivot table
+        $allButir = \App\Models\ButirAkreditasi::whereHas('periodes', function ($q) use ($id) {
+            $q->where('periode_akreditasi_id', $id);
         })->get();
 
         $totalWeight = 0;
@@ -1083,5 +1090,159 @@ class PeriodeAkreditasiService
         if (!in_array($newStatus, $validTransitions[$currentStatus])) {
             throw new \Exception("Transisi status dari '{$currentStatus}' ke '{$newStatus}' tidak diizinkan");
         }
+    }
+
+    /**
+     * Import butir from template to periode
+     *
+     * @param int $periodeId
+     * @param array $butirIds Array of butir IDs to import
+     * @return array Statistics
+     */
+    public function importButir(int $periodeId, array $butirIds): array
+    {
+        $periode = PeriodeAkreditasi::findOrFail($periodeId);
+
+        // Get existing butir IDs to prevent duplicates
+        $existingButirIds = $periode->butirs()->pluck('butir_akreditasi_id')->toArray();
+
+        // Filter out already imported butir
+        $newButirIds = array_diff($butirIds, $existingButirIds);
+
+        if (empty($newButirIds)) {
+            return [
+                'imported' => 0,
+                'skipped' => count($butirIds),
+                'message' => 'Semua butir sudah ada di periode ini'
+            ];
+        }
+
+        // Get butir with their default urutan
+        $butirs = \App\Models\ButirAkreditasi::whereIn('id', $newButirIds)
+            ->orderBy('urutan')
+            ->get();
+
+        // Get max urutan in periode (from pivot table)
+        $maxUrutan = $periode->butirs()->max('periode_butirs.urutan') ?? 0;
+
+        // Prepare pivot data
+        $pivotData = [];
+        foreach ($butirs as $index => $butir) {
+            $pivotData[$butir->id] = [
+                'urutan' => $maxUrutan + $index + 1,
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+
+        // Attach to periode (write to LOCAL DB)
+        $periode->butirs()->attach($pivotData);
+
+        Log::info('Butir imported to periode', [
+            'periode_id' => $periodeId,
+            'imported_count' => count($newButirIds),
+            'skipped_count' => count($butirIds) - count($newButirIds)
+        ]);
+
+        return [
+            'imported' => count($newButirIds),
+            'skipped' => count($butirIds) - count($newButirIds),
+            'message' => count($newButirIds) . ' butir berhasil di-import'
+        ];
+    }
+
+    /**
+     * Reorder butir in periode
+     *
+     * @param int $periodeId
+     * @param array $newOrder Array of ['butir_id' => X, 'urutan' => Y]
+     * @return bool
+     */
+    public function reorderButir(int $periodeId, array $newOrder): bool
+    {
+        $periode = PeriodeAkreditasi::findOrFail($periodeId);
+
+        DB::beginTransaction();
+        try {
+            foreach ($newOrder as $item) {
+                $periode->butirs()->updateExistingPivot($item['butir_id'], [
+                    'urutan' => $item['urutan'],
+                    'updated_at' => now(),
+                ]);
+            }
+
+            DB::commit();
+            Log::info('Butir reordered in periode', [
+                'periode_id' => $periodeId,
+                'count' => count($newOrder)
+            ]);
+
+            return true;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Failed to reorder butir', [
+                'periode_id' => $periodeId,
+                'error' => $e->getMessage()
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Toggle butir active status
+     *
+     * @param int $periodeId
+     * @param int $butirId
+     * @return bool New status
+     */
+    public function toggleButirActive(int $periodeId, int $butirId): bool
+    {
+        $periode = PeriodeAkreditasi::findOrFail($periodeId);
+
+        $pivot = $periode->butirs()
+            ->wherePivot('butir_akreditasi_id', $butirId)
+            ->first();
+
+        if (!$pivot) {
+            throw new \Exception('Butir tidak ditemukan di periode ini');
+        }
+
+        $newStatus = !$pivot->pivot->is_active;
+
+        $periode->butirs()->updateExistingPivot($butirId, [
+            'is_active' => $newStatus,
+            'updated_at' => now(),
+        ]);
+
+        Log::info('Butir active status toggled', [
+            'periode_id' => $periodeId,
+            'butir_id' => $butirId,
+            'new_status' => $newStatus
+        ]);
+
+        return $newStatus;
+    }
+
+    /**
+     * Remove butir from periode
+     *
+     * @param int $periodeId
+     * @param int $butirId
+     * @return bool
+     */
+    public function removeButir(int $periodeId, int $butirId): bool
+    {
+        $periode = PeriodeAkreditasi::findOrFail($periodeId);
+
+        // Detach from pivot table (delete from LOCAL DB)
+        $periode->butirs()->detach($butirId);
+
+        Log::info('Butir removed from periode', [
+            'periode_id' => $periodeId,
+            'butir_id' => $butirId
+        ]);
+
+        return true;
     }
 }

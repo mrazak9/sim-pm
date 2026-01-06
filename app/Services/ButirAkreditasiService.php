@@ -50,11 +50,29 @@ class ButirAkreditasiService
 
         // Handle 'all' case for per_page - return Collection instead of pagination
         if ($perPage === 'all') {
-            $query = ButirAkreditasi::with(['parent', 'children']);
+            $query = ButirAkreditasi::with(['parent', 'children', 'instrumenAkreditasi']);
 
             // Apply same filters as paginate
             if (isset($filters['instrumen'])) {
                 $query->where('instrumen', $filters['instrumen']);
+            }
+            if (isset($filters['instrumen_id'])) {
+                // Filter by instrumen_id, but also check if instrumen_id is NULL and fallback to instrumen string
+                $query->where(function ($q) use ($filters) {
+                    $q->where('instrumen_id', $filters['instrumen_id']);
+
+                    // Fallback: if instrumen_id is provided, also get the instrumen name and match by string
+                    // This handles old data that doesn't have instrumen_id populated yet
+                    if ($filters['instrumen_id']) {
+                        $instrumen = \App\Models\InstrumenAkreditasi::find($filters['instrumen_id']);
+                        if ($instrumen) {
+                            $q->orWhere(function ($q2) use ($instrumen) {
+                                $q2->whereNull('instrumen_id')
+                                    ->where('instrumen', $instrumen->kode);
+                            });
+                        }
+                    }
+                });
             }
             if (isset($filters['kategori'])) {
                 $query->where('kategori', $filters['kategori']);
@@ -63,11 +81,13 @@ class ButirAkreditasiService
                 $query->where('is_mandatory', $filters['is_mandatory']);
             }
             if (isset($filters['periode_akreditasi_id'])) {
-                $query->where('periode_akreditasi_id', $filters['periode_akreditasi_id']);
+                // Filter butir by periode using pivot table
+                $query->whereHas('periodes', function ($q) use ($filters) {
+                    $q->where('periode_akreditasi_id', $filters['periode_akreditasi_id']);
+                });
             }
-            if (isset($filters['template_only']) && $filters['template_only']) {
-                $query->whereNull('periode_akreditasi_id');
-            }
+            // Note: template_only filter removed - templates are master data that can be imported multiple times
+            // Template mode shows all butir that are not filtered by periode_akreditasi_id
             if (isset($filters['parent_id'])) {
                 if ($filters['parent_id'] === 'null') {
                     $query->whereNull('parent_id');
@@ -404,7 +424,7 @@ class ButirAkreditasiService
 
     /**
      * Copy butir from template to periode
-     * This will copy all template butir with matching instrumen to a specific periode
+     * Creates new butir records and attaches them to periode via pivot table
      *
      * @param int $periodeId Target periode ID
      * @param string $instrumen Instrumen to filter templates
@@ -415,6 +435,9 @@ class ButirAkreditasiService
         DB::beginTransaction();
 
         try {
+            // Verify periode exists
+            $periode = \App\Models\PeriodeAkreditasi::findOrFail($periodeId);
+
             // Get all template butir with matching instrumen
             $templateButirs = ButirAkreditasi::templatesOnly()
                 ->byInstrumen($instrumen)
@@ -426,23 +449,23 @@ class ButirAkreditasiService
                 throw new \Exception('Tidak ada template butir untuk instrumen ' . $instrumen);
             }
 
-            // Check if periode already has butir
-            $existingCount = ButirAkreditasi::byPeriode($periodeId)->count();
+            // Check if periode already has butir via pivot
+            $existingCount = $periode->butirs()->count();
             if ($existingCount > 0) {
                 throw new \Exception('Periode ini sudah memiliki butir. Hapus butir existing terlebih dahulu atau gunakan opsi copy dari periode lain.');
             }
 
             $copiedButirs = collect();
             $parentMap = []; // Map old parent_id to new parent_id
+            $urutan = 1;
 
             foreach ($templateButirs as $template) {
-                // Prepare data for new butir
+                // Prepare data for new butir (without periode_akreditasi_id)
                 $newButirData = [
                     'kode' => $template->kode,
                     'nama' => $template->nama,
                     'deskripsi' => $template->deskripsi,
                     'instrumen' => $template->instrumen,
-                    'periode_akreditasi_id' => $periodeId,
                     'template_id' => $template->id,
                     'kategori' => $template->kategori,
                     'bobot' => $template->bobot,
@@ -457,8 +480,17 @@ class ButirAkreditasiService
                     $newButirData['parent_id'] = $parentMap[$template->parent_id];
                 }
 
-                // Create new butir (skip kode uniqueness check for copies)
+                // Create new butir
                 $newButir = ButirAkreditasi::create($newButirData);
+
+                // Attach to periode via pivot table
+                $periode->butirs()->attach($newButir->id, [
+                    'urutan' => $urutan++,
+                    'is_active' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
                 $copiedButirs->push($newButir);
 
                 // Store mapping for children
@@ -611,7 +643,7 @@ class ButirAkreditasiService
 
     /**
      * Add butir to periode
-     * This will create a new butir specifically for a periode
+     * This will create a new butir and attach it to periode via pivot table
      *
      * @param int $periodeId Target periode ID
      * @param array $data Butir data
@@ -625,9 +657,6 @@ class ButirAkreditasiService
             // Verify periode exists
             $periode = \App\Models\PeriodeAkreditasi::findOrFail($periodeId);
 
-            // Set periode_akreditasi_id
-            $data['periode_akreditasi_id'] = $periodeId;
-
             // Use instrumen from periode if not provided
             if (!isset($data['instrumen']) && $periode->instrumen) {
                 $data['instrumen'] = $periode->instrumen;
@@ -640,23 +669,10 @@ class ButirAkreditasiService
                     throw new \Exception('Parent Butir tidak ditemukan');
                 }
 
-                // Check if parent belongs to same periode
-                if ($parent->periode_akreditasi_id !== $periodeId) {
-                    throw new \Exception('Parent Butir harus berada di periode yang sama');
-                }
-
                 // Check if parent is in same instrumen
                 if (isset($data['instrumen']) && $parent->instrumen !== $data['instrumen']) {
                     throw new \Exception('Parent Butir harus memiliki instrumen yang sama');
                 }
-            }
-
-            // Auto-generate urutan if not provided
-            if (!isset($data['urutan'])) {
-                $maxUrutan = ButirAkreditasi::byPeriode($periodeId)
-                    ->where('parent_id', $data['parent_id'] ?? null)
-                    ->max('urutan');
-                $data['urutan'] = ($maxUrutan ?? 0) + 1;
             }
 
             // Set default is_mandatory if not provided
@@ -664,8 +680,26 @@ class ButirAkreditasiService
                 $data['is_mandatory'] = true;
             }
 
-            // Create butir
+            // Remove periode_akreditasi_id from data if exists (we use pivot table now)
+            unset($data['periode_akreditasi_id']);
+
+            // Create butir (without periode_akreditasi_id)
             $butirAkreditasi = ButirAkreditasi::create($data);
+
+            // Auto-generate urutan for pivot if not provided
+            $urutan = $data['urutan'] ?? null;
+            if (!$urutan) {
+                $maxUrutan = $periode->butirs()->max('periode_butirs.urutan');
+                $urutan = ($maxUrutan ?? 0) + 1;
+            }
+
+            // Attach butir to periode via pivot table
+            $periode->butirs()->attach($butirAkreditasi->id, [
+                'urutan' => $urutan,
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
             DB::commit();
             Log::info('Butir added to periode successfully', [

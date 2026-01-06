@@ -9,6 +9,7 @@ use App\Http\Resources\Akreditasi\ButirAkreditasiResource;
 use App\Services\ButirAkreditasiService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class ButirAkreditasiController extends Controller
 {
@@ -27,6 +28,7 @@ class ButirAkreditasiController extends Controller
         try {
             $filters = $request->only([
                 'instrumen',
+                'instrumen_id',
                 'kategori',
                 'parent_id',
                 'parent_only',
@@ -35,9 +37,18 @@ class ButirAkreditasiController extends Controller
                 'template_only',
                 'search'
             ]);
-            $perPage = (int) $request->get('per_page', 15);
+            $perPage = $request->get('per_page', 15);
+            // Don't cast to int if it's 'all'
+            if ($perPage !== 'all') {
+                $perPage = (int) $perPage;
+            }
             $sortBy = $request->get('sort_by', 'urutan');
             $sortOrder = $request->get('sort_order', 'asc');
+
+            Log::info('ButirAkreditasi index called', [
+                'per_page' => $perPage,
+                'filters' => $filters,
+            ]);
 
             $butirs = $this->butirAkreditasiService->getAllButirAkreditasi(
                 $filters,
@@ -45,6 +56,11 @@ class ButirAkreditasiController extends Controller
                 $sortBy,
                 $sortOrder
             );
+
+            Log::info('ButirAkreditasi result', [
+                'type' => get_class($butirs),
+                'count' => $butirs instanceof \Illuminate\Support\Collection ? $butirs->count() : $butirs->total(),
+            ]);
 
             // Handle pagination or all
             if ($perPage !== 'all' && method_exists($butirs, 'currentPage')) {
