@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\BorangController;
 use App\Http\Controllers\Api\BorangMappingController;
 use App\Http\Controllers\Api\BorangSyncController;
+use App\Http\Controllers\Api\PenilaianBorangController;
 use App\Http\Controllers\Api\PeriodeBANPTController;
 use Illuminate\Support\Facades\Route;
 
@@ -130,6 +131,9 @@ Route::middleware('auth:sanctum')->group(function () {
         // Get answer types (must be before /{kodebanpt})
         Route::get('/answer-types/list', [BorangMappingController::class, 'getAnswerTypes']);
 
+        // Get edition detail (units + mapping stats)
+        Route::get('/edition/{kodebanpt}/detail', [BorangMappingController::class, 'getEditionDetail']);
+
         // Get mappings by edition (must be before /{kodebanpt}/{nobutir})
         Route::get('/edition/{kodebanpt}', [BorangMappingController::class, 'getByEdition']);
 
@@ -156,6 +160,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Delete mapping
         Route::delete('/{kodebanpt}/{nobutir}', [BorangMappingController::class, 'destroy']);
+    });
+
+    // Penilaian Borang Routes
+    Route::prefix('penilaian-borang')->group(function () {
+        Route::get('/', [PenilaianBorangController::class, 'index']);
+        Route::get('/periode/list', [PenilaianBorangController::class, 'getPeriodeList']);
+        Route::get('/spmi/list', [PenilaianBorangController::class, 'getSpmiList']);
+        Route::get('/detail', [PenilaianBorangController::class, 'getDetail']);
+        Route::get('/butir/detail', [PenilaianBorangController::class, 'getButirDetail']);
+        Route::post('/pegawai/nama', [PenilaianBorangController::class, 'getPegawaiNames']);
     });
 
     // Borang Sync Log Routes
@@ -188,3 +202,4 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/failed/list', [BorangSyncController::class, 'getFailed']);
     });
 });
+

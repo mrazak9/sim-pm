@@ -8,25 +8,44 @@
     <!-- Error State -->
     <div v-else-if="error" class="rounded-lg bg-red-50 p-4 text-red-800 dark:bg-red-900 dark:text-red-200">
       <p class="font-medium">{{ error }}</p>
+      <div v-if="mappingCreateUrl" class="mt-3">
+        <router-link
+          :to="mappingCreateUrl"
+          class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+        >
+          Buat Mapping
+        </router-link>
+      </div>
     </div>
 
     <!-- Form Content -->
     <div v-else class="space-y-6">
-      <!-- Form Type: TB (Text Box / Text Area) -->
-      <div v-if="mapping?.tipejwbn === 'TB'" class="space-y-4">
+      <!-- Form Type: TB/TA (Text Box / Text Area) -->
+      <div v-if="mapping?.tipejwbn === 'TB' || mapping?.tipejwbn === 'TA'" class="space-y-4">
         <div v-for="col in activeColumns" :key="col.key" class="form-group">
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             {{ col.label }}
             <span v-if="col.required" class="text-red-500">*</span>
           </label>
           <textarea
+            v-if="col.type === 'TA'"
             v-model="formData[col.key]"
-            :placeholder="`Masukkan ${col.label}`"
+            placeholder=""
             :class="[
               'w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white',
               validationErrors[col.key] ? 'border-red-500' : 'border-gray-300'
             ]"
             rows="4"
+          />
+          <input
+            v-else
+            v-model="formData[col.key]"
+            type="text"
+            placeholder=""
+            :class="[
+              'w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white',
+              validationErrors[col.key] ? 'border-red-500' : 'border-gray-300'
+            ]"
           />
           <p v-if="validationErrors[col.key]" class="mt-1 text-sm text-red-600 dark:text-red-400">
             {{ validationErrors[col.key] }}
@@ -110,11 +129,27 @@
                   <input
                     v-model="row[col.key]"
                     type="text"
-                    :placeholder="col.label"
-                    class="w-full px-2 py-1 text-sm border-0 focus:ring-1 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
+                    placeholder=""
+                    :disabled="!isRowEditable(idx)"
+                    :class="[
+                      'w-full px-2 py-1 text-sm border-0 focus:ring-1 focus:ring-blue-500 dark:bg-gray-800 dark:text-white',
+                      !isRowEditable(idx) ? 'bg-gray-100 dark:bg-gray-700 text-gray-500 cursor-not-allowed' : ''
+                    ]"
                   />
                 </td>
                 <td class="border border-gray-300 dark:border-gray-600 px-2 py-1 text-center">
+                  <button
+                    @click="toggleRowEdit(idx)"
+                    class="mr-2 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                    :title="isRowEditable(idx) ? 'Selesai' : 'Edit baris'"
+                  >
+                    <svg v-if="isRowEditable(idx)" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <svg v-else class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5h2m2 0h2m-6 0H9m7 0a2 2 0 012 2v2m0 2v2m0 2v2a2 2 0 01-2 2h-2m-2 0h-2m-2 0H9a2 2 0 01-2-2v-2m0-2v-2m0-2V7a2 2 0 012-2h2" />
+                    </svg>
+                  </button>
                   <button
                     @click="removeRow(idx)"
                     class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
@@ -179,7 +214,7 @@
             </p>
             <p class="mt-1 text-xs text-yellow-700 dark:text-yellow-300">
               {{ mapping?.tipejwbn 
-                ? 'Tipe form yang valid: TB (Text Box), RB (Radio Button), IT (Input Table), NA (No Answer)' 
+                ? 'Tipe form yang valid: TB (Text Box), TA (Text Area), RB (Radio Button), IT (Input Table), NA (No Answer)' 
                 : 'Field tipejwbn belum diisi. Silakan lengkapi mapping di halaman Mapping Borang terlebih dahulu.' 
               }}
             </p>
@@ -189,6 +224,18 @@
 
       <!-- Action Buttons -->
       <div v-if="mapping?.tipejwbn !== 'NA'" class="flex items-center gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <button
+          v-if="canPull"
+          @click="$emit('pull')"
+          :disabled="saving || pullLoading"
+          class="inline-flex items-center rounded-lg bg-indigo-600 px-6 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg v-if="pullLoading" class="mr-2 h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Tarik Data
+        </button>
         <button
           @click="handleSave"
           :disabled="saving"
@@ -236,6 +283,18 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  columns: {
+    type: Array,
+    default: () => [],
+  },
+  canPull: {
+    type: Boolean,
+    default: false,
+  },
+  pullLoading: {
+    type: Boolean,
+    default: false,
+  },
   loading: {
     type: Boolean,
     default: false,
@@ -244,19 +303,33 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  mappingCreateUrl: {
+    type: String,
+    default: null,
+  },
 });
 
-const emit = defineEmits(['save', 'delete']);
+const emit = defineEmits(['save', 'delete', 'pull']);
 
 const formData = ref({});
 const tableRows = ref([]);
+const editableRows = ref(new Set());
 const validationErrors = ref({});
 const saving = ref(false);
 
 // Get active columns from mapping
 const activeColumns = computed(() => {
+  if (props.columns && props.columns.length > 0) {
+    return props.columns.map((col) => ({
+      key: `c${col.column_number}`,
+      label: col.label,
+      required: col.is_pulled !== 'Y',
+      type: col.column_type || props.mapping?.tipejwbn || 'TB',
+    }));
+  }
+
   if (!props.mapping) return [];
-  
+
   const columns = [];
   for (let i = 1; i <= 20; i++) {
     const key = `c${i}`;
@@ -266,7 +339,7 @@ const activeColumns = computed(() => {
         key,
         label,
         required: props.mapping[`${key}_required`] || false,
-        type: props.mapping[`${key}_type`] || 'text',
+        type: props.mapping[`${key}_type`] || props.mapping?.tipejwbn || 'TB',
       });
     }
   }
@@ -300,18 +373,38 @@ const addRow = () => {
     newRow[col.key] = '';
   });
   tableRows.value.push(newRow);
+  editableRows.value.add(tableRows.value.length - 1);
 };
 
 // Remove row from table
 const removeRow = (index) => {
   tableRows.value.splice(index, 1);
+  const nextEditable = new Set();
+  editableRows.value.forEach((idx) => {
+    if (idx === index) return;
+    nextEditable.add(idx > index ? idx - 1 : idx);
+  });
+  editableRows.value = nextEditable;
+};
+
+const isRowEditable = (index) => {
+  return editableRows.value.has(index);
+};
+
+const toggleRowEdit = (index) => {
+  if (editableRows.value.has(index)) {
+    editableRows.value.delete(index);
+  } else {
+    editableRows.value.add(index);
+  }
+  editableRows.value = new Set(editableRows.value);
 };
 
 // Validate form
 const validateForm = () => {
   const errors = {};
   
-  if (props.mapping?.tipejwbn === 'TB' || props.mapping?.tipejwbn === 'RB') {
+  if (props.mapping?.tipejwbn === 'TB' || props.mapping?.tipejwbn === 'TA' || props.mapping?.tipejwbn === 'RB') {
     activeColumns.value.forEach(col => {
       if (col.required && !formData.value[col.key]) {
         errors[col.key] = `${col.label} harus diisi`;
@@ -363,8 +456,10 @@ watch(() => props.data, (newData) => {
       try {
         const parsed = JSON.parse(newData.c1 || '[]');
         tableRows.value = Array.isArray(parsed) ? parsed : [];
+        editableRows.value = new Set();
       } catch (e) {
         tableRows.value = [];
+        editableRows.value = new Set();
       }
     } else {
       formData.value = { ...newData };
@@ -372,6 +467,7 @@ watch(() => props.data, (newData) => {
   } else {
     formData.value = {};
     tableRows.value = [];
+    editableRows.value = new Set();
   }
 }, { immediate: true });
 

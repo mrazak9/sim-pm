@@ -608,6 +608,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Master Unit
     Route::get('ms-unit', [App\Http\Controllers\Api\MsUnitController::class, 'index']);
+    Route::get('ms-unit/prodi-list', [App\Http\Controllers\Api\MsUnitController::class, 'getProdiList']);
 
     // Referensi Kuesioner - Jenis Soal Routes
     Route::get('qu-jenis-soal/all', [App\Http\Controllers\Api\QuJenisSoalAkadController::class, 'all']);

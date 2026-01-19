@@ -18,15 +18,17 @@ class BorangStructureService
     public function buildHierarchy(array $flatData, ?string $parentNobutir = null): array
     {
         $result = [];
+        $normalizedParent = $this->normalizeKey($parentNobutir);
 
         foreach ($flatData as $item) {
             // Convert to array if it's an object
             $item = is_object($item) ? (array) $item : $item;
 
             // Check if this item belongs to the current parent
-            $itemParent = $item['parentnobutir'] ?? null;
+            $item['nobutir'] = $this->normalizeKey($item['nobutir'] ?? null);
+            $itemParent = $this->normalizeKey($item['parentnobutir'] ?? null);
 
-            if ($itemParent === $parentNobutir) {
+            if ($itemParent === $normalizedParent) {
                 // Add children recursively
                 $item['children'] = $this->buildHierarchy($flatData, $item['nobutir']);
                 $result[] = $item;
@@ -34,6 +36,61 @@ class BorangStructureService
         }
 
         return $result;
+    }
+
+    /**
+     * Normalize parent references when parentnobutir is missing.
+     *
+     * @param array $flatData Array of butir data
+     * @return array Updated flat data with inferred parents
+     */
+    private function normalizeParentReferences(array $flatData): array
+    {
+        $nobutirSet = [];
+        foreach ($flatData as $item) {
+            $item = is_object($item) ? (array) $item : $item;
+            $normalizedNobutir = $this->normalizeKey($item['nobutir'] ?? null);
+            if (!empty($normalizedNobutir)) {
+                $nobutirSet[$normalizedNobutir] = true;
+            }
+        }
+
+        foreach ($flatData as &$item) {
+            $item = is_object($item) ? (array) $item : $item;
+            $item['nobutir'] = $this->normalizeKey($item['nobutir'] ?? null);
+            $item['parentnobutir'] = $this->normalizeKey($item['parentnobutir'] ?? null);
+            $parent = $item['parentnobutir'] ?? null;
+            if (!empty($parent)) {
+                continue;
+            }
+            $nobutir = $item['nobutir'] ?? '';
+            $dotPos = strrpos($nobutir, '.');
+            if ($dotPos === false) {
+                continue;
+            }
+            $candidate = substr($nobutir, 0, $dotPos);
+            if (!empty($candidate) && isset($nobutirSet[$candidate])) {
+                $item['parentnobutir'] = $candidate;
+            }
+        }
+        unset($item);
+
+        return $flatData;
+    }
+
+    /**
+     * Normalize butir keys to avoid whitespace mismatches.
+     *
+     * @param string|null $value
+     * @return string|null
+     */
+    private function normalizeKey(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $normalized = trim($value);
+        return $normalized === '' ? null : $normalized;
     }
 
     /**
@@ -144,6 +201,9 @@ class BorangStructureService
             $flatData = array_map(function ($item) {
                 return (array) $item;
             }, $flatData);
+
+            // Fill missing parent references based on nobutir pattern
+            $flatData = $this->normalizeParentReferences($flatData);
 
             // Build hierarchy
             $structure = $this->buildHierarchy($flatData);

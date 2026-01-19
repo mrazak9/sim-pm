@@ -400,6 +400,8 @@ class BorangMappingController extends Controller
     public function getButirByEdition(Request $request, string $kodebanpt)
     {
         try {
+            $include = $request->query('include');
+
             // Get all butir for this edition
             $allButir = DB::connection('legacy')
                 ->table('mutu.bp_butirbanpt')
@@ -418,6 +420,13 @@ class BorangMappingController extends Controller
             $availableButir = $allButir->filter(function ($butir) use ($mappedButir) {
                 return !in_array($butir->nobutir, $mappedButir);
             })->values();
+
+            if ($include) {
+                $included = $allButir->firstWhere('nobutir', $include);
+                if ($included && !$availableButir->contains('nobutir', $include)) {
+                    $availableButir->push($included);
+                }
+            }
 
             return response()->json([
                 'success' => true,
@@ -445,12 +454,31 @@ class BorangMappingController extends Controller
     public function getEditions(Request $request)
     {
         try {
-            // Get editions from master table mutu.bp_banpt where isaktif = Y
+            $unitCounts = DB::connection('legacy')
+                ->table('mutu.bp_settingborang_ui')
+                ->select('kodebanpt', DB::raw('COUNT(DISTINCT kodeunit) as unit_count'))
+                ->groupBy('kodebanpt');
+
             $editions = DB::connection('legacy')
-                ->table('mutu.bp_banpt')
-                ->select('kodebanpt', 'namabanpt')
-                ->where('isaktif', 'Y')
-                ->orderBy('kodebanpt')
+                ->table('mutu.bp_banpt as b')
+                ->leftJoinSub($unitCounts, 's', function ($join) {
+                    $join->on('b.kodebanpt', '=', 's.kodebanpt');
+                })
+                ->select(
+                    'b.kodebanpt',
+                    'b.namabanpt',
+                    'b.edisi',
+                    'b.program',
+                    'b.kodelevel',
+                    'b.kodejenisbuku',
+                    'b.jenisedisi',
+                    'b.keterangan',
+                    'b.isaktif',
+                    DB::raw('COALESCE(s.unit_count, 0) as unit_count')
+                )
+                ->where('b.isaktif', 'Y')
+                ->orderByDesc('unit_count')
+                ->orderBy('b.kodebanpt')
                 ->get();
 
             return response()->json([
@@ -466,6 +494,88 @@ class BorangMappingController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal mengambil edition',
+                'error' => config('app.debug') ? $e->getMessage() : null,
+            ], 500);
+        }
+    }
+
+    /**
+     * Get detail edition (units + mapping stats)
+     */
+    public function getEditionDetail(Request $request, string $kodebanpt)
+    {
+        try {
+            $edition = DB::connection('legacy')
+                ->table('mutu.bp_banpt')
+                ->select(
+                    'kodebanpt',
+                    'namabanpt',
+                    'edisi',
+                    'program',
+                    'kodelevel',
+                    'kodejenisbuku',
+                    'jenisedisi',
+                    'keterangan',
+                    'isaktif'
+                )
+                ->where('kodebanpt', $kodebanpt)
+                ->first();
+
+            if (!$edition) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Edisi tidak ditemukan',
+                ], 404);
+            }
+
+            $units = DB::connection('legacy')
+                ->table('mutu.bp_settingborang_ui as s')
+                ->join('mutu.ms_unit as u', 's.kodeunit', '=', 'u.kodeunit')
+                ->select(
+                    'u.idunit',
+                    'u.kodeunit',
+                    'u.namaunit',
+                    'u.program',
+                    DB::raw('MAX(s.periodebanpt) as periodebanpt')
+                )
+                ->where('s.kodebanpt', $kodebanpt)
+                ->groupBy('u.kodeunit', 'u.namaunit', 'u.program')
+                ->orderBy('u.namaunit')
+                ->get();
+
+            $totalButir = DB::connection('legacy')
+                ->table('mutu.bp_butirbanpt')
+                ->where('kodebanpt', $kodebanpt)
+                ->count();
+
+            $mappedCount = BorangMapping::where('kodebanpt', $kodebanpt)
+                ->where('is_active', 'Y')
+                ->count();
+
+            $unmappedCount = max($totalButir - $mappedCount, 0);
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'edition' => $edition,
+                    'units' => $units,
+                    'stats' => [
+                        'mapped_count' => $mappedCount,
+                        'total_butir' => $totalButir,
+                        'unmapped_count' => $unmappedCount,
+                    ],
+                ],
+                'unit_count' => $units->count(),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Failed to get edition detail', [
+                'kodebanpt' => $kodebanpt,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengambil detail edisi',
                 'error' => config('app.debug') ? $e->getMessage() : null,
             ], 500);
         }
@@ -502,7 +612,29 @@ class BorangMappingController extends Controller
     public function getByEdition(Request $request, string $kodebanpt)
     {
         try {
-            $mappings = BorangMapping::getMappingsByEdition($kodebanpt);
+            $mappings = DB::connection('legacy')
+                ->table('mutu.borang_mapping as m')
+                ->leftJoin('mutu.bp_butirbanpt as b', function ($join) {
+                    $join->on('m.kodebanpt', '=', 'b.kodebanpt')
+                        ->on('m.nobutir', '=', 'b.nobutir');
+                })
+                ->leftJoin('mutu.borang_mapping_columns as c', function ($join) {
+                    $join->on('m.kodebanpt', '=', 'c.kodebanpt')
+                        ->on('m.nobutir', '=', 'c.nobutir')
+                        ->where('c.is_active', 'Y');
+                })
+                ->select(
+                    'm.kodebanpt',
+                    'm.nobutir',
+                    'm.is_active',
+                    'b.butirbanpt',
+                    DB::raw('COUNT(c.column_number) as column_count')
+                )
+                ->where('m.kodebanpt', $kodebanpt)
+                ->where('m.is_active', 'Y')
+                ->groupBy('m.kodebanpt', 'm.nobutir', 'm.is_active', 'b.butirbanpt')
+                ->orderBy('m.nobutir')
+                ->get();
 
             return response()->json([
                 'success' => true,
@@ -531,6 +663,9 @@ class BorangMappingController extends Controller
             $validated = $request->validate([
                 'source_query' => 'required|string',
                 'db_connection' => 'nullable|string|in:legacy,siakad,mutu,gate,akademik,sdm',
+                'kodeunit' => 'nullable|string|max:10',
+                'unit_filter_param' => 'nullable|string|in:kodeunit,namaunit,idunit',
+                'unit_filter_value' => 'nullable|string|max:255',
             ]);
 
             $connection = $validated['db_connection'] ?? 'legacy';
@@ -547,8 +682,46 @@ class BorangMappingController extends Controller
                 }
             }
 
+            $bindings = [];
+            $query = $validated['source_query'];
+            $unitParam = $validated['unit_filter_param'] ?? null;
+            $unitValue = $validated['unit_filter_value'] ?? null;
+
+            if (stripos($query, ':kodeunit') !== false) {
+                $bindings['kodeunit'] = $validated['kodeunit'] ?? null;
+                if ($unitParam === 'kodeunit' && !empty($unitValue)) {
+                    $bindings['kodeunit'] = $unitValue;
+                }
+                if (empty($bindings['kodeunit'])) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Query membutuhkan parameter :kodeunit. Isi kodeunit untuk testing.',
+                    ], 400);
+                }
+            }
+
+            if (stripos($query, ':namaunit') !== false) {
+                $bindings['namaunit'] = $unitParam === 'namaunit' ? $unitValue : null;
+                if (empty($bindings['namaunit'])) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Query membutuhkan parameter :namaunit. Isi namaunit untuk testing.',
+                    ], 400);
+                }
+            }
+
+            if (stripos($query, ':idunit') !== false) {
+                $bindings['idunit'] = $unitParam === 'idunit' ? $unitValue : null;
+                if (empty($bindings['idunit'])) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Query membutuhkan parameter :idunit. Isi idunit untuk testing.',
+                    ], 400);
+                }
+            }
+
             // Execute the query on specified connection
-            $results = DB::connection($connection)->select($validated['source_query']);
+            $results = DB::connection($connection)->select($validated['source_query'], $bindings);
 
             return response()->json([
                 'success' => true,
@@ -571,3 +744,4 @@ class BorangMappingController extends Controller
         }
     }
 }
+

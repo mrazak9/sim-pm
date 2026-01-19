@@ -47,6 +47,109 @@
         @cancel="showDeleteDialog = false"
       />
 
+      <!-- Pull Data Dialog -->
+      <div v-if="showPullDialog" class="fixed inset-0 z-50 flex items-center justify-center">
+        <div class="absolute inset-0 bg-black/40" @click="closePullDialog"></div>
+        <div class="relative w-full max-w-lg rounded-lg bg-white p-6 shadow-lg dark:bg-gray-800">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Tarik Data</h3>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            Pilih cara tarik data untuk butir ini.
+          </p>
+
+          <div class="mt-4 space-y-3 text-sm text-gray-700 dark:text-gray-200">
+            <label class="flex items-start gap-2">
+              <input type="radio" value="global" v-model="pullOption" class="mt-1">
+              <span>Gunakan query global (tanpa filter unit).</span>
+            </label>
+            <label class="flex items-start gap-2">
+              <input type="radio" value="unit" v-model="pullOption" class="mt-1">
+              <span>Tambahkan filter unit pada query.</span>
+            </label>
+          </div>
+
+          <div v-if="pullOption === 'unit'" class="mt-4 space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Jenis field unit
+              </label>
+              <select
+                v-model="pullUnitField"
+                class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              >
+                <option value="kodeunit">kodeunit</option>
+                <option value="namaunit">namaunit</option>
+                <option value="idunit">idunit</option>
+              </select>
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Nilai default diambil dari data unit, tetap bisa diubah manual.
+              </p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Nama kolom unit di query
+              </label>
+              <input
+                v-model="unitFilterColumn"
+                type="text"
+                placeholder="contoh: kodeunit / namaunit / u.kodeunit"
+                class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              />
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Filter akan ditambahkan sebagai <code>WHERE kolom = :{{ pullUnitField }}</code>.
+              </p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Nilai filter unit
+              </label>
+              <input
+                v-model="unitFilterValue"
+                type="text"
+                placeholder="contoh: 4767716 / Akuntansi"
+                class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              />
+            </div>
+          </div>
+
+          <p v-if="pullDialogError" class="mt-3 text-sm text-red-600">{{ pullDialogError }}</p>
+
+          <div v-if="pullPreviewQuery" class="mt-4">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              Preview Query (debug)
+            </label>
+            <textarea
+              :value="pullPreviewQuery"
+              rows="6"
+              readonly
+              class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-xs font-mono text-gray-700 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
+            ></textarea>
+            <p v-if="pullPreviewBindings" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Bindings: {{ pullPreviewBindings }}
+            </p>
+          </div>
+
+          <div class="mt-6 flex justify-end gap-2">
+            <button
+              type="button"
+              @click="closePullDialog"
+              class="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              @click="confirmPullData"
+              :disabled="pullLoading"
+              class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {{ pullLoading ? 'Menarik...' : 'Tarik Data' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Loading State -->
       <div v-if="loading" class="flex items-center justify-center py-12">
         <div class="flex flex-col items-center gap-4">
@@ -132,7 +235,7 @@
                 </div>
                 
                 <div v-if="selectedButir.uraian" class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                  <p class="text-sm text-blue-900 dark:text-blue-100">{{ selectedButir.uraian }}</p>
+                  <div class="text-sm text-blue-900 dark:text-blue-100" v-html="sanitizeHtml(selectedButir.uraian)"></div>
                 </div>
 
                 <!-- Form Detail Component -->
@@ -141,10 +244,15 @@
                   :mapping="currentMapping"
                   :data="currentData"
                   :pulled-data="currentPulledData"
+                  :columns="currentColumns"
+                  :can-pull="Boolean(currentMapping?.source_query)"
+                  :pull-loading="pullLoading"
                   :loading="formLoading"
                   :error="formError"
+                  :mapping-create-url="mappingCreateUrl"
                   @save="handleSave"
                   @delete="handleDelete"
+                  @pull="handlePullData"
                 />
               </div>
             </div>
@@ -204,9 +312,17 @@ const headerLoading = ref(false);
 const showCopyDialog = ref(false);
 const showDeleteDialog = ref(false);
 const showValidationDialog = ref(false);
+const showPullDialog = ref(false);
 const previousPeriodes = ref([]);
 const copyLoading = ref(false);
 const deleteLoading = ref(false);
+const pullOption = ref('global');
+const pullUnitField = ref('kodeunit');
+const unitFilterColumn = ref('');
+const unitFilterValue = ref('');
+const pullDialogError = ref('');
+const pullPreviewQuery = ref('');
+const pullPreviewBindings = ref('');
 
 // Lock status
 const isLocked = ref(false);
@@ -215,14 +331,23 @@ const isLocked = ref(false);
 const currentMapping = ref(null);
 const currentData = ref(null);
 const currentPulledData = ref([]);
+const currentColumns = ref([]);
 const formLoading = ref(false);
 const formError = ref(null);
+const pullLoading = ref(false);
 
 const { periodebanpt, kodebanpt, kodeunit } = route.params;
 
 // Computed properties
 const selectedButirNobutir = computed(() => {
   return selectedButir.value?.nobutir || null;
+});
+
+const mappingCreateUrl = computed(() => {
+  if (!formError.value || !selectedButir.value) return null;
+  if (!formError.value.toLowerCase().includes('mapping tidak ditemukan')) return null;
+  const nobutir = encodeURIComponent(selectedButir.value.nobutir);
+  return `/mutu/akreditasi-old/mapping/create?kodebanpt=${encodeURIComponent(kodebanpt)}&nobutir=${nobutir}`;
 });
 
 const selectedButirStatus = computed(() => {
@@ -339,6 +464,7 @@ const fetchFormData = async (nobutir) => {
     currentMapping.value = null;
     currentData.value = null;
     currentPulledData.value = [];
+    currentColumns.value = [];
 
     const response = await get(`/api/borang/${periodebanpt}/${kodebanpt}/${kodeunit}/${nobutir}`);
     
@@ -346,6 +472,7 @@ const fetchFormData = async (nobutir) => {
       currentMapping.value = response.data.mapping;
       currentData.value = response.data.data;
       currentPulledData.value = response.data.pulled_data || [];
+      currentColumns.value = response.data.columns || [];
     }
   } catch (err) {
     console.error('Error fetching form data:', err);
@@ -434,8 +561,7 @@ const fetchBorangInfo = async () => {
   try {
     headerLoading.value = true;
 
-    // For now, use simple data
-    // TODO: Fetch from API when endpoints are ready
+    // Default placeholders
     periode.value = {
       periodebanpt,
       namaperiodebanpt: `Periode ${periodebanpt}`,
@@ -453,6 +579,19 @@ const fetchBorangInfo = async () => {
       namaunit: `Unit ${kodeunit}`,
       program: 'Program Studi',
     };
+
+    // Fetch unit name from ms_unit via API
+    const unitsResponse = await get(`/api/borang/periode/${periodebanpt}/edisi/${kodebanpt}/units`);
+    if (unitsResponse?.success && Array.isArray(unitsResponse.data)) {
+      const foundUnit = unitsResponse.data.find((item) => item.kodeunit === kodeunit);
+      if (foundUnit) {
+        unit.value = {
+          kodeunit,
+          namaunit: foundUnit.namaunit || `Unit ${kodeunit}`,
+          program: foundUnit.program || 'Program Studi',
+        };
+      }
+    }
   } catch (err) {
     console.error('Error fetching borang info:', err);
   } finally {
@@ -635,6 +774,238 @@ const handleKeydown = (e) => {
     e.preventDefault();
     navigateNext();
   }
+};
+
+// Handle pull data
+const handlePullData = async () => {
+  if (!selectedButir.value) return;
+  pullDialogError.value = '';
+  pullOption.value = 'global';
+  pullUnitField.value = 'kodeunit';
+  unitFilterColumn.value = getDefaultUnitColumn(pullUnitField.value);
+  unitFilterValue.value = getUnitValue(pullUnitField.value);
+  updatePullPreview();
+  showPullDialog.value = true;
+};
+
+const closePullDialog = () => {
+  if (pullLoading.value) return;
+  showPullDialog.value = false;
+  pullDialogError.value = '';
+  pullPreviewQuery.value = '';
+  pullPreviewBindings.value = '';
+};
+
+const confirmPullData = async () => {
+  if (!selectedButir.value) return;
+
+  if (pullOption.value === 'unit' && !unitFilterColumn.value.trim()) {
+    pullDialogError.value = 'Nama kolom unit harus diisi.';
+    return;
+  }
+  if (pullOption.value === 'unit' && !unitFilterValue.value.trim()) {
+    pullDialogError.value = 'Nilai filter unit harus diisi.';
+    return;
+  }
+
+  if (!confirm('Tarik data akan menimpa data yang ada untuk butir ini. Lanjutkan?')) {
+    return;
+  }
+
+  try {
+    pullLoading.value = true;
+    const response = await post('/api/borang/pull-data', {
+      periodebanpt,
+      kodeunit,
+      kodebanpt,
+      nobutir: selectedButir.value.nobutir,
+      apply_unit_filter: pullOption.value === 'unit',
+      unit_filter_column: pullOption.value === 'unit' ? unitFilterColumn.value.trim() : null,
+      unit_filter_param: pullOption.value === 'unit' ? pullUnitField.value : null,
+      unit_filter_value: pullOption.value === 'unit' ? unitFilterValue.value.trim() : null,
+      unit_value_kodeunit: kodeunit,
+      unit_value_namaunit: unit.value?.namaunit || null,
+      unit_value_idunit: unit.value?.idunit || null,
+    });
+
+    if (response.success) {
+      await fetchStatus();
+      await fetchFormData(selectedButir.value.nobutir);
+      showNotification('Data berhasil ditarik', 'success');
+      showPullDialog.value = false;
+    }
+  } catch (err) {
+    console.error('Error pulling data:', err);
+    pullDialogError.value = err.response?.data?.message || 'Gagal menarik data';
+    showNotification(pullDialogError.value, 'error');
+  } finally {
+    pullLoading.value = false;
+  }
+};
+
+const getDefaultUnitColumn = (field) => {
+  switch (field) {
+    case 'namaunit':
+      return 'namaunit';
+    case 'idunit':
+      return 'idunit';
+    default:
+      return 'kodeunit';
+  }
+};
+
+const getUnitValue = (field) => {
+  if (!unit.value) return '';
+  return String(unit.value[field] || '');
+};
+
+watch(pullUnitField, (next) => {
+  unitFilterColumn.value = getDefaultUnitColumn(next);
+  unitFilterValue.value = getUnitValue(next);
+  updatePullPreview();
+});
+
+watch([pullOption, unitFilterColumn, unitFilterValue], () => {
+  updatePullPreview();
+});
+
+const updatePullPreview = () => {
+  const sourceQuery = currentMapping.value?.source_query || '';
+  if (!sourceQuery) {
+    pullPreviewQuery.value = '';
+    pullPreviewBindings.value = '';
+    return;
+  }
+
+  const trimmed = sourceQuery.trim();
+  const paramName = pullUnitField.value || 'kodeunit';
+  const bindings = {};
+
+  if (pullOption.value === 'unit') {
+    if (trimmed.includes(`:${paramName}`)) {
+      bindings[paramName] = unitFilterValue.value.trim();
+      pullPreviewQuery.value = trimmed;
+      pullPreviewBindings.value = JSON.stringify(bindings);
+      return;
+    }
+
+    const column = unitFilterColumn.value.trim();
+    if (!column) {
+      pullPreviewQuery.value = trimmed;
+      pullPreviewBindings.value = '';
+      return;
+    }
+
+    let preview = trimmed;
+    if (preview.endsWith(';')) {
+      preview = preview.slice(0, -1);
+    }
+
+    const hasWhere = hasTopLevelWhere(preview);
+    const clause = `${column} = :${paramName}`;
+    const insertPos = findClauseInsertPosition(preview);
+    const prefix = hasWhere ? ' AND ' : ' WHERE ';
+
+    if (insertPos !== null) {
+      preview = preview.slice(0, insertPos) + prefix + clause + ' ' + preview.slice(insertPos);
+    } else {
+      preview += prefix + clause;
+    }
+    bindings[paramName] = unitFilterValue.value.trim();
+    pullPreviewQuery.value = preview;
+    pullPreviewBindings.value = JSON.stringify(bindings);
+    return;
+  }
+
+  pullPreviewQuery.value = trimmed;
+  pullPreviewBindings.value = '';
+};
+
+const findClauseInsertPosition = (query) => {
+  const keywords = ['ORDER BY', 'GROUP BY', 'HAVING', 'LIMIT', 'OFFSET'];
+  const positions = keywords
+    .map((keyword) => findTopLevelKeywordPosition(query, keyword))
+    .filter((pos) => pos !== null);
+
+  return positions.length ? Math.min(...positions) : null;
+};
+
+const hasTopLevelWhere = (query) => {
+  return findTopLevelKeywordPosition(query, 'WHERE') !== null;
+};
+
+const findTopLevelKeywordPosition = (query, keyword) => {
+  const len = query.length;
+  let depth = 0;
+  let inSingle = false;
+  let inDouble = false;
+  const keywordUpper = keyword.toUpperCase();
+  const keywordLen = keywordUpper.length;
+
+  for (let i = 0; i < len; i += 1) {
+    const ch = query[i];
+
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+      continue;
+    }
+    if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+      continue;
+    }
+    if (inSingle || inDouble) {
+      continue;
+    }
+
+    if (ch === '(') {
+      depth += 1;
+      continue;
+    }
+    if (ch === ')') {
+      depth = Math.max(depth - 1, 0);
+      continue;
+    }
+    if (depth !== 0) {
+      continue;
+    }
+
+    if (i + keywordLen <= len) {
+      const slice = query.slice(i, i + keywordLen).toUpperCase();
+      if (slice === keywordUpper) {
+        const before = i > 0 ? query[i - 1] : ' ';
+        const after = i + keywordLen < len ? query[i + keywordLen] : ' ';
+        const beforeOk = !/[A-Za-z0-9_]/.test(before);
+        const afterOk = !/[A-Za-z0-9_]/.test(after);
+        if (beforeOk && afterOk) {
+          return i;
+        }
+      }
+    }
+  }
+
+  return null;
+};
+
+const sanitizeHtml = (html) => {
+  if (!html) return '';
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  doc.querySelectorAll('script, style').forEach((el) => el.remove());
+  doc.querySelectorAll('*').forEach((el) => {
+    [...el.attributes].forEach((attr) => {
+      const name = attr.name.toLowerCase();
+      const value = attr.value || '';
+      if (name.startsWith('on')) {
+        el.removeAttribute(attr.name);
+      }
+      if ((name === 'href' || name === 'src') && value.trim().toLowerCase().startsWith('javascript:')) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+
+  return doc.body.innerHTML;
 };
 
 onMounted(async () => {

@@ -91,6 +91,9 @@
               <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white truncate">
                 {{ unit?.namaunit || '-' }}
               </p>
+              <p v-if="unit?.kodeunit" class="mt-1 text-xs text-gray-600 dark:text-gray-400">
+                Kode: {{ unit.kodeunit }}
+              </p>
               <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">
                 {{ unit?.program || '-' }}
               </p>

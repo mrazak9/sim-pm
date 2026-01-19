@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BorangMapping;
+use App\Models\BorangMappingColumn;
 use App\Models\BorangData;
 use App\Models\BorangSyncLog;
 use App\Services\BorangStructureService;
 use Illuminate\Http\Request;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -26,10 +28,14 @@ class BorangController extends Controller
      * @param string $kodebanpt Edition code
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getStructure(string $kodebanpt)
+    public function getStructure(Request $request, string $kodebanpt)
     {
         try {
-            $structure = $this->structureService->getStructure($kodebanpt);
+            $refresh = $request->boolean('refresh');
+            if ($refresh) {
+                $this->structureService->clearCache($kodebanpt);
+            }
+            $structure = $this->structureService->getStructure($kodebanpt, !$refresh);
             $countByLevel = $this->structureService->getCountByLevel($kodebanpt);
 
             return response()->json([
@@ -62,34 +68,69 @@ class BorangController extends Controller
     public function show(Request $request, string $periodebanpt, string $kodebanpt, string $kodeunit, string $nobutir)
     {
         try {
-            // Get mapping
+            // Get mapping and columns
             $mapping = BorangMapping::getMapping($kodebanpt, $nobutir);
-            if (!$mapping) {
+            $columns = BorangMappingColumn::getColumnsByMapping($kodebanpt, $nobutir);
+
+            if (!$mapping && $columns->isEmpty()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Mapping tidak ditemukan',
                 ], 404);
             }
 
-            // Check if tipejwbn is set, if not return error
+            if (!$mapping) {
+                $mapping = new BorangMapping([
+                    'kodebanpt' => $kodebanpt,
+                    'nobutir' => $nobutir,
+                    'is_active' => 'Y',
+                ]);
+            }
+
             if (empty($mapping->tipejwbn)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Mapping tidak lengkap: tipejwbn tidak ditemukan. Silakan lengkapi mapping terlebih dahulu.',
-                ], 400);
+                $mapping->tipejwbn = $this->inferTipeJawaban($columns);
+            }
+
+            if ($columns->isNotEmpty()) {
+                foreach ($columns as $column) {
+                    $key = "c{$column->column_number}";
+                    $labelKey = "{$key}_label";
+                    $typeKey = "{$key}_type";
+                    $requiredKey = "{$key}_required";
+
+                    if (empty($mapping->$labelKey) && !empty($column->label)) {
+                        $mapping->setAttribute($labelKey, $column->label);
+                    }
+
+                    if (empty($mapping->$typeKey) && !empty($column->column_type)) {
+                        $mapping->setAttribute($typeKey, $column->column_type);
+                    }
+
+                    if (empty($mapping->$requiredKey)) {
+                        $mapping->setAttribute($requiredKey, $column->is_pulled !== 'Y');
+                    }
+                }
             }
 
             // Get existing data
             $data = BorangData::getData($periodebanpt, $kodeunit, $kodebanpt, $nobutir);
 
-            // Get column labels
-            $labels = $mapping->getColumnLabels();
+            // Get column labels (prefer mapping columns)
+            $labels = [];
+            if ($columns->isNotEmpty()) {
+                foreach ($columns as $column) {
+                    $labels["c{$column->column_number}"] = $column->label;
+                }
+            } else {
+                $labels = $mapping->getColumnLabels();
+            }
 
             // Prepare response
             $response = [
                 'success' => true,
                 'data' => [
                     'mapping' => $mapping,
+                    'columns' => $columns,
                     'data' => $data,
                     'labels' => $labels,
                     'type' => $mapping->tipejwbn,
@@ -99,7 +140,8 @@ class BorangController extends Controller
             // Jika perlu tarik data, tambahkan data yang ditarik
             if ($mapping->requiresDataPulling()) {
                 try {
-                    $pulledData = DB::connection('siakad')->select(DB::raw($mapping->source_query));
+                    [$connection, $sourceQuery, $bindings] = $this->buildQueryWithBindings($mapping, $kodeunit);
+                    $pulledData = DB::connection($connection)->select($sourceQuery, $bindings);
                     $response['data']['pulled_data'] = $pulledData;
                 } catch (\Exception $e) {
                     Log::error('Failed to pull data', [
@@ -124,6 +166,33 @@ class BorangController extends Controller
                 'error' => config('app.debug') ? $e->getMessage() : null,
             ], 500);
         }
+    }
+
+    private function inferTipeJawaban($columns): ?string
+    {
+        if ($columns->isEmpty()) {
+            return 'NA';
+        }
+
+        $types = $columns->pluck('column_type')->filter()->unique()->values();
+
+        if ($types->contains('IT')) {
+            return 'IT';
+        }
+        if ($types->contains('RB')) {
+            return 'RB';
+        }
+        if ($types->contains('TA')) {
+            return 'TA';
+        }
+        if ($types->contains('TB')) {
+            return 'TB';
+        }
+        if ($types->contains('NA')) {
+            return 'NA';
+        }
+
+        return null;
     }
 
     /**
@@ -351,11 +420,28 @@ class BorangController extends Controller
                 'kodeunit' => 'required|string|max:10',
                 'kodebanpt' => 'required|string|max:7',
                 'nobutir' => 'required|string|max:10',
+                'apply_unit_filter' => 'nullable|boolean',
+                'unit_filter_column' => 'nullable|string|max:100',
+                'unit_filter_param' => 'nullable|string|in:kodeunit,namaunit,idunit',
+                'unit_filter_value' => 'nullable|string|max:255',
+                'unit_value_kodeunit' => 'nullable|string|max:50',
+                'unit_value_namaunit' => 'nullable|string|max:255',
+                'unit_value_idunit' => 'nullable|string|max:50',
             ]);
 
             // Get mapping
             $mapping = BorangMapping::getMapping($validated['kodebanpt'], $validated['nobutir']);
-            if (!$mapping || !$mapping->requiresDataPulling()) {
+            if (!$mapping) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Mapping tidak ditemukan atau tidak perlu tarik data',
+                ], 404);
+            }
+            $columns = BorangMappingColumn::getColumnsByMapping($validated['kodebanpt'], $validated['nobutir']);
+            if (empty($mapping->tipejwbn)) {
+                $mapping->tipejwbn = $this->inferTipeJawaban($columns);
+            }
+            if (!$mapping->requiresDataPulling()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Mapping tidak ditemukan atau tidak perlu tarik data',
@@ -379,16 +465,47 @@ class BorangController extends Controller
 
             try {
                 // Pull data
-                $pulledData = DB::connection('siakad')->select(DB::raw($mapping->source_query));
+                $applyUnitFilter = (bool)($validated['apply_unit_filter'] ?? false);
+                $unitFilterColumn = $validated['unit_filter_column'] ?? null;
+                $unitFilterParam = $validated['unit_filter_param'] ?? null;
+                $unitFilterValue = $validated['unit_filter_value'] ?? null;
+                $unitValues = [
+                    'kodeunit' => $validated['unit_value_kodeunit'] ?? $validated['kodeunit'],
+                    'namaunit' => $validated['unit_value_namaunit'] ?? null,
+                    'idunit' => $validated['unit_value_idunit'] ?? null,
+                ];
+
+                [$connection, $sourceQuery, $bindings] = $this->buildQueryWithBindings(
+                    $mapping,
+                    $validated['kodeunit'],
+                    $unitFilterColumn,
+                    $applyUnitFilter,
+                    $unitFilterParam,
+                    $unitFilterValue,
+                    $unitValues
+                );
+                $pulledData = DB::connection($connection)->select($sourceQuery, $bindings);
+
+                $dataToSave = $this->mapPulledDataToColumns($pulledData, $columns, $mapping->tipejwbn);
+                $saved = $this->savePulledData(
+                    $validated['periodebanpt'],
+                    $validated['kodeunit'],
+                    $validated['kodebanpt'],
+                    $validated['nobutir'],
+                    $dataToSave,
+                    $mapping->source_table
+                );
 
                 $syncLog->total_records = count($pulledData);
-                $syncLog->synced_records = count($pulledData);
+                $syncLog->synced_records = $saved ? count($pulledData) : 0;
                 $syncLog->markAsCompleted()->save();
 
                 return response()->json([
                     'success' => true,
                     'message' => 'Data berhasil ditarik',
                     'data' => $pulledData,
+                    'saved' => $saved,
+                    'mapped_data' => $dataToSave,
                     'count' => count($pulledData),
                 ]);
             } catch (\Exception $e) {
@@ -412,6 +529,236 @@ class BorangController extends Controller
     /**
      * Get periode aktif untuk pengisian
      */
+    private function mapPulledDataToColumns(array $pulledData, $columns, ?string $tipejwbn): array
+    {
+        if ($columns->isEmpty()) {
+            return [];
+        }
+
+        $rows = array_map(function ($row) {
+            return (array) $row;
+        }, $pulledData);
+
+        if ($tipejwbn === 'IT') {
+            $mappedRows = [];
+            foreach ($rows as $row) {
+                $mappedRow = [];
+                foreach ($columns as $column) {
+                    $key = "c{$column->column_number}";
+                    $source = $column->source_column;
+                    $mappedRow[$key] = $source ? ($row[$source] ?? null) : null;
+                }
+                $mappedRows[] = $mappedRow;
+            }
+
+            return [
+                'c1' => json_encode($mappedRows),
+            ];
+        }
+
+        $firstRow = $rows[0] ?? [];
+        $data = [];
+        foreach ($columns as $column) {
+            $key = "c{$column->column_number}";
+            $source = $column->source_column;
+            $data[$key] = $source ? ($firstRow[$source] ?? null) : null;
+        }
+
+        return $data;
+    }
+
+    private function savePulledData(
+        string $periodebanpt,
+        string $kodeunit,
+        string $kodebanpt,
+        string $nobutir,
+        array $dataToSave,
+        ?string $pulledFrom = null
+    ): bool {
+        $data = BorangData::getData($periodebanpt, $kodeunit, $kodebanpt, $nobutir);
+        if (!$data) {
+            $data = new BorangData([
+                'periodebanpt' => $periodebanpt,
+                'kodeunit' => $kodeunit,
+                'kodebanpt' => $kodebanpt,
+                'nobutir' => $nobutir,
+            ]);
+        }
+
+        foreach ($dataToSave as $columnName => $value) {
+            $data->setColumn($columnName, $value);
+        }
+
+        $data->markAsPulled($pulledFrom);
+        $data->updated_by = auth()->user()->id ?? 'system';
+        if (!$data->created_by) {
+            $data->created_by = auth()->user()->id ?? 'system';
+        }
+
+        $data->save();
+        return true;
+    }
+
+    private function buildQueryWithBindings(
+        BorangMapping $mapping,
+        string $kodeunit,
+        ?string $unitFilterColumn = null,
+        bool $applyUnitFilter = false,
+        ?string $unitFilterParam = null,
+        ?string $unitFilterValue = null,
+        array $unitValues = []
+    ): array
+    {
+        $connection = $mapping->db_connection ?: 'siakad';
+        $sourceQuery = $mapping->source_query;
+        if ($sourceQuery instanceof Expression) {
+            $sourceQuery = $sourceQuery->getValue(DB::connection($connection)->getQueryGrammar());
+        }
+        if (!is_string($sourceQuery) || trim($sourceQuery) === '') {
+            throw new \InvalidArgumentException('Source query tidak valid.');
+        }
+
+        $bindings = [];
+        $unitValues = array_merge(['kodeunit' => $kodeunit, 'namaunit' => null, 'idunit' => null], $unitValues);
+
+        foreach (['kodeunit', 'namaunit', 'idunit'] as $param) {
+            if (stripos($sourceQuery, ':' . $param) !== false && $unitValues[$param] !== null && $unitValues[$param] !== '') {
+                $bindings[$param] = $unitValues[$param];
+            }
+        }
+
+        if ($applyUnitFilter) {
+            $paramName = $unitFilterParam ?: 'kodeunit';
+            if (!in_array($paramName, ['kodeunit', 'namaunit', 'idunit'], true)) {
+                throw new \InvalidArgumentException('Parameter unit tidak valid.');
+            }
+
+            $value = $unitFilterValue;
+            if ($value === null || $value === '') {
+                $value = $unitValues[$paramName] ?? null;
+            }
+            if ($value === null || $value === '') {
+                throw new \InvalidArgumentException('Nilai filter unit harus diisi.');
+            }
+
+            if (!$unitFilterColumn) {
+                throw new \InvalidArgumentException('Nama kolom unit harus diisi.');
+            }
+            $unitFilterColumn = trim($unitFilterColumn);
+            if (!preg_match('/^[A-Za-z_][A-Za-z0-9_\\.]*$/', $unitFilterColumn)) {
+                throw new \InvalidArgumentException('Nama kolom unit tidak valid.');
+            }
+
+            if (stripos($sourceQuery, ':' . $paramName) !== false) {
+                $bindings[$paramName] = $value;
+                return [$connection, $sourceQuery, $bindings];
+            }
+
+            $sourceQuery = rtrim($sourceQuery);
+            if (str_ends_with($sourceQuery, ';')) {
+                $sourceQuery = rtrim(substr($sourceQuery, 0, -1));
+            }
+
+            $clause = "{$unitFilterColumn} = :{$paramName}";
+            $insertPos = $this->findClauseInsertPosition($sourceQuery);
+            $hasWhere = $this->hasTopLevelWhere($sourceQuery);
+            $prefix = $hasWhere ? ' AND ' : ' WHERE ';
+
+            if ($insertPos !== null) {
+                $sourceQuery = substr($sourceQuery, 0, $insertPos)
+                    . $prefix
+                    . $clause
+                    . ' '
+                    . substr($sourceQuery, $insertPos);
+            } else {
+                $sourceQuery .= $prefix . $clause;
+            }
+
+            $bindings[$paramName] = $value;
+        }
+
+        return [$connection, $sourceQuery, $bindings];
+    }
+
+    private function findClauseInsertPosition(string $query): ?int
+    {
+        $keywords = [
+            'ORDER BY',
+            'GROUP BY',
+            'HAVING',
+            'LIMIT',
+            'OFFSET',
+        ];
+
+        $positions = [];
+        foreach ($keywords as $keyword) {
+            $pos = $this->findTopLevelKeywordPosition($query, $keyword);
+            if ($pos !== null) {
+                $positions[] = $pos;
+            }
+        }
+
+        return empty($positions) ? null : min($positions);
+    }
+
+    private function hasTopLevelWhere(string $query): bool
+    {
+        return $this->findTopLevelKeywordPosition($query, 'WHERE') !== null;
+    }
+
+    private function findTopLevelKeywordPosition(string $query, string $keyword): ?int
+    {
+        $len = strlen($query);
+        $depth = 0;
+        $inSingle = false;
+        $inDouble = false;
+        $keywordUpper = strtoupper($keyword);
+        $keywordLen = strlen($keywordUpper);
+
+        for ($i = 0; $i < $len; $i++) {
+            $ch = $query[$i];
+
+            if ($ch === "'" && !$inDouble) {
+                $inSingle = !$inSingle;
+                continue;
+            }
+            if ($ch === '"' && !$inSingle) {
+                $inDouble = !$inDouble;
+                continue;
+            }
+            if ($inSingle || $inDouble) {
+                continue;
+            }
+
+            if ($ch === '(') {
+                $depth++;
+                continue;
+            }
+            if ($ch === ')') {
+                if ($depth > 0) {
+                    $depth--;
+                }
+                continue;
+            }
+            if ($depth !== 0) {
+                continue;
+            }
+
+            if ($i + $keywordLen <= $len) {
+                $slice = strtoupper(substr($query, $i, $keywordLen));
+                if ($slice === $keywordUpper) {
+                    $before = $i > 0 ? $query[$i - 1] : ' ';
+                    $after = ($i + $keywordLen < $len) ? $query[$i + $keywordLen] : ' ';
+                    if (!ctype_alnum($before) && $before !== '_' && !ctype_alnum($after) && $after !== '_') {
+                        return $i;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
     public function getPeriodeList()
     {
         try {
@@ -483,10 +830,12 @@ class BorangController extends Controller
     {
         try {
             $units = DB::connection('legacy')
-                ->table('mutu.ms_unit as u')
+                ->table('mutu.bp_settingborang_ui as s')
+                ->join('mutu.ms_unit as u', 's.kodeunit', '=', 'u.kodeunit')
                 ->select('u.kodeunit', 'u.namaunit', 'u.program')
-                ->where('u.periodebanpt', $periodebanpt)
-                ->where('u.kodebanpt', $kodebanpt)
+                ->where('s.periodebanpt', $periodebanpt)
+                ->where('s.kodebanpt', $kodebanpt)
+                ->distinct()
                 ->orderBy('u.namaunit')
                 ->get();
 

@@ -97,9 +97,68 @@
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Source
                                         Query</label>
+                                    <div class="mb-2 flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
+                                        <span>Scope:</span>
+                                        <select v-model="perUnitScope"
+                                            class="rounded-md border border-gray-300 px-2 py-1 text-sm dark:bg-gray-700 dark:border-gray-600">
+                                            <option value="all">All Unit</option>
+                                            <option value="perunit">Per Unit</option>
+                                        </select>
+                                        <span v-if="perUnitScope === 'perunit'" class="text-xs">
+                                            Tambahkan filter unit ke query.
+                                        </span>
+                                    </div>
                                     <textarea v-model="form.source_query" rows="4"
                                         placeholder="SELECT * FROM table_name"
                                         class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-mono text-sm dark:bg-gray-700 dark:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"></textarea>
+                                    <div v-if="perUnitScope === 'perunit'" class="mt-4 space-y-4">
+                                        <div>
+                                            <label
+                                                class="block text-sm font-medium text-gray-700 dark:text-gray-300">Field
+                                                unit</label>
+                                            <select v-model="unitFilterField"
+                                                class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 dark:bg-gray-700 dark:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                                                <option value="kodeunit">kodeunit</option>
+                                                <option value="namaunit">namaunit</option>
+                                                <option value="idunit">idunit</option>
+                                            </select>
+                                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                                Placeholder query akan menggunakan <code>:{{ unitFilterField }}</code>.
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nama
+                                                kolom unit di query</label>
+                                            <input v-model="unitFilterColumn" type="text"
+                                                placeholder="contoh: kodeunit / namaunit / u.kodeunit"
+                                                class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 dark:bg-gray-700 dark:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nilai
+                                                unit (untuk test)</label>
+                                            <div class="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                <select v-model="unitValueSource"
+                                                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600">
+                                                    <option value="list">Pilih dari daftar unit</option>
+                                                    <option value="manual">Input manual</option>
+                                                </select>
+                                                <select v-if="unitValueSource === 'list'" v-model="testUnitValue"
+                                                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600">
+                                                    <option value="">Pilih unit</option>
+                                                    <option v-for="unit in unitOptions" :key="unit.value"
+                                                        :value="unit.value">
+                                                        {{ unit.label }}
+                                                    </option>
+                                                </select>
+                                                <input v-else v-model="testUnitValue" type="text"
+                                                    placeholder="contoh: 4302162201 / Akuntansi"
+                                                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+                                            </div>
+                                        </div>
+                                    </div>
                                     <button type="button" @click="testQuery"
                                         :disabled="!form.source_query || testingQuery"
                                         class="mt-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50">
@@ -316,6 +375,7 @@ const butirList = ref([]);
 const butirStats = ref(null);
 const errors = ref({});
 const dataCount = ref(0);
+const editionUnits = ref([]);
 
 const form = ref({
     kodebanpt: '',
@@ -328,6 +388,11 @@ const form = ref({
 });
 
 const columns = ref([]);
+const perUnitScope = ref('all');
+const unitFilterField = ref('kodeunit');
+const unitFilterColumn = ref('kodeunit');
+const unitValueSource = ref('list');
+const testUnitValue = ref('');
 
 const isEdit = computed(() => !!route.params.kodebanpt);
 
@@ -342,6 +407,43 @@ const loadEditions = async () => {
     }
 };
 
+const loadEditionUnits = async () => {
+    if (!form.value.kodebanpt) {
+        editionUnits.value = [];
+        return;
+    }
+
+    try {
+        const response = await get(`/api/borang-mapping/edition/${form.value.kodebanpt}/detail`);
+        if (response.success && response.data?.units) {
+            editionUnits.value = response.data.units;
+            if (unitValueSource.value === 'list' && !testUnitValue.value) {
+                const first = unitOptions.value[0];
+                testUnitValue.value = first ? first.value : '';
+            }
+        } else {
+            editionUnits.value = [];
+        }
+    } catch (error) {
+        console.error('Error loading edition units:', error);
+        editionUnits.value = [];
+    }
+};
+
+const unitOptions = computed(() => {
+    const options = [];
+    const field = unitFilterField.value;
+
+    editionUnits.value.forEach((unit) => {
+        const value = unit[field];
+        if (!value) return;
+        const label = `${unit.kodeunit || '-'} - ${unit.namaunit || '-'}${unit.program ? ` (${unit.program})` : ''}`;
+        options.push({ value: String(value), label });
+    });
+
+    return options;
+});
+
 const loadButir = async () => {
     if (!form.value.kodebanpt) {
         butirList.value = [];
@@ -350,7 +452,9 @@ const loadButir = async () => {
     }
 
     try {
-        const response = await get(`/api/borang-mapping/butir/${form.value.kodebanpt}`);
+        const includeNobutir = isEdit.value ? (form.value.nobutir || route.params.nobutir) : '';
+        const includeParam = includeNobutir ? `?include=${encodeURIComponent(includeNobutir)}` : '';
+        const response = await get(`/api/borang-mapping/butir/${form.value.kodebanpt}${includeParam}`);
         if (response.success && Array.isArray(response.data)) {
             butirList.value = response.data;
             butirStats.value = {
@@ -386,6 +490,16 @@ const loadMapping = async () => {
             form.value.source_table = mapping.source_table || '';
             form.value.source_query = mapping.source_query || '';
             form.value.description = mapping.description || '';
+            perUnitScope.value = mapping.source_query?.includes(':kodeunit') ? 'perunit' : 'all';
+            if (mapping.source_query?.includes(':namaunit')) {
+                perUnitScope.value = 'perunit';
+                unitFilterField.value = 'namaunit';
+            } else if (mapping.source_query?.includes(':idunit')) {
+                perUnitScope.value = 'perunit';
+                unitFilterField.value = 'idunit';
+            } else {
+                unitFilterField.value = 'kodeunit';
+            }
 
             // Load columns
             if (response.columns && Array.isArray(response.columns)) {
@@ -409,6 +523,25 @@ const loadMapping = async () => {
         router.push('/mutu/akreditasi-old/mapping');
     } finally {
         loading.value = false;
+    }
+};
+
+const applyPerUnitScope = () => {
+    const query = form.value.source_query || '';
+    const paramName = unitFilterField.value || 'kodeunit';
+    const column = unitFilterColumn.value || paramName;
+
+    if (perUnitScope.value === 'perunit') {
+        if (query.includes(`:${paramName}`)) {
+            return;
+        }
+        const inserted = insertUnitFilter(query, column, paramName);
+        form.value.source_query = inserted;
+        return;
+    }
+
+    if (query.includes(`:${paramName}`)) {
+        form.value.source_query = removeUnitFilter(query, column, paramName);
     }
 };
 
@@ -457,6 +590,11 @@ const testQuery = async () => {
         const response = await post('/api/borang-mapping/test-query', {
             source_query: form.value.source_query,
             db_connection: form.value.db_connection,
+            kodeunit: perUnitScope.value === 'perunit' && unitFilterField.value === 'kodeunit'
+                ? (testUnitValue.value || '')
+                : '',
+            unit_filter_param: perUnitScope.value === 'perunit' ? unitFilterField.value : null,
+            unit_filter_value: perUnitScope.value === 'perunit' ? (testUnitValue.value || '') : null,
         });
 
         queryTestResult.value = {
@@ -549,10 +687,140 @@ const saveMapping = async () => {
 // Watch for edition changes to load butir
 watch(() => form.value.kodebanpt, () => {
     loadButir();
+    loadEditionUnits();
 });
+
+watch(() => perUnitScope.value, () => {
+    applyPerUnitScope();
+});
+
+watch(() => unitFilterField.value, () => {
+    unitFilterColumn.value = getDefaultUnitColumn(unitFilterField.value);
+    testUnitValue.value = getDefaultUnitValue(unitFilterField.value);
+    if (perUnitScope.value === 'perunit') {
+        applyPerUnitScope();
+    }
+});
+
+watch(() => unitFilterColumn.value, () => {
+    if (perUnitScope.value === 'perunit') {
+        applyPerUnitScope();
+    }
+});
+
+watch(() => unitValueSource.value, () => {
+    testUnitValue.value = getDefaultUnitValue(unitFilterField.value);
+});
+
+const getDefaultUnitColumn = (field) => {
+    if (field === 'namaunit') return 'namaunit';
+    if (field === 'idunit') return 'idunit';
+    return 'kodeunit';
+};
+
+const getDefaultUnitValue = (field) => {
+    if (unitValueSource.value !== 'list') {
+        return testUnitValue.value;
+    }
+    const options = unitOptions.value;
+    const found = options.find((option) => option.value);
+    return found ? found.value : '';
+};
+
+const insertUnitFilter = (query, column, paramName) => {
+    let nextQuery = query.trim();
+    if (!nextQuery) return nextQuery;
+    if (nextQuery.endsWith(';')) {
+        nextQuery = nextQuery.slice(0, -1);
+    }
+
+    const insertPos = findClauseInsertPosition(nextQuery);
+    const hasWhere = hasTopLevelWhere(nextQuery);
+    const prefix = hasWhere ? ' AND ' : ' WHERE ';
+    const clause = `${column} = :${paramName}`;
+
+    if (insertPos !== null) {
+        return nextQuery.slice(0, insertPos) + prefix + clause + ' ' + nextQuery.slice(insertPos);
+    }
+
+    return nextQuery + prefix + clause;
+};
+
+const removeUnitFilter = (query, column, paramName) => {
+    let nextQuery = query;
+    const pattern = new RegExp(`\\s+(and|where)\\s+${column.replace('.', '\\\\.')}\\s*=\\s*:${paramName}\\b`, 'ig');
+    nextQuery = nextQuery.replace(pattern, '');
+    return nextQuery.trim();
+};
+
+const findClauseInsertPosition = (query) => {
+    const keywords = ['ORDER BY', 'GROUP BY', 'HAVING', 'LIMIT', 'OFFSET'];
+    const positions = keywords
+        .map((keyword) => findTopLevelKeywordPosition(query, keyword))
+        .filter((pos) => pos !== null);
+    return positions.length ? Math.min(...positions) : null;
+};
+
+const hasTopLevelWhere = (query) => {
+    return findTopLevelKeywordPosition(query, 'WHERE') !== null;
+};
+
+const findTopLevelKeywordPosition = (query, keyword) => {
+    const len = query.length;
+    let depth = 0;
+    let inSingle = false;
+    let inDouble = false;
+    const keywordUpper = keyword.toUpperCase();
+    const keywordLen = keywordUpper.length;
+
+    for (let i = 0; i < len; i += 1) {
+        const ch = query[i];
+
+        if (ch === "'" && !inDouble) {
+            inSingle = !inSingle;
+            continue;
+        }
+        if (ch === '"' && !inSingle) {
+            inDouble = !inDouble;
+            continue;
+        }
+        if (inSingle || inDouble) continue;
+
+        if (ch === '(') {
+            depth += 1;
+            continue;
+        }
+        if (ch === ')') {
+            depth = Math.max(depth - 1, 0);
+            continue;
+        }
+        if (depth !== 0) continue;
+
+        if (i + keywordLen <= len) {
+            const slice = query.slice(i, i + keywordLen).toUpperCase();
+            if (slice === keywordUpper) {
+                const before = i > 0 ? query[i - 1] : ' ';
+                const after = i + keywordLen < len ? query[i + keywordLen] : ' ';
+                const beforeOk = !/[A-Za-z0-9_]/.test(before);
+                const afterOk = !/[A-Za-z0-9_]/.test(after);
+                if (beforeOk && afterOk) {
+                    return i;
+                }
+            }
+        }
+    }
+    return null;
+};
 
 onMounted(async () => {
     await loadEditions();
+    if (!isEdit.value && route.query && route.query.kodebanpt) {
+        form.value.kodebanpt = String(route.query.kodebanpt);
+    }
+    if (!isEdit.value && route.query && route.query.nobutir) {
+        form.value.nobutir = String(route.query.nobutir);
+    }
     await loadMapping();
 });
 </script>
+

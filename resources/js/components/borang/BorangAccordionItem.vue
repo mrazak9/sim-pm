@@ -48,9 +48,11 @@
         </div>
 
         <!-- Additional Info (for selected item) -->
-        <div v-if="isSelected && item.uraian" class="mt-2 text-xs text-gray-600 dark:text-gray-400 italic">
-          {{ item.uraian }}
-        </div>
+        <div
+          v-if="isSelected && item.uraian"
+          class="mt-2 text-xs text-gray-600 dark:text-gray-400 italic"
+          v-html="sanitizeHtml(item.uraian)"
+        ></div>
       </div>
     </div>
 
@@ -129,6 +131,28 @@ const handleClick = () => {
   if (hasChildren.value && !isExpanded.value) {
     emit('toggle-expand', props.item.nobutir);
   }
+};
+
+const sanitizeHtml = (html) => {
+  if (!html) return '';
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  doc.querySelectorAll('script, style').forEach((el) => el.remove());
+  doc.querySelectorAll('*').forEach((el) => {
+    [...el.attributes].forEach((attr) => {
+      const name = attr.name.toLowerCase();
+      const value = attr.value || '';
+      if (name.startsWith('on')) {
+        el.removeAttribute(attr.name);
+      }
+      if ((name === 'href' || name === 'src') && value.trim().toLowerCase().startsWith('javascript:')) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+
+  return doc.body.innerHTML;
 };
 
 // Animation helpers

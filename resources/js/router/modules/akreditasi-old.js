@@ -133,6 +133,26 @@ export default [
           breadcrumb: 'Mapping',
         },
       },
+      // Mapping Detail
+      {
+        path: 'mapping/:kodebanpt/detail',
+        name: 'akreditasi-old-mapping-detail',
+        component: () => import('@/views/akreditasi_old/BorangOldMappingDetail.vue'),
+        meta: {
+          title: 'Detail Mapping - Akreditasi Old',
+          breadcrumb: 'Detail Mapping',
+        },
+      },
+      // Mapping by edition (per butir)
+      {
+        path: 'mapping/:kodebanpt/butir',
+        name: 'akreditasi-old-mapping-edition',
+        component: () => import('@/views/akreditasi_old/BorangOldMappingEdition.vue'),
+        meta: {
+          title: 'Mapping Per Butir - Akreditasi Old',
+          breadcrumb: 'Mapping Per Butir',
+        },
+      },
       // Mapping Form (Create)
       {
         path: 'mapping/create',
@@ -161,6 +181,25 @@ export default [
         meta: {
           title: 'Edit Column Labels - Akreditasi Old',
           breadcrumb: 'Edit Column Labels',
+        },
+      },
+      // Penilaian Borang
+      {
+        path: 'penilaian',
+        name: 'akreditasi-old-penilaian',
+        component: () => import('@/views/akreditasi_old/PenilaianBorangList.vue'),
+        meta: {
+          title: 'Penilaian Borang - Akreditasi Old',
+          breadcrumb: 'Penilaian Borang',
+        },
+      },
+      {
+        path: 'penilaian/:periodebanpt/:kodeunit/:idpegawai/:kodebanpt',
+        name: 'akreditasi-old-penilaian-detail',
+        component: () => import('@/views/akreditasi_old/PenilaianBorangDetail.vue'),
+        meta: {
+          title: 'Penilaian Detail - Akreditasi Old',
+          breadcrumb: 'Penilaian Detail',
         },
       },
     ],
