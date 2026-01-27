@@ -1629,11 +1629,116 @@
         </transition>
       </div>
 
-      <!-- Menu Group: Akreditasi -->
+      <!-- Menu Group: Akreditasi (Old - utama) -->
+      <div class="mb-6">
+        <button @click="toggleAkreditasiOld" :title="!sidebarExpanded && !sidebarMobileOpen ? 'Akreditasi' : ''"
+          class="mb-2 flex w-full items-center justify-between rounded-lg px-2 py-2 text-xs font-semibold uppercase text-gray-400 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">
+          <span v-if="sidebarExpanded || sidebarMobileOpen">AKREDITASI</span>
+          <span v-else class="flex w-full justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+          <svg v-if="sidebarExpanded || sidebarMobileOpen"
+            :class="['h-4 w-4 transition-transform', akreditasiOldOpen ? 'rotate-180' : '']" fill="none"
+            stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <transition enter-active-class="transition-all duration-200 ease-out" enter-from-class="max-h-0 opacity-0"
+          enter-to-class="max-h-96 opacity-100" leave-active-class="transition-all duration-200 ease-in"
+          leave-from-class="max-h-96 opacity-100" leave-to-class="max-h-0 opacity-0">
+          <ul v-show="akreditasiOldOpen" class="space-y-2 overflow-hidden">
+            <!-- Dashboard -->
+            <li>
+              <router-link to="/mutu/akreditasi-old" @click="closeMobileSidebar" :class="[
+                'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
+                $route.path === '/mutu/akreditasi-old'
+                  ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+              ]">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span v-if="sidebarExpanded || sidebarMobileOpen">Dashboard</span>
+              </router-link>
+            </li>
+
+            <!-- Periodebanpt -->
+            <li>
+              <router-link to="/mutu/akreditasi-old/periode" @click="closeMobileSidebar" :class="[
+                'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
+                $route.path.startsWith('/mutu/akreditasi-old/periode')
+                  ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+              ]">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span v-if="sidebarExpanded || sidebarMobileOpen">Periodebanpt</span>
+              </router-link>
+            </li>
+
+            <!-- Daftar Pengisian Butir Akreditasi -->
+            <li>
+              <router-link to="/mutu/akreditasi-old/list" @click="closeMobileSidebar" :class="[
+                'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
+                $route.path === '/mutu/akreditasi-old/list'
+                  ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+              ]">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span v-if="sidebarExpanded || sidebarMobileOpen">Pengisian Butir Akreditasi</span>
+              </router-link>
+            </li>
+
+            <!-- Mapping Butir -->
+            <li>
+              <router-link to="/mutu/akreditasi-old/mapping" @click="closeMobileSidebar" :class="[
+                'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
+                $route.path === '/mutu/akreditasi-old/mapping'
+                  ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+              ]">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span v-if="sidebarExpanded || sidebarMobileOpen">Mapping Butir</span>
+              </router-link>
+            </li>
+
+            <!-- Penilaian Borang -->
+            <li>
+              <router-link to="/mutu/akreditasi-old/penilaian" @click="closeMobileSidebar" :class="[
+                'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
+                $route.path === '/mutu/akreditasi-old/penilaian'
+                  ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
+                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+              ]">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 5h6m-6 4h6m-6 4h6m-3 4h3m-8-8h.01M7 21h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span v-if="sidebarExpanded || sidebarMobileOpen">Penilaian</span>
+              </router-link>
+            </li>
+          </ul>
+        </transition>
+      </div>
+
+      <!-- Menu Group: Akreditasi (Baru) -->
       <div class="mb-6">
         <button @click="toggleAkreditasi" :title="!sidebarExpanded && !sidebarMobileOpen ? 'Akreditasi' : ''"
           class="mb-2 flex w-full items-center justify-between rounded-lg px-2 py-2 text-xs font-semibold uppercase text-gray-400 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">
-          <span v-if="sidebarExpanded || sidebarMobileOpen">AKREDITASI</span>
+          <span v-if="sidebarExpanded || sidebarMobileOpen">AKREDITASI (BARU)</span>
           <span v-else class="flex w-full justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1779,116 +1884,6 @@
               </router-link>
             </li>
 
-            <!-- Akreditasi Old (Legacy System) with Submenus -->
-            <li>
-              <button @click="toggleAkreditasiOld"
-                :title="!sidebarExpanded && !sidebarMobileOpen ? 'Akreditasi Old' : ''"
-                class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-colors" :class="[
-                  $route.path.startsWith('/mutu/akreditasi-old')
-                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                ]">
-                <div class="flex items-center gap-3">
-                  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span v-if="sidebarExpanded || sidebarMobileOpen">Akreditasi Old</span>
-                </div>
-                <svg v-if="sidebarExpanded || sidebarMobileOpen"
-                  :class="['h-4 w-4 transition-transform', akreditasiOldOpen ? 'rotate-180' : '']" fill="none"
-                  stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-
-              <!-- Akreditasi Old Submenus -->
-              <transition enter-active-class="transition-all duration-200 ease-out" enter-from-class="max-h-0 opacity-0"
-                enter-to-class="max-h-96 opacity-100" leave-active-class="transition-all duration-200 ease-in"
-                leave-from-class="max-h-96 opacity-100" leave-to-class="max-h-0 opacity-0">
-                <ul v-show="akreditasiOldOpen" class="space-y-2 overflow-hidden mt-2">
-                  <!-- Dashboard -->
-                  <li>
-                    <router-link to="/mutu/akreditasi-old" @click="closeMobileSidebar" :class="[
-                      'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                      $route.path === '/mutu/akreditasi-old'
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    ]">
-                      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                      </svg>
-                      <span v-if="sidebarExpanded || sidebarMobileOpen">Dashboard</span>
-                    </router-link>
-                  </li>
-
-                  <!-- Periodebanpt -->
-                  <li>
-                    <router-link to="/mutu/akreditasi-old/periode" @click="closeMobileSidebar" :class="[
-                      'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                      $route.path.startsWith('/mutu/akreditasi-old/periode')
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    ]">
-                      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                      <span v-if="sidebarExpanded || sidebarMobileOpen">Periodebanpt</span>
-                    </router-link>
-                  </li>
-
-                  <!-- Daftar Pengisian Butir Akreditasi -->
-                  <li>
-                    <router-link to="/mutu/akreditasi-old/list" @click="closeMobileSidebar" :class="[
-                      'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                      $route.path === '/mutu/akreditasi-old/list'
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    ]">
-                      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                      <span v-if="sidebarExpanded || sidebarMobileOpen">Pengisian Butir Akreditasi</span>
-                    </router-link>
-                  </li>
-
-                  <!-- Mapping Butir -->
-                  <li>
-                    <router-link to="/mutu/akreditasi-old/mapping" @click="closeMobileSidebar" :class="[
-                      'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                      $route.path === '/mutu/akreditasi-old/mapping'
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    ]">
-                      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M13 10V3L4 14h7v7l9-11h-7z" />
-                      </svg>
-                      <span v-if="sidebarExpanded || sidebarMobileOpen">Mapping Butir</span>
-                    </router-link>
-                  </li>
-
-                  <!-- Penilaian Borang -->
-                  <li>
-                    <router-link to="/mutu/akreditasi-old/penilaian" @click="closeMobileSidebar" :class="[
-                      'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                      $route.path === '/mutu/akreditasi-old/penilaian'
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    ]">
-                      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M9 5h6m-6 4h6m-6 4h6m-3 4h3m-8-8h.01M7 21h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                      <span v-if="sidebarExpanded || sidebarMobileOpen">Penilaian</span>
-                    </router-link>
-                  </li>
-                </ul>
-              </transition>
-            </li>
           </ul>
         </transition>
       </div>
@@ -2027,6 +2022,7 @@ const closeAllLevel1Menus = () => {
   usersOpen.value = false;
   ikuOpen.value = false;
   akreditasiOpen.value = false;
+  akreditasiOldOpen.value = false;
   referensiOpen.value = false;
 };
 
@@ -2088,7 +2084,11 @@ const toggleAkreditasi = () => {
 };
 
 const toggleAkreditasiOld = () => {
+  if (!akreditasiOldOpen.value) {
+    closeAllLevel1Menus();
+  }
   akreditasiOldOpen.value = !akreditasiOldOpen.value;
+  localStorage.setItem('sidebar_activeMenu', akreditasiOldOpen.value ? 'akreditasiOld' : '');
   localStorage.setItem('sidebar_akreditasi_old', akreditasiOldOpen.value);
 };
 
@@ -2269,6 +2269,9 @@ onMounted(() => {
       case 'akreditasi':
         akreditasiOpen.value = true;
         break;
+      case 'akreditasiOld':
+        akreditasiOldOpen.value = true;
+        break;
       case 'referensi':
         referensiOpen.value = true;
         break;
@@ -2281,6 +2284,11 @@ onMounted(() => {
   // Auto-open menu group based on current route
   if ($route.path.startsWith('/kuesioner/')) {
     kuesionerOpen.value = true;
+  }
+  if ($route.path.startsWith('/mutu/akreditasi-old')) {
+    akreditasiOldOpen.value = true;
+  } else if ($route.path.startsWith('/mutu/akreditasi')) {
+    akreditasiOpen.value = true;
   }
 
   // Level 2 states

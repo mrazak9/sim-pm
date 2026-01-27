@@ -454,6 +454,10 @@ class BorangMappingController extends Controller
     public function getEditions(Request $request)
     {
         try {
+            $edisiFrom = $request->query('edisi_from');
+            $edisiTo = $request->query('edisi_to');
+            $kodelevel = $request->query('kodelevel');
+
             $unitCounts = DB::connection('legacy')
                 ->table('mutu.bp_settingborang_ui')
                 ->select('kodebanpt', DB::raw('COUNT(DISTINCT kodeunit) as unit_count'))
@@ -477,8 +481,23 @@ class BorangMappingController extends Controller
                     DB::raw('COALESCE(s.unit_count, 0) as unit_count')
                 )
                 ->where('b.isaktif', 'Y')
+                ->when($kodelevel, function ($query) use ($kodelevel) {
+                    $query->where('b.kodelevel', $kodelevel);
+                })
                 ->orderByDesc('unit_count')
                 ->orderBy('b.kodebanpt')
+                ->when($edisiFrom, function ($query) use ($edisiFrom) {
+                    $year = (int) $edisiFrom;
+                    if ($year > 0) {
+                        $query->whereYear('b.edisi', '>=', $year);
+                    }
+                })
+                ->when($edisiTo, function ($query) use ($edisiTo) {
+                    $year = (int) $edisiTo;
+                    if ($year > 0) {
+                        $query->whereYear('b.edisi', '<=', $year);
+                    }
+                })
                 ->get();
 
             return response()->json([
