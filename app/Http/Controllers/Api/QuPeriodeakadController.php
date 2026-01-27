@@ -46,7 +46,7 @@ class QuPeriodeakadController extends Controller
                 ], 422);
             }
 
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('mutu.qu_periodeakad')
                 ->where('idperiode', $request->idperiode)
                 ->exists();
@@ -58,7 +58,7 @@ class QuPeriodeakadController extends Controller
                 ], 422);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('mutu.qu_periodeakad')
                 ->insert([
                     'idperiode' => $request->idperiode,
@@ -80,7 +80,7 @@ class QuPeriodeakadController extends Controller
     public function show($idperiode)
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('mutu.qu_periodeakad')
                 ->where('idperiode', $idperiode)
                 ->first();
@@ -122,3 +122,4 @@ class QuPeriodeakadController extends Controller
         }
     }
 }
+

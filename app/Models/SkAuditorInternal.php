@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class SkAuditorInternal extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_pengangkatan';
     protected $primaryKey = 'pengangkatan';
     public $incrementing = false;
@@ -56,3 +56,4 @@ class SkAuditorInternal extends Model
         return $query->where('isaktif', 'T');
     }
 }
+

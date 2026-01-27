@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::connection('legacy')->table('mutu.borang_mapping', function (Blueprint $table) {
+        Schema::connection('simmutu')->table('mutu.borang_mapping', function (Blueprint $table) {
             // Drop all c1_label to c20_label columns
             $columns = [];
             for ($i = 1; $i <= 20; $i++) {
@@ -26,7 +26,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('legacy')->table('mutu.borang_mapping', function (Blueprint $table) {
+        Schema::connection('simmutu')->table('mutu.borang_mapping', function (Blueprint $table) {
             // Add back all c1_label to c20_label columns
             for ($i = 1; $i <= 20; $i++) {
                 $table->string("c{$i}_label", 100)->nullable()->after("nobutir");
@@ -34,3 +34,4 @@ return new class extends Migration
         });
     }
 };
+

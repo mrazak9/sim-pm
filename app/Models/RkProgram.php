@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class RkProgram extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.rk_program';
     protected $primaryKey = 'kodeprogram';
     public $incrementing = false;
@@ -36,3 +36,4 @@ class RkProgram extends Model
         return $this->belongsTo(RkSasaran::class, 'kodesasaran', 'kodesasaran');
     }
 }
+

@@ -29,7 +29,7 @@ class MsIndexKuesionerController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'kodeindex' => 'required|string|max:20|unique:legacy.mutu.ms_indexkuesioner,kodeindex',
+            'kodeindex' => 'required|string|max:20|unique:simmutu.mutu.ms_indexkuesioner,kodeindex',
             'keteranganindex' => 'required|string|max:255',
             'minnilai' => 'required|numeric|min:0',
             'maknilai' => 'required|numeric|min:0|gte:minnilai',
@@ -169,3 +169,4 @@ class MsIndexKuesionerController extends Controller
         ]);
     }
 }
+

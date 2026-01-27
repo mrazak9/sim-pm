@@ -16,7 +16,7 @@ class FixMutuMenuUrlSeeder extends Seeder
     public function run(): void
     {
         try {
-            // DB::connection('legacy')->beginTransaction();
+            // DB::connection('simmutu')->beginTransaction();
             DB::connection()->beginTransaction();
 
             // Mapping menu yang perlu diperbaiki
@@ -162,7 +162,7 @@ class FixMutuMenuUrlSeeder extends Seeder
             $skippedCount = 0;
 
             foreach ($menuMappings as $oldFile => $newFile) {
-                $result = DB::connection('legacy')
+                $result = DB::connection('simmutu')
                     ->table('gate.sc_menu')
                     ->where('kodemodul', 'MUTU')
                     ->where('namafile', $oldFile)
@@ -176,13 +176,13 @@ class FixMutuMenuUrlSeeder extends Seeder
                 }
             }
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
 
             $this->command->info("\n=== Selesai ===");
             $this->command->info("Total menu diupdate: {$updatedCount}");
             $this->command->info("Total menu dilewati (tidak ditemukan): {$skippedCount}");
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             $this->command->error('Error: ' . $e->getMessage());
             Log::error('Failed to fix MUTU menu URLs', [
                 'error' => $e->getMessage(),
@@ -191,3 +191,4 @@ class FixMutuMenuUrlSeeder extends Seeder
         }
     }
 }
+

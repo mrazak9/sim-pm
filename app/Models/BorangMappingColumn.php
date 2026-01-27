@@ -9,7 +9,7 @@ class BorangMappingColumn extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.borang_mapping_columns';
     protected $primaryKey = 'id';
     public $timestamps = true;
@@ -137,3 +137,4 @@ class BorangMappingColumn extends Model
         return "c{$this->column_number}";
     }
 }
+

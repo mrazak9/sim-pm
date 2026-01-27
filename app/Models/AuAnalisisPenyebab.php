@@ -9,7 +9,7 @@ class AuAnalisisPenyebab extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_analispenyebab';
     protected $primaryKey = 'kodeanalispenyebab';
     public $incrementing = true;
@@ -40,3 +40,4 @@ class AuAnalisisPenyebab extends Model
         });
     }
 }
+

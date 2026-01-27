@@ -174,7 +174,7 @@ class BorangStructureService
 
         try {
             // Fetch flat data from database
-            $flatData = DB::connection('legacy')
+            $flatData = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->select([
                     'nobutir',
@@ -234,7 +234,7 @@ class BorangStructureService
     public function getFlatList(string $kodebanpt): array
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->select([
                     'nobutir',
@@ -286,7 +286,7 @@ class BorangStructureService
     public function getCountByLevel(string $kodebanpt): array
     {
         try {
-            $counts = DB::connection('legacy')
+            $counts = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->select('level', DB::raw('COUNT(*) as count'))
                 ->where('kodebanpt', $kodebanpt)
@@ -307,3 +307,4 @@ class BorangStructureService
         }
     }
 }
+

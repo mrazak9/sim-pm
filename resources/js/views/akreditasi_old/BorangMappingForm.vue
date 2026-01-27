@@ -72,7 +72,7 @@
                                         Connection</label>
                                     <select v-model="form.db_connection"
                                         class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 dark:bg-gray-700 dark:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
-                                        <option value="legacy">Legacy</option>
+                                        <option value="simmutu">SIMMUTU</option>
                                         <option value="siakad">SIAKAD</option>
                                         <option value="mutu">Mutu</option>
                                         <option value="gate">Gate</option>
@@ -380,7 +380,7 @@ const editionUnits = ref([]);
 const form = ref({
     kodebanpt: '',
     nobutir: '',
-    db_connection: 'legacy',
+    db_connection: 'simmutu',
     is_active: true,
     source_table: '',
     source_query: '',
@@ -485,7 +485,7 @@ const loadMapping = async () => {
             const mapping = response.data;
             form.value.kodebanpt = mapping.kodebanpt;
             form.value.nobutir = mapping.nobutir;
-            form.value.db_connection = mapping.db_connection || 'legacy';
+            form.value.db_connection = mapping.db_connection || 'simmutu';
             form.value.is_active = mapping.is_active === 'Y' || mapping.is_active === true;
             form.value.source_table = mapping.source_table || '';
             form.value.source_query = mapping.source_query || '';
@@ -823,4 +823,5 @@ onMounted(async () => {
     await loadMapping();
 });
 </script>
+
 

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MsPengumuman extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.ms_pengumuman';
     protected $primaryKey = 'idpengumuman';
     public $timestamps = false;
@@ -66,3 +66,4 @@ class MsPengumuman extends Model
         return $isPosted && $notExpired;
     }
 }
+

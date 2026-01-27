@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::connection('legacy')->create('mutu.borang_mapping_columns', function (Blueprint $table) {
+        Schema::connection('simmutu')->create('mutu.borang_mapping_columns', function (Blueprint $table) {
             $table->id();
 
             // Foreign keys ke borang_mapping
@@ -48,6 +48,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('legacy')->dropIfExists('mutu.borang_mapping_columns');
+        Schema::connection('simmutu')->dropIfExists('mutu.borang_mapping_columns');
     }
 };
+

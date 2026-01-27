@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class QuPeriodequisioner extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.qu_periodequisioner';
     protected $primaryKey = 'periodequisioner';
     public $incrementing = false;
@@ -24,7 +24,7 @@ class QuPeriodequisioner extends Model
 
     public static function getFilteredData($filters = [], $page = 1, $perPage = 20, $sortBy = 'periodequisioner', $sortDir = 'asc')
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_periodequisioner');
 
         // Apply search filter
@@ -69,7 +69,7 @@ class QuPeriodequisioner extends Model
 
     public static function findByKode($periodequisioner)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_periodequisioner')
             ->where('periodequisioner', $periodequisioner)
             ->first();
@@ -77,14 +77,14 @@ class QuPeriodequisioner extends Model
 
     public static function createData($data)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_periodequisioner')
             ->insert($data);
     }
 
     public static function updateData($periodequisioner, $data)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_periodequisioner')
             ->where('periodequisioner', $periodequisioner)
             ->update($data);
@@ -92,7 +92,7 @@ class QuPeriodequisioner extends Model
 
     public static function deleteData($periodequisioner)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_periodequisioner')
             ->where('periodequisioner', $periodequisioner)
             ->delete();
@@ -100,7 +100,7 @@ class QuPeriodequisioner extends Model
 
     public static function checkKodeExists($periodequisioner, $excludeKode = null)
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_periodequisioner')
             ->where('periodequisioner', $periodequisioner);
 
@@ -111,3 +111,5 @@ class QuPeriodequisioner extends Model
         return $query->exists();
     }
 }
+
+

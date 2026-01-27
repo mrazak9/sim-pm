@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class LvUserGroup extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.lv_usergroup';
     protected $primaryKey = 'kodegroup';
     protected $keyType = 'string';
@@ -38,3 +38,4 @@ class LvUserGroup extends Model
         });
     }
 }
+

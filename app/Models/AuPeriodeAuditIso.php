@@ -9,7 +9,7 @@ class AuPeriodeAuditIso extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_periodeauditiso';
     protected $primaryKey = 'periodeauditiso';
     public $incrementing = false;
@@ -37,3 +37,4 @@ class AuPeriodeAuditIso extends Model
         return $this->hasMany(AuPenugasanIso::class, 'periodeauditiso', 'periodeauditiso');
     }
 }
+

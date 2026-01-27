@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class JenisDokumen extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.iso_jenisdoc';
     protected $primaryKey = 'kodejnsdoc';
     public $incrementing = false;
@@ -93,3 +93,4 @@ class JenisDokumen extends Model
         return $this->hasMany(UsulanDokumen::class, 'kodejnsdoc', 'kodejnsdoc');
     }
 }
+

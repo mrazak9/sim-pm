@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class SmPeriode extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'sm_periode';
     protected $primaryKey = 'id';
     public $timestamps = false;
@@ -45,3 +45,4 @@ class SmPeriode extends Model
         ];
     }
 }
+

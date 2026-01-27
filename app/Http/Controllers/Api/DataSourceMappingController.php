@@ -78,7 +78,7 @@ class DataSourceMappingController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'type' => 'required|string|in:mahasiswa,dosen,penelitian,pengabdian,publikasi,lulusan,custom',
-            'connection' => 'required|string|in:siakad,gate,legacy,mutu',
+            'connection' => 'required|string|in:siakad,gate,simmutu,mutu',
             'table_name' => 'required|string|max:255',
             'column_mappings' => 'required|array',
             'default_filters' => 'nullable|array',
@@ -141,7 +141,7 @@ class DataSourceMappingController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'string|max:255',
             'type' => 'string|in:mahasiswa,dosen,penelitian,pengabdian,publikasi,lulusan,custom',
-            'connection' => 'string|in:siakad,gate,legacy,mutu',
+            'connection' => 'string|in:siakad,gate,simmutu,mutu',
             'table_name' => 'string|max:255',
             'column_mappings' => 'array',
             'default_filters' => 'nullable|array',
@@ -590,3 +590,4 @@ class DataSourceMappingController extends Controller
         }
     }
 }
+

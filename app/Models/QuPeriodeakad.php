@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class QuPeriodeakad extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.qu_periodeakad';
     protected $primaryKey = 'idperiode';
     public $incrementing = false;
@@ -21,7 +21,7 @@ class QuPeriodeakad extends Model
 
     public static function getAllData()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_periodeakad')
             ->select('*')
             ->orderBy('idperiode', 'desc')
@@ -45,14 +45,14 @@ class QuPeriodeakad extends Model
 
             foreach ($sourceData as $row) {
                 // Cek apakah data sudah ada di database legacy (mutu)
-                $exists = DB::connection('legacy')
+                $exists = DB::connection('simmutu')
                     ->table('mutu.qu_periodeakad')
                     ->where('idperiode', $row->periode)
                     ->exists();
 
                 if ($exists) {
                     // Update data yang sudah ada
-                    DB::connection('legacy')
+                    DB::connection('simmutu')
                         ->table('mutu.qu_periodeakad')
                         ->where('idperiode', $row->periode)
                         ->update([
@@ -61,7 +61,7 @@ class QuPeriodeakad extends Model
                     $updated++;
                 } else {
                     // Insert data baru
-                    DB::connection('legacy')
+                    DB::connection('simmutu')
                         ->table('mutu.qu_periodeakad')
                         ->insert([
                             'idperiode' => $row->periode,
@@ -81,3 +81,5 @@ class QuPeriodeakad extends Model
         }
     }
 }
+
+

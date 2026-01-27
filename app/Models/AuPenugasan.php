@@ -9,7 +9,7 @@ class AuPenugasan extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_penugasan';
     protected $primaryKey = 'periodeaudit';
     public $incrementing = false;
@@ -69,3 +69,4 @@ class AuPenugasan extends Model
         });
     }
 }
+

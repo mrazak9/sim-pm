@@ -72,7 +72,7 @@ class DataSourceMapping extends Model
         return [
             'siakad' => 'SIAKAD',
             'gate' => 'GATE',
-            'legacy' => 'Legacy',
+            'simmutu' => 'SIMMUTU',
             'mutu' => 'Mutu',
         ];
     }

@@ -65,7 +65,7 @@ class SkAuditorInternalController extends Controller
     {
         try {
             $validated = $request->validate([
-                'pengangkatan' => 'required|string|max:5|unique:legacy.mutu.au_pengangkatan,pengangkatan',
+                'pengangkatan' => 'required|string|max:5|unique:simmutu.mutu.au_pengangkatan,pengangkatan',
                 'keterangan' => 'required|string|max:255',
                 'isaktif' => 'required|in:Y,T',
                 'tglsk' => 'required|date',
@@ -261,3 +261,4 @@ class SkAuditorInternalController extends Controller
         }
     }
 }
+

@@ -65,7 +65,7 @@ class MsDokumenpendController extends Controller
             }
 
             // Check duplicate
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('mutu.ms_dokumenpend')
                 ->where('kodedokumenpend', $request->kodedokumenpend)
                 ->where('kodebanpt', $request->kodebanpt)
@@ -79,7 +79,7 @@ class MsDokumenpendController extends Controller
                 ], 422);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('mutu.ms_dokumenpend')
                 ->insert([
                     'kodedokumenpend' => $request->kodedokumenpend,
@@ -115,7 +115,7 @@ class MsDokumenpendController extends Controller
                 ], 422);
             }
 
-            $updated = DB::connection('legacy')
+            $updated = DB::connection('simmutu')
                 ->table('mutu.ms_dokumenpend')
                 ->where('kodedokumenpend', $request->kodedokumenpend)
                 ->where('kodebanpt', $request->kodebanpt)
@@ -144,7 +144,7 @@ class MsDokumenpendController extends Controller
     public function destroy(Request $request)
     {
         try {
-            $deleted = DB::connection('legacy')
+            $deleted = DB::connection('simmutu')
                 ->table('mutu.ms_dokumenpend')
                 ->where('kodedokumenpend', $request->kodedokumenpend)
                 ->where('kodebanpt', $request->kodebanpt)
@@ -173,7 +173,7 @@ class MsDokumenpendController extends Controller
     public function getButirList($kodebanpt)
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->where('kodebanpt', $kodebanpt)
                 ->where('islampiran', 'Y')
@@ -192,3 +192,4 @@ class MsDokumenpendController extends Controller
         }
     }
 }
+

@@ -60,7 +60,7 @@ class AdminDashboardController extends Controller
                 ORDER BY t_logintime::date ASC
             ";
 
-            $data = DB::connection('legacy')->select($query);
+            $data = DB::connection('simmutu')->select($query);
 
             // Log raw data for debugging
             Log::info('Login Statistics Raw Data:', [
@@ -108,7 +108,7 @@ class AdminDashboardController extends Controller
     public function loginTimeDistribution(Request $request)
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('gate.sc_usersession')
                 ->selectRaw("EXTRACT(HOUR FROM t_logintime::timestamp) as hour")
                 ->whereRaw("t_logintime::date >= current_date - 13")
@@ -188,7 +188,7 @@ class AdminDashboardController extends Controller
     public function browserStatistics(Request $request)
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('gate.sc_usersession')
                 ->select('t_osname')
                 ->whereRaw("t_logintime::date >= current_date - 13")
@@ -397,3 +397,4 @@ class AdminDashboardController extends Controller
         }
     }
 }
+

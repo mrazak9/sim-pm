@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ManajemenRepresentatif extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.iso_mr';
     protected $primaryKey = 'idmr';
     public $incrementing = true;
@@ -81,3 +81,4 @@ class ManajemenRepresentatif extends Model
         });
     }
 }
+

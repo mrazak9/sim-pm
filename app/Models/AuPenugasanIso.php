@@ -9,7 +9,7 @@ class AuPenugasanIso extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_penugasaniso';
     protected $primaryKey = 'periodeauditiso';
     public $incrementing = false;
@@ -45,3 +45,4 @@ class AuPenugasanIso extends Model
         return $this->belongsTo(AuPeriodeAuditIso::class, 'periodeauditiso', 'periodeauditiso');
     }
 }
+

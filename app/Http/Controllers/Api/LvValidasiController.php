@@ -66,7 +66,7 @@ class LvValidasiController extends Controller
                 ], 422);
             }
 
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('mutu.lv_validasi')
                 ->where('kodevalidasi', $request->kodevalidasi)
                 ->exists();
@@ -78,7 +78,7 @@ class LvValidasiController extends Controller
                 ], 422);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('mutu.lv_validasi')
                 ->insert([
                     'kodevalidasi' => $request->kodevalidasi,
@@ -104,7 +104,7 @@ class LvValidasiController extends Controller
     public function show($kodevalidasi)
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('mutu.lv_validasi')
                 ->where('kodevalidasi', $kodevalidasi)
                 ->first();
@@ -154,7 +154,7 @@ class LvValidasiController extends Controller
                 ], 422);
             }
 
-            $updated = DB::connection('legacy')
+            $updated = DB::connection('simmutu')
                 ->table('mutu.lv_validasi')
                 ->where('kodevalidasi', $kodevalidasi)
                 ->update([
@@ -187,7 +187,7 @@ class LvValidasiController extends Controller
     public function destroy($kodevalidasi)
     {
         try {
-            $deleted = DB::connection('legacy')
+            $deleted = DB::connection('simmutu')
                 ->table('mutu.lv_validasi')
                 ->where('kodevalidasi', $kodevalidasi)
                 ->delete();
@@ -211,3 +211,4 @@ class LvValidasiController extends Controller
         }
     }
 }
+

@@ -62,7 +62,7 @@ class MsEvaluasidiriController extends Controller
             }
 
             // Check duplicate
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('mutu.ms_evaluasidiri')
                 ->where('kodekomp', $request->kodekomp)
                 ->where('kodebanpt', $request->kodebanpt)
@@ -75,7 +75,7 @@ class MsEvaluasidiriController extends Controller
                 ], 422);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('mutu.ms_evaluasidiri')
                 ->insert([
                     'kodekomp' => $request->kodekomp,
@@ -102,7 +102,7 @@ class MsEvaluasidiriController extends Controller
     public function show($kodekomp, $kodebanpt)
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('mutu.ms_evaluasidiri')
                 ->where('kodekomp', $kodekomp)
                 ->where('kodebanpt', $kodebanpt)
@@ -142,7 +142,7 @@ class MsEvaluasidiriController extends Controller
                 ], 422);
             }
 
-            $updated = DB::connection('legacy')
+            $updated = DB::connection('simmutu')
                 ->table('mutu.ms_evaluasidiri')
                 ->where('kodekomp', $kodekomp)
                 ->where('kodebanpt', $kodebanpt)
@@ -174,7 +174,7 @@ class MsEvaluasidiriController extends Controller
     public function destroy(Request $request)
     {
         try {
-            $deleted = DB::connection('legacy')
+            $deleted = DB::connection('simmutu')
                 ->table('mutu.ms_evaluasidiri')
                 ->where('kodekomp', $request->kodekomp)
                 ->where('kodebanpt', $request->kodebanpt)
@@ -216,3 +216,4 @@ class MsEvaluasidiriController extends Controller
         }
     }
 }
+

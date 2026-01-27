@@ -64,7 +64,7 @@ class PeriodeAuditController extends Controller
     {
         try {
             $validated = $request->validate([
-                'periodeaudit' => 'required|string|max:5|unique:legacy.mutu.au_periodeaudit,periodeaudit',
+                'periodeaudit' => 'required|string|max:5|unique:simmutu.mutu.au_periodeaudit,periodeaudit',
                 'keterangan' => 'required|string|max:255',
                 'isaktif' => 'required|in:Y,T',
                 'tglawal' => 'required|date',
@@ -260,3 +260,4 @@ class PeriodeAuditController extends Controller
         }
     }
 }
+

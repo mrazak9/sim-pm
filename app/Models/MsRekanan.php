@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MsRekanan extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.ms_rekanan';
     protected $primaryKey = 'idrekanan';
     public $incrementing = true;
@@ -43,3 +43,4 @@ class MsRekanan extends Model
         return $options[$this->jenisrekanan] ?? $this->jenisrekanan;
     }
 }
+

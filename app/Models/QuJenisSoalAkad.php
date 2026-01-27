@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class QuJenisSoalAkad extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.qu_jenissoalakad';
     protected $primaryKey = 'idjenissoal';
     public $incrementing = false;
@@ -40,3 +40,4 @@ class QuJenisSoalAkad extends Model
         });
     }
 }
+

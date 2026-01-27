@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BpJenisbuku extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.bp_jenisbuku';
     protected $primaryKey = 'kodejenisbuku';
     public $incrementing = false;
@@ -38,3 +38,4 @@ class BpJenisbuku extends Model
         return null;
     }
 }
+

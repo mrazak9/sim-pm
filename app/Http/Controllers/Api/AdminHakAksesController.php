@@ -15,7 +15,7 @@ class AdminHakAksesController extends Controller
     public function getModulList()
     {
         try {
-            $modules = DB::connection('legacy')
+            $modules = DB::connection('simmutu')
                 ->table('gate.sc_modul')
                 ->select('kodemodul', 'namamodul')
                 ->orderBy('kodemodul')
@@ -40,7 +40,7 @@ class AdminHakAksesController extends Controller
     public function getRoleList()
     {
         try {
-            $roles = DB::connection('legacy')
+            $roles = DB::connection('simmutu')
                 ->table('gate.sc_role')
                 ->select('koderole', 'namarole')
                 ->orderBy('koderole')
@@ -74,7 +74,7 @@ class AdminHakAksesController extends Controller
             $koderole = $request->koderole;
 
             // Get menu tree
-            $menus = DB::connection('legacy')
+            $menus = DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->select('idmenu', 'idmenuparent', 'namamenu', 'namafile', 'kodeurutan')
                 ->where('kodemodul', $kodemodul)
@@ -82,14 +82,14 @@ class AdminHakAksesController extends Controller
                 ->get();
 
             // Get existing role access
-            $roleAccess = DB::connection('legacy')
+            $roleAccess = DB::connection('simmutu')
                 ->table('gate.sc_menurole')
                 ->where('koderole', $koderole)
                 ->get()
                 ->keyBy('idmenu');
 
             // Get custom access definitions for each menu
-            $customAccess = DB::connection('legacy')
+            $customAccess = DB::connection('simmutu')
                 ->table('gate.sc_menuakses')
                 ->select('idmenu', 'kodeakses', 'namaakses')
                 ->whereIn('idmenu', $menus->pluck('idmenu'))
@@ -197,11 +197,11 @@ class AdminHakAksesController extends Controller
                 $menuChanges[$idmenu][$kodeakses] = (int)$value;
             }
 
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             foreach ($menuChanges as $idmenu => $accessChanges) {
                 // Get current record
-                $existing = DB::connection('legacy')
+                $existing = DB::connection('simmutu')
                     ->table('gate.sc_menurole')
                     ->where('koderole', $koderole)
                     ->where('idmenu', $idmenu)
@@ -252,14 +252,14 @@ class AdminHakAksesController extends Controller
                 if ($existing) {
                     if ($hasAccess) {
                         // Update existing record
-                        DB::connection('legacy')
+                        DB::connection('simmutu')
                             ->table('gate.sc_menurole')
                             ->where('koderole', $koderole)
                             ->where('idmenu', $idmenu)
                             ->update($data);
                     } else {
                         // Delete record if no access
-                        DB::connection('legacy')
+                        DB::connection('simmutu')
                             ->table('gate.sc_menurole')
                             ->where('koderole', $koderole)
                             ->where('idmenu', $idmenu)
@@ -268,7 +268,7 @@ class AdminHakAksesController extends Controller
                 } else {
                     if ($hasAccess) {
                         // Insert new record
-                        DB::connection('legacy')
+                        DB::connection('simmutu')
                             ->table('gate.sc_menurole')
                             ->insert([
                                 'koderole' => $koderole,
@@ -282,14 +282,14 @@ class AdminHakAksesController extends Controller
                 }
             }
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Hak akses berhasil disimpan'
             ]);
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             Log::error('Error saving access: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
@@ -298,3 +298,4 @@ class AdminHakAksesController extends Controller
         }
     }
 }
+

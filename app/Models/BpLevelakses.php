@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BpLevelakses extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.bp_levelakses';
     protected $primaryKey = 'kodelevel';
     public $incrementing = false;
@@ -38,3 +38,4 @@ class BpLevelakses extends Model
         return null;
     }
 }
+

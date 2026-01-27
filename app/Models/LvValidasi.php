@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class LvValidasi extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.lv_validasi';
     protected $primaryKey = 'kodevalidasi';
     public $incrementing = false;
@@ -25,7 +25,7 @@ class LvValidasi extends Model
 
     public static function getPagerData($page = 1, $perPage = 10, $search = '')
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.lv_validasi')
             ->select('*');
 
@@ -53,3 +53,5 @@ class LvValidasi extends Model
         ];
     }
 }
+
+

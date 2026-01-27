@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MsAnswerItem extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.ms_answeritem';
     protected $primaryKey = 'kodeai';
     public $incrementing = false;
@@ -47,3 +47,4 @@ class MsAnswerItem extends Model
         });
     }
 }
+

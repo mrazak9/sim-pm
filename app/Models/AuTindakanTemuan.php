@@ -9,7 +9,7 @@ class AuTindakanTemuan extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_tindakantemuan';
     protected $primaryKey = 'kodetindakantemuan';
     public $incrementing = true;
@@ -45,3 +45,4 @@ class AuTindakanTemuan extends Model
         });
     }
 }
+

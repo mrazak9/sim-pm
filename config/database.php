@@ -79,13 +79,13 @@ return [
         ],
 
         // Legacy Database Connection (Aplikasi Lama)
-        'legacy' => [
-            'driver' => env('LEGACY_DB_CONNECTION', 'pgsql'),
-            'host' => env('LEGACY_DB_HOST', '127.0.0.1'),
-            'port' => env('LEGACY_DB_PORT', '5432'),
-            'database' => env('LEGACY_DB_DATABASE', 'simmutunewver'),
-            'username' => env('LEGACY_DB_USERNAME', 'postgres'),
-            'password' => env('LEGACY_DB_PASSWORD', ''),
+        'simmutu' => [
+            'driver' => env('SIMMUTU_DB_CONNECTION', 'pgsql'),
+            'host' => env('SIMMUTU_DB_HOST', '127.0.0.1'),
+            'port' => env('SIMMUTU_DB_PORT', '5432'),
+            'database' => env('SIMMUTU_DB_DATABASE', 'simmutunewver'),
+            'username' => env('SIMMUTU_DB_USERNAME', 'postgres'),
+            'password' => env('SIMMUTU_DB_PASSWORD', ''),
             'charset' => 'utf8',
             'prefix' => '',
             'prefix_indexes' => true,
@@ -239,3 +239,4 @@ return [
     ],
 
 ];
+

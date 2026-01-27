@@ -16,7 +16,7 @@ class PenilaianBorangController extends Controller
             $kodeunit = $request->input('kodeunit') ?: $this->getFirstUnit();
             $kodebanpt = $request->input('kodebanpt');
 
-            $query = DB::connection('legacy')
+            $query = DB::connection('simmutu')
                 ->table('mutu.sm_assessor as a')
                 ->leftJoin('mutu.ms_unit as u', 'a.kodeunit', '=', 'u.kodeunit');
 
@@ -82,7 +82,7 @@ class PenilaianBorangController extends Controller
     public function getPeriodeList()
     {
         try {
-            $periode = DB::connection('legacy')
+            $periode = DB::connection('simmutu')
                 ->table('mutu.bp_periodebanpt')
                 ->select('periodebanpt', 'namaperiodebanpt')
                 ->where('isaktif', 'Y')
@@ -121,13 +121,13 @@ class PenilaianBorangController extends Controller
 
             $unitLevel = null;
             if ($kodeunit) {
-                $unitLevel = DB::connection('legacy')
+                $unitLevel = DB::connection('simmutu')
                     ->table('mutu.ms_unit')
                     ->where('kodeunit', $kodeunit)
                     ->value('kodelevel');
             }
 
-            $query = DB::connection('legacy')
+            $query = DB::connection('simmutu')
                 ->table('mutu.bp_banpt')
                 ->select('kodebanpt', 'namabanpt', 'kodelevel')
                 ->where('isaktif', 'Y');
@@ -173,7 +173,7 @@ class PenilaianBorangController extends Controller
                 ], 422);
             }
 
-            $kodespmiList = DB::connection('legacy')
+            $kodespmiList = DB::connection('simmutu')
                 ->table('mutu.sm_spmi')
                 ->where('kodebanpt', $kodebanpt)
                 ->pluck('kodespmi')
@@ -188,25 +188,25 @@ class PenilaianBorangController extends Controller
                 ], 404);
             }
 
-            $periode = DB::connection('legacy')
+            $periode = DB::connection('simmutu')
                 ->table('mutu.bp_periodebanpt')
                 ->select('periodebanpt', 'namaperiodebanpt', 'tglawalnilai', 'tglakhirnilai')
                 ->where('periodebanpt', $periodebanpt)
                 ->first();
 
-            $unit = DB::connection('legacy')
+            $unit = DB::connection('simmutu')
                 ->table('mutu.ms_unit')
                 ->select('kodeunit', 'namaunit')
                 ->where('kodeunit', $kodeunit)
                 ->first();
 
-            $banpt = DB::connection('legacy')
+            $banpt = DB::connection('simmutu')
                 ->table('mutu.bp_banpt')
                 ->select('kodebanpt', 'namabanpt', 'program', 'kodejenisbuku', 'jenisedisi')
                 ->where('kodebanpt', $kodebanpt)
                 ->first();
 
-            $spmiList = DB::connection('legacy')
+            $spmiList = DB::connection('simmutu')
                 ->table('mutu.sm_spmi')
                 ->select('kodespmi', 'namaspmi')
                 ->whereIn('kodespmi', $kodespmiList)
@@ -215,7 +215,7 @@ class PenilaianBorangController extends Controller
 
             $pegawaiName = $this->getPegawaiName($idpegawai);
 
-            $butir = DB::connection('legacy')
+            $butir = DB::connection('simmutu')
                 ->table('mutu.sm_butirspmi as sb')
                 ->leftJoin('mutu.sm_nilai as sn', function ($join) use ($periodebanpt, $kodeunit, $idpegawai) {
                     $join->on('sb.kodespmi', '=', 'sn.kodespmi')
@@ -308,7 +308,7 @@ class PenilaianBorangController extends Controller
                 ]);
             }
 
-            $query = DB::connection('legacy')
+            $query = DB::connection('simmutu')
                 ->table($source['table'])
                 ->whereIn($source['key'], $ids);
 
@@ -361,7 +361,7 @@ class PenilaianBorangController extends Controller
                 ], 422);
             }
 
-            $butir = DB::connection('legacy')
+            $butir = DB::connection('simmutu')
                 ->table('mutu.sm_butirspmi')
                 ->select(
                     'kodespmi',
@@ -385,7 +385,7 @@ class PenilaianBorangController extends Controller
                 ], 404);
             }
 
-            $nilai = DB::connection('legacy')
+            $nilai = DB::connection('simmutu')
                 ->table('mutu.sm_nilai')
                 ->select('nilaiskor', 'nilai', 'isselesai')
                 ->where('periodebanpt', $periodebanpt)
@@ -417,7 +417,7 @@ class PenilaianBorangController extends Controller
 
     private function getLastActivePeriode(): ?string
     {
-        $row = DB::connection('legacy')
+        $row = DB::connection('simmutu')
             ->table('mutu.bp_periodebanpt')
             ->select('periodebanpt')
             ->where('isaktif', 'Y')
@@ -429,7 +429,7 @@ class PenilaianBorangController extends Controller
 
     private function getFirstUnit(): ?string
     {
-        $row = DB::connection('legacy')
+        $row = DB::connection('simmutu')
             ->table('mutu.ms_unit')
             ->select('kodeunit')
             ->orderBy('namaunit')
@@ -451,7 +451,7 @@ class PenilaianBorangController extends Controller
 
     private function tableExists(string $schema, string $table): bool
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('information_schema.tables')
             ->where('table_schema', $schema)
             ->where('table_name', $table)
@@ -483,7 +483,7 @@ class PenilaianBorangController extends Controller
             return null;
         }
 
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table($source['table'])
             ->where($source['key'], $idpegawai);
 
@@ -494,3 +494,4 @@ class PenilaianBorangController extends Controller
         return $query->value('namalengkap');
     }
 }
+

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class QuQuisioner extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.qu_quisioner';
     protected $primaryKey = 'kodequisioner';
     public $incrementing = false;
@@ -22,7 +22,7 @@ class QuQuisioner extends Model
 
     public static function getAllData($sortBy = 'kodequisioner', $sortDir = 'asc')
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_quisioner')
             ->orderBy($sortBy, $sortDir)
             ->get();
@@ -30,7 +30,7 @@ class QuQuisioner extends Model
 
     public static function getFilteredData($filters = [], $page = 1, $perPage = 20, $sortBy = 'kodequisioner', $sortDir = 'asc')
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_quisioner');
 
         // Apply search filter
@@ -67,7 +67,7 @@ class QuQuisioner extends Model
 
     public static function findByKode($kodequisioner)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_quisioner')
             ->where('kodequisioner', $kodequisioner)
             ->first();
@@ -75,14 +75,14 @@ class QuQuisioner extends Model
 
     public static function createData($data)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_quisioner')
             ->insert($data);
     }
 
     public static function updateData($kodequisioner, $data)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_quisioner')
             ->where('kodequisioner', $kodequisioner)
             ->update($data);
@@ -90,7 +90,7 @@ class QuQuisioner extends Model
 
     public static function deleteData($kodequisioner)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_quisioner')
             ->where('kodequisioner', $kodequisioner)
             ->delete();
@@ -98,7 +98,7 @@ class QuQuisioner extends Model
 
     public static function checkKodeExists($kodequisioner, $excludeKode = null)
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_quisioner')
             ->where('kodequisioner', $kodequisioner);
 
@@ -109,3 +109,5 @@ class QuQuisioner extends Model
         return $query->exists();
     }
 }
+
+

@@ -60,7 +60,7 @@ class JenisDokumenController extends Controller
     {
         try {
             $request->validate([
-                'kodejnsdoc' => 'required|string|max:5|unique:legacy.mutu.iso_jenisdoc,kodejnsdoc',
+                'kodejnsdoc' => 'required|string|max:5|unique:simmutu.mutu.iso_jenisdoc,kodejnsdoc',
                 'jnsdoc' => 'required|string|max:50',
                 'tipedoc' => 'required|in:I,E',
                 'formatnodoc' => 'nullable|string|max:100',
@@ -203,3 +203,4 @@ class JenisDokumenController extends Controller
         ];
     }
 }
+

@@ -13,7 +13,7 @@ class BpButirbanptTabelController extends Controller
     public function index($nobutir, $kodebanpt)
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpttbl as t')
                 ->where('t.nobutir', $nobutir)
                 ->where('t.kodebanpt', $kodebanpt)
@@ -22,7 +22,7 @@ class BpButirbanptTabelController extends Controller
 
             // Load details untuk setiap kolom
             foreach ($data as $item) {
-                $item->details = DB::connection('legacy')
+                $item->details = DB::connection('simmutu')
                     ->table('mutu.bp_butirbanpttbldet')
                     ->where('nobutirtbl', $item->nobutirtbl)
                     ->orderBy('kodeurutan')
@@ -49,7 +49,7 @@ class BpButirbanptTabelController extends Controller
                 return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
             }
 
-            $id = DB::connection('legacy')->table('mutu.bp_butirbanpttbl')->insertGetId([
+            $id = DB::connection('simmutu')->table('mutu.bp_butirbanpttbl')->insertGetId([
                 'nobutir' => $request->nobutir,
                 'kodebanpt' => $request->kodebanpt,
                 'kodeurutan' => $request->kodeurutan,
@@ -66,7 +66,7 @@ class BpButirbanptTabelController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            DB::connection('legacy')->table('mutu.bp_butirbanpttbl')
+            DB::connection('simmutu')->table('mutu.bp_butirbanpttbl')
                 ->where('nobutirtbl', $id)
                 ->update([
                     'kodeurutan' => $request->kodeurutan,
@@ -83,9 +83,9 @@ class BpButirbanptTabelController extends Controller
     {
         try {
             // Delete details first
-            DB::connection('legacy')->table('mutu.bp_butirbanpttbldet')->where('nobutirtbl', $id)->delete();
+            DB::connection('simmutu')->table('mutu.bp_butirbanpttbldet')->where('nobutirtbl', $id)->delete();
             // Delete main
-            DB::connection('legacy')->table('mutu.bp_butirbanpttbl')->where('nobutirtbl', $id)->delete();
+            DB::connection('simmutu')->table('mutu.bp_butirbanpttbl')->where('nobutirtbl', $id)->delete();
 
             return response()->json(['success' => true, 'message' => 'Kolom berhasil dihapus']);
         } catch (\Exception $e) {
@@ -107,7 +107,7 @@ class BpButirbanptTabelController extends Controller
                 return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
             }
 
-            $id = DB::connection('legacy')->table('mutu.bp_butirbanpttbldet')->insertGetId([
+            $id = DB::connection('simmutu')->table('mutu.bp_butirbanpttbldet')->insertGetId([
                 'nobutirtbl' => $request->nobutirtbl,
                 'kodeurutan' => $request->kodeurutan,
                 'namakolomdet' => $request->namakolomdet,
@@ -122,7 +122,7 @@ class BpButirbanptTabelController extends Controller
     public function updateDetail(Request $request, $id)
     {
         try {
-            DB::connection('legacy')->table('mutu.bp_butirbanpttbldet')
+            DB::connection('simmutu')->table('mutu.bp_butirbanpttbldet')
                 ->where('nobutirtbldet', $id)
                 ->update([
                     'kodeurutan' => $request->kodeurutan,
@@ -138,10 +138,11 @@ class BpButirbanptTabelController extends Controller
     public function destroyDetail($id)
     {
         try {
-            DB::connection('legacy')->table('mutu.bp_butirbanpttbldet')->where('nobutirtbldet', $id)->delete();
+            DB::connection('simmutu')->table('mutu.bp_butirbanpttbldet')->where('nobutirtbldet', $id)->delete();
             return response()->json(['success' => true, 'message' => 'Sub-kolom berhasil dihapus']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
     }
 }
+

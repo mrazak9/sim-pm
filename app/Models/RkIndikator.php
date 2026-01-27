@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class RkIndikator extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.rk_indikator';
     protected $primaryKey = 'id';
     public $timestamps = false;
@@ -51,3 +51,4 @@ class RkIndikator extends Model
         return $this->belongsTo(RkProgram::class, 'kodeprogram', 'kodeprogram');
     }
 }
+

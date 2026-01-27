@@ -9,7 +9,7 @@ class AuSaranAudit extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_saranaudit';
     protected $primaryKey = 'kodesaranaudit';
     public $incrementing = true;
@@ -48,3 +48,4 @@ class AuSaranAudit extends Model
         });
     }
 }
+

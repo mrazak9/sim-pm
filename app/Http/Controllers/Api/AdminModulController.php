@@ -18,7 +18,7 @@ class AdminModulController extends Controller
             $sortBy = $request->get('sort_by', 'kodemodul');
             $sortOrder = $request->get('sort_order', 'asc');
 
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('gate.sc_modul')
                 ->select(['kodemodul', 'namamodul'])
                 ->orderBy($sortBy, $sortOrder)
@@ -54,7 +54,7 @@ class AdminModulController extends Controller
             ]);
 
             // Check if kodemodul already exists
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('gate.sc_modul')
                 ->where('kodemodul', $request->kodemodul)
                 ->exists();
@@ -66,7 +66,7 @@ class AdminModulController extends Controller
                 ], 422);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_modul')
                 ->insert([
                     'kodemodul' => $request->kodemodul,
@@ -98,7 +98,7 @@ class AdminModulController extends Controller
                 'namamodul' => 'required|string|max:50',
             ]);
 
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('gate.sc_modul')
                 ->where('kodemodul', $kodemodul)
                 ->exists();
@@ -110,7 +110,7 @@ class AdminModulController extends Controller
                 ], 404);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_modul')
                 ->where('kodemodul', $kodemodul)
                 ->update([
@@ -138,7 +138,7 @@ class AdminModulController extends Controller
     public function destroy($kodemodul)
     {
         try {
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('gate.sc_modul')
                 ->where('kodemodul', $kodemodul)
                 ->exists();
@@ -150,7 +150,7 @@ class AdminModulController extends Controller
                 ], 404);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_modul')
                 ->where('kodemodul', $kodemodul)
                 ->delete();
@@ -170,3 +170,4 @@ class AdminModulController extends Controller
         }
     }
 }
+

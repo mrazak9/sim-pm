@@ -21,7 +21,7 @@ class AdminUnitKerjaController extends Controller
             $sortBy = $request->get('sort_by', 'infoleft');
             $sortOrder = $request->get('sort_order', 'asc');
 
-            $query = DB::connection('legacy')
+            $query = DB::connection('simmutu')
                 ->table('gate.ms_unit')
                 ->select([
                     'kodeunit',
@@ -100,7 +100,7 @@ class AdminUnitKerjaController extends Controller
     public function show($kodeunit)
     {
         try {
-            $unit = DB::connection('legacy')
+            $unit = DB::connection('simmutu')
                 ->table('gate.ms_unit')
                 ->where('kodeunit', $kodeunit)
                 ->first();
@@ -145,7 +145,7 @@ class AdminUnitKerjaController extends Controller
                 'namaunit' => 'required|string|max:255',
             ]);
 
-            $unit = DB::connection('legacy')
+            $unit = DB::connection('simmutu')
                 ->table('gate.ms_unit')
                 ->where('kodeunit', $kodeunit)
                 ->first();
@@ -157,7 +157,7 @@ class AdminUnitKerjaController extends Controller
                 ], 404);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.ms_unit')
                 ->where('kodeunit', $kodeunit)
                 ->update([
@@ -179,3 +179,4 @@ class AdminUnitKerjaController extends Controller
         }
     }
 }
+

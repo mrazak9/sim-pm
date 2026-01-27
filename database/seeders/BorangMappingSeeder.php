@@ -145,9 +145,10 @@ class BorangMappingSeeder extends Seeder
 
         // Insert ke database legacy di schema mutu
         foreach ($mappings as $mapping) {
-            DB::connection('legacy')->table('mutu.borang_mapping')->insert($mapping);
+            DB::connection('simmutu')->table('mutu.borang_mapping')->insert($mapping);
         }
 
         $this->command->info('Borang mapping data seeded successfully!');
     }
 }
+

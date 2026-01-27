@@ -9,7 +9,7 @@ class AuTindakanPenyebab extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_tindakanpenyebab';
     protected $primaryKey = 'kodetindakanpenyebab';
     public $incrementing = true;
@@ -45,3 +45,4 @@ class AuTindakanPenyebab extends Model
         });
     }
 }
+

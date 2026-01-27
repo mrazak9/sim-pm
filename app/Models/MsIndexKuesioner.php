@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MsIndexKuesioner extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.ms_indexkuesioner';
     protected $primaryKey = 'kodeindex';
     protected $keyType = 'string';
@@ -45,3 +45,4 @@ class MsIndexKuesioner extends Model
         });
     }
 }
+

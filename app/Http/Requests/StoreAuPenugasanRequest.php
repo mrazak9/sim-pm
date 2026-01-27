@@ -14,7 +14,7 @@ class StoreAuPenugasanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'periodeaudit' => 'required|string|max:7|unique:legacy.mutu.au_penugasan,periodeaudit',
+            'periodeaudit' => 'required|string|max:7|unique:simmutu.mutu.au_penugasan,periodeaudit',
             'nosk' => 'nullable|string|max:30',
             'perihal' => 'nullable|string|max:255',
             'tglsktgs' => 'nullable|date',
@@ -41,3 +41,4 @@ class StoreAuPenugasanRequest extends FormRequest
         ];
     }
 }
+

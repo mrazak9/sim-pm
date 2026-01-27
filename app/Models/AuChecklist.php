@@ -9,7 +9,7 @@ class AuChecklist extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_checklist';
     protected $primaryKey = 'nochecklist';
     public $incrementing = true;
@@ -54,3 +54,4 @@ class AuChecklist extends Model
         });
     }
 }
+

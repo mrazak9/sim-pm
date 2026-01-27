@@ -92,7 +92,7 @@
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Database Connection</label>
-                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ mapping.db_connection || 'legacy' }}</p>
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ mapping.db_connection || 'simmutu' }}</p>
               </div>
               <div v-if="mapping.description" class="sm:col-span-2">
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
@@ -364,3 +364,4 @@ onMounted(() => {
   loadData();
 });
 </script>
+

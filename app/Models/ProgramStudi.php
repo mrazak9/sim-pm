@@ -10,7 +10,7 @@ class ProgramStudi extends Model
     use HasFactory;
 
     // Gunakan koneksi legacy
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
 
     // Gunakan tabel dari database lama dengan schema
     protected $table = 'aipt.ak_prodi';
@@ -162,3 +162,4 @@ class ProgramStudi extends Model
         return $query->where('kode_akreditasi', $akreditasi);
     }
 }
+

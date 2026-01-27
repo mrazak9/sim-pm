@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ScModul extends Model
 {
-    protected $connection = 'legacy'; // Gunakan koneksi legacy database
+    protected $connection = 'simmutu'; // Gunakan koneksi legacy database
     protected $table = 'gate.sc_modul';
     protected $primaryKey = 'kodemodul';
     public $incrementing = false;
@@ -38,3 +38,4 @@ class ScModul extends Model
         return $query->orderBy('namamodul');
     }
 }
+

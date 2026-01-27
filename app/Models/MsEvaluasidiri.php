@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class MsEvaluasidiri extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.ms_evaluasidiri';
     protected $primaryKey = ['kodekomp', 'kodebanpt'];
     public $incrementing = false;
@@ -25,7 +25,7 @@ class MsEvaluasidiri extends Model
 
     public static function listQueryEvaluasiDiri($kodebanpt = null)
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.ms_evaluasidiri as e')
             ->select([
                 'e.kodekomp',
@@ -75,7 +75,7 @@ class MsEvaluasidiri extends Model
 
     public static function getLastEdisiEvaluasiDiri()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.ms_evaluasidiri')
             ->where('isaktif', '1')
             ->orderBy('kodebanpt', 'desc')
@@ -84,7 +84,7 @@ class MsEvaluasidiri extends Model
 
     public static function getEdisiList()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.ms_evaluasidiri')
             ->select('kodebanpt')
             ->distinct()
@@ -92,3 +92,5 @@ class MsEvaluasidiri extends Model
             ->get();
     }
 }
+
+

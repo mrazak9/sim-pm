@@ -43,7 +43,7 @@ class AuTemuanAuditService
             throw new \Exception('Periode audit tidak aktif');
         }
 
-        return DB::connection('legacy')->transaction(function () use ($kodelap, $data) {
+        return DB::connection('simmutu')->transaction(function () use ($kodelap, $data) {
             $temuan = $this->repository->create([
                 'kodelap' => $kodelap,
                 'auditee' => $data['auditee'],
@@ -81,7 +81,7 @@ class AuTemuanAuditService
             throw new \Exception('Periode audit tidak aktif');
         }
 
-        return DB::connection('legacy')->transaction(function () use ($notemuan, $kodelap, $data) {
+        return DB::connection('simmutu')->transaction(function () use ($notemuan, $kodelap, $data) {
             $temuan = $this->repository->update($notemuan, [
                 'auditee' => $data['auditee'],
                 'lingkupaudit' => $data['lingkupaudit'] ?? null,
@@ -207,3 +207,4 @@ class AuTemuanAuditService
         }
     }
 }
+

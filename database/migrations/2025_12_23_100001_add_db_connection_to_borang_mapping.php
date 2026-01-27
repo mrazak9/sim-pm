@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::connection('legacy')->table('mutu.borang_mapping', function (Blueprint $table) {
-            $table->string('db_connection', 50)->default('legacy')->after('source_table')->comment('Database connection name (legacy, siakad, mutu, gate, akademik, sdm)');
+        Schema::connection('simmutu')->table('mutu.borang_mapping', function (Blueprint $table) {
+            $table->string('db_connection', 50)->default('simmutu')->after('source_table')->comment('Database connection name (simmutu, siakad, mutu, gate, akademik, sdm)');
         });
     }
 
@@ -21,8 +21,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('legacy')->table('mutu.borang_mapping', function (Blueprint $table) {
+        Schema::connection('simmutu')->table('mutu.borang_mapping', function (Blueprint $table) {
             $table->dropColumn('db_connection');
         });
     }
 };
+
+

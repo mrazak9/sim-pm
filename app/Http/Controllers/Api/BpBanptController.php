@@ -64,7 +64,7 @@ class BpBanptController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [
-                'kodebanpt' => 'required|string|max:10|unique:legacy.mutu.bp_banpt,kodebanpt',
+                'kodebanpt' => 'required|string|max:10|unique:simmutu.mutu.bp_banpt,kodebanpt',
                 'namabanpt' => 'required|string|max:100',
                 'edisi' => 'required|date',
                 'program' => 'nullable|string|max:50',
@@ -216,3 +216,4 @@ class BpBanptController extends Controller
         }
     }
 }
+

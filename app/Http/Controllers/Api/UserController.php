@@ -384,7 +384,7 @@ class UserController extends Controller
             $role = LegacyRole::where('koderole', $roleCode)->first();
             if ($role) {
                 $userRole = new \App\Models\LegacyUserRole();
-                $userRole->setConnection('legacy');
+                $userRole->setConnection('simmutu');
                 $userRole->userid = $userId;
                 $userRole->koderole = $roleCode;
                 $userRole->kodeunit = $unitCode;
@@ -556,3 +556,4 @@ class UserController extends Controller
         ];
     }
 }
+

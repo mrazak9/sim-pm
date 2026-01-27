@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name')->comment('Nama mapping untuk identifikasi');
             $table->string('type')->comment('Tipe data: mahasiswa, dosen, penelitian, dll');
-            $table->string('connection')->comment('Database connection: siakad, gate, legacy, mutu');
+            $table->string('connection')->comment('Database connection: siakad, gate, simmutu, mutu');
             $table->string('table_name')->comment('Nama tabel di database eksternal');
             $table->json('column_mappings')->comment('Mapping kolom: {local_column: external_column}');
             $table->json('default_filters')->nullable()->comment('Filter default untuk query');
@@ -39,3 +39,4 @@ return new class extends Migration
         Schema::dropIfExists('data_source_mappings');
     }
 };
+

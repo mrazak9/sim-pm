@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class BpBanpt extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.bp_banpt';
     protected $primaryKey = 'kodebanpt';
     public $incrementing = false;
@@ -32,7 +32,7 @@ class BpBanpt extends Model
 
     public static function listQueryBANPT()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.bp_banpt as a')
             ->leftJoin('mutu.bp_levelakses as b', 'a.kodelevel', '=', 'b.kodelevel')
             ->leftJoin('mutu.bp_jenisbuku as c', 'a.kodejenisbuku', '=', 'c.kodejenisbuku')
@@ -79,3 +79,5 @@ class BpBanpt extends Model
         ];
     }
 }
+
+

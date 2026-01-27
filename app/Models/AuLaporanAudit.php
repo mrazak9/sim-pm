@@ -9,7 +9,7 @@ class AuLaporanAudit extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_laporanaudit';
     protected $primaryKey = 'kodelap';
     public $incrementing = false;
@@ -98,3 +98,4 @@ class AuLaporanAudit extends Model
         });
     }
 }
+

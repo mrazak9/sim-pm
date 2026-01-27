@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class LvProgpend extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.lv_progpend';
     protected $primaryKey = 'program';
     public $incrementing = false;
@@ -18,3 +18,4 @@ class LvProgpend extends Model
         'namaprogram',
     ];
 }
+

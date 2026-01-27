@@ -9,7 +9,7 @@ class AuSaranPerbaikan extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_saranperbaikan';
     protected $primaryKey = 'kodesaranperbaikan';
     public $incrementing = true;
@@ -40,3 +40,4 @@ class AuSaranPerbaikan extends Model
         });
     }
 }
+

@@ -180,25 +180,25 @@ class QuHasilKuesionerController extends Controller
 
         try {
             // Test 1: Check qu_periodedetail
-            $results['test1_periodedetail'] = \DB::connection('legacy')
+            $results['test1_periodedetail'] = \DB::connection('simmutu')
                 ->table('mutu.qu_periodedetail')
                 ->limit(5)
                 ->get();
 
             // Test 2: Check qu_quisioner
-            $results['test2_quisioner'] = \DB::connection('legacy')
+            $results['test2_quisioner'] = \DB::connection('simmutu')
                 ->table('mutu.qu_quisioner')
                 ->limit(5)
                 ->get();
 
             // Test 3: Check qu_resultrespondendetail structure
-            $results['test3_resultrespondendetail'] = \DB::connection('legacy')
+            $results['test3_resultrespondendetail'] = \DB::connection('simmutu')
                 ->table('mutu.qu_resultrespondendetail')
                 ->limit(5)
                 ->get();
 
             // Test 4: Join periodedetail + quisioner
-            $results['test4_join'] = \DB::connection('legacy')
+            $results['test4_join'] = \DB::connection('simmutu')
                 ->table('mutu.qu_periodedetail as pd')
                 ->join('mutu.qu_quisioner as k', 'pd.kodequisioner', '=', 'k.kodequisioner')
                 ->select('k.kodequisioner', 'k.namaquisioner', 'pd.periodequisioner')
@@ -207,7 +207,7 @@ class QuHasilKuesionerController extends Controller
 
             // Test 5: Count responden
             if ($request->has('kodequisioner') && $request->has('periodequisioner')) {
-                $results['test5_count'] = \DB::connection('legacy')
+                $results['test5_count'] = \DB::connection('simmutu')
                     ->table('mutu.qu_resultrespondendetail')
                     ->where('kodequisioner', $request->input('kodequisioner'))
                     ->where('periodequisioner', $request->input('periodequisioner'))
@@ -228,3 +228,4 @@ class QuHasilKuesionerController extends Controller
         }
     }
 }
+

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class LegacyUserRole extends Model
 {
     // Gunakan koneksi legacy
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
 
     // Gunakan tabel dari database lama dengan schema
     protected $table = 'gate.sc_userrole';
@@ -78,3 +78,4 @@ class LegacyUserRole extends Model
         return $query->where('kodeunit', $unitCode);
     }
 }
+

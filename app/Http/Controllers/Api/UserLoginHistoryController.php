@@ -22,7 +22,7 @@ class UserLoginHistoryController extends Controller
             $sortOrder = $request->get('sort_order', 'desc');
 
             // Simplified query - langsung ambil dari sc_usersession
-            $query = DB::connection('legacy')
+            $query = DB::connection('simmutu')
                 ->table('gate.sc_usersession')
                 ->select([
                     'sessionid',
@@ -103,7 +103,7 @@ class UserLoginHistoryController extends Controller
     public function getRoles()
     {
         try {
-            $roles = DB::connection('legacy')
+            $roles = DB::connection('simmutu')
                 ->table('gate.sc_role')
                 ->select('koderole', 'namarole')
                 ->orderBy('namarole')
@@ -169,3 +169,4 @@ class UserLoginHistoryController extends Controller
         }
     }
 }
+

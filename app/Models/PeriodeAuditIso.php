@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class PeriodeAuditIso extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_periodeauditiso';
     protected $primaryKey = 'periodeauditiso';
     public $incrementing = false;
@@ -57,3 +57,4 @@ class PeriodeAuditIso extends Model
         return $query->where('isaktif', 'T');
     }
 }
+

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class BpSetvalidasi extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.bp_setvalidasi';
     protected $primaryKey = null;
     public $incrementing = false;
@@ -24,7 +24,7 @@ class BpSetvalidasi extends Model
 
     public static function getListData($periodebanpt, $kodejenisbuku, $kodeakses)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.bp_setvalidasi as p')
             ->leftJoin('gate.sc_role as r', 'r.koderole', '=', 'p.koderole')
             ->leftJoin('mutu.lv_validasi as v', 'v.kodevalidasi', '=', 'p.kodevalidasi')
@@ -51,7 +51,7 @@ class BpSetvalidasi extends Model
     public static function getRoleBorang($periodebanpt, $kodejenisbuku, $kodeakses)
     {
         // Get roles from bp_sethakakses for specific periode+jenisbuku+akses
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.bp_sethakakses as s')
             ->leftJoin('gate.sc_role as r', 'r.koderole', '=', 's.koderole')
             ->select('s.koderole', 'r.namarole')
@@ -65,7 +65,7 @@ class BpSetvalidasi extends Model
     public static function getValidasiByAkses($kodeakses)
     {
         // Get validasi types that match the kodeakses
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.lv_validasi')
             ->select('kodevalidasi', 'namavalidasi', 'color')
             ->where('kodeakses', $kodeakses)
@@ -77,7 +77,7 @@ class BpSetvalidasi extends Model
     public static function getUrutanData($periodebanpt, $kodejenisbuku, $kodeakses)
     {
         // Get unique roles with their urutan for batch update
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.bp_setvalidasi as p')
             ->leftJoin('gate.sc_role as r', 'r.koderole', '=', 'p.koderole')
             ->select('p.koderole', 'r.namarole', DB::raw('MIN(p.urutan) as urutan'))
@@ -92,11 +92,11 @@ class BpSetvalidasi extends Model
 
     public static function updateUrutan($periodebanpt, $kodejenisbuku, $kodeakses, $urutanData)
     {
-        DB::connection('legacy')->beginTransaction();
+        DB::connection('simmutu')->beginTransaction();
 
         try {
             foreach ($urutanData as $koderole => $urutan) {
-                DB::connection('legacy')
+                DB::connection('simmutu')
                     ->table('mutu.bp_setvalidasi')
                     ->where('periodebanpt', $periodebanpt)
                     ->where('kodejenisbuku', $kodejenisbuku)
@@ -105,11 +105,13 @@ class BpSetvalidasi extends Model
                     ->update(['urutan' => $urutan]);
             }
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
             return true;
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             throw $e;
         }
     }
 }
+
+

@@ -9,7 +9,7 @@ class AuJadwalAudit extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_jadwalaudit';
     protected $primaryKey = 'kodejadwalaudit';
     public $incrementing = true;
@@ -58,3 +58,4 @@ class AuJadwalAudit extends Model
         });
     }
 }
+

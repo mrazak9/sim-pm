@@ -29,7 +29,7 @@ class LvUserGroupController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'kodegroup' => 'required|string|max:20|unique:legacy.mutu.lv_usergroup,kodegroup',
+            'kodegroup' => 'required|string|max:20|unique:simmutu.mutu.lv_usergroup,kodegroup',
             'namagroup' => 'required|string|max:100',
         ]);
 
@@ -157,3 +157,4 @@ class LvUserGroupController extends Controller
         ]);
     }
 }
+

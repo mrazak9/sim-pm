@@ -762,7 +762,7 @@ class BorangController extends Controller
     public function getPeriodeList()
     {
         try {
-            $periode = DB::connection('legacy')
+            $periode = DB::connection('simmutu')
                 ->table('mutu.bp_periodebanpt')
                 ->select('periodebanpt', 'namaperiodebanpt')
                 ->where('isaktif', 'Y')
@@ -793,7 +793,7 @@ class BorangController extends Controller
     public function getEdisiByPeriode(string $periodebanpt)
     {
         try {
-            $edisi = DB::connection('legacy')
+            $edisi = DB::connection('simmutu')
                 ->table('mutu.borang_mapping as bm')
                 ->leftJoin('bp_banpt as bp', 'bm.kodebanpt', '=', 'bp.kodebanpt')
                 ->distinct()
@@ -829,7 +829,7 @@ class BorangController extends Controller
     public function getUnitsByPeriodeAndEdisi(string $periodebanpt, string $kodebanpt)
     {
         try {
-            $units = DB::connection('legacy')
+            $units = DB::connection('simmutu')
                 ->table('mutu.bp_settingborang_ui as s')
                 ->join('mutu.ms_unit as u', 's.kodeunit', '=', 'u.kodeunit')
                 ->select('u.kodeunit', 'u.namaunit', 'u.program')
@@ -863,7 +863,7 @@ class BorangController extends Controller
     public function getButirByEdisi(string $kodebanpt)
     {
         try {
-            $butir = DB::connection('legacy')
+            $butir = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->select('nobutir', 'butirbanpt')
                 ->where('kodebanpt', $kodebanpt)
@@ -896,7 +896,7 @@ class BorangController extends Controller
     {
         try {
             // Get all butir for this edisi
-            $allButir = DB::connection('legacy')
+            $allButir = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->select('nobutir')
                 ->where('kodebanpt', $kodebanpt)
@@ -913,7 +913,7 @@ class BorangController extends Controller
                 ->get();
 
             // Get mapping columns untuk setiap butir
-            $mappingColumns = DB::connection('legacy')
+            $mappingColumns = DB::connection('simmutu')
                 ->table('mutu.borang_mapping_columns')
                 ->where('kodebanpt', $kodebanpt)
                 ->get()
@@ -966,7 +966,7 @@ class BorangController extends Controller
     public function getNextButir(string $kodebanpt, string $nobutir)
     {
         try {
-            $butir = DB::connection('legacy')
+            $butir = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->select('nobutir')
                 ->where('kodebanpt', $kodebanpt)
@@ -997,7 +997,7 @@ class BorangController extends Controller
     public function getPrevButir(string $kodebanpt, string $nobutir)
     {
         try {
-            $butir = DB::connection('legacy')
+            $butir = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->select('nobutir')
                 ->where('kodebanpt', $kodebanpt)
@@ -1071,7 +1071,7 @@ class BorangController extends Controller
         try {
             // Get distinct kodebanpt from bp_settingborang_ui for this periode
             // Join with bp_banpt to get namabanpt
-            $editions = DB::connection('legacy')
+            $editions = DB::connection('simmutu')
                 ->table('mutu.bp_settingborang_ui as s')
                 ->join('mutu.bp_banpt as b', 's.kodebanpt', '=', 'b.kodebanpt')
                 ->select('s.kodebanpt', 'b.namabanpt')
@@ -1110,7 +1110,7 @@ class BorangController extends Controller
             ]);
 
             // Get units from bp_settingborang_ui with join to ms_unit and bp_banpt
-            $units = DB::connection('legacy')
+            $units = DB::connection('simmutu')
                 ->table('mutu.bp_settingborang_ui as s')
                 ->join('mutu.ms_unit as u', 's.kodeunit', '=', 'u.kodeunit')
                 ->join('mutu.bp_banpt as b', 's.kodebanpt', '=', 'b.kodebanpt')
@@ -1121,7 +1121,7 @@ class BorangController extends Controller
                 ->get();
 
             // Get all butir for this edition
-            $butirList = DB::connection('legacy')
+            $butirList = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->select('nobutir')
                 ->where('kodebanpt', $validated['kodebanpt'])
@@ -1193,7 +1193,7 @@ class BorangController extends Controller
             ]);
 
             // Get all butir for this edition from bp_butirbanpt
-            $allButir = DB::connection('legacy')
+            $allButir = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->select('nobutir', 'butirbanpt')
                 ->where('kodebanpt', $validated['kodebanpt'])
@@ -1214,7 +1214,7 @@ class BorangController extends Controller
                 ->keyBy('nobutir');
 
             // Get all mapping columns for this edition
-            $mappingColumns = DB::connection('legacy')
+            $mappingColumns = DB::connection('simmutu')
                 ->table('mutu.borang_mapping_columns')
                 ->where('kodebanpt', $validated['kodebanpt'])
                 ->where('is_active', 'Y')
@@ -1471,3 +1471,4 @@ class BorangController extends Controller
         }
     }
 }
+

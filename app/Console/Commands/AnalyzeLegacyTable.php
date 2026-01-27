@@ -34,7 +34,7 @@ class AnalyzeLegacyTable extends Command
         try {
             // Get table structure
             $this->info('1. Table Structure:');
-            $columns = \DB::connection('legacy')->select(
+            $columns = \DB::connection('simmutu')->select(
                 "SELECT column_name, data_type, character_maximum_length, is_nullable, column_default 
                 FROM information_schema.columns 
                 WHERE table_schema = ? AND table_name = ? 
@@ -63,14 +63,14 @@ class AnalyzeLegacyTable extends Command
             // Count records
             $this->newLine();
             $this->info('2. Data Statistics:');
-            $count = \DB::connection('legacy')->table("{$schema}.{$table}")->count();
+            $count = \DB::connection('simmutu')->table("{$schema}.{$table}")->count();
             $this->info("   Total records: {$count}");
 
             // Sample data
             if ($count > 0) {
                 $this->newLine();
                 $this->info('3. Sample Data (first 5 records):');
-                $samples = \DB::connection('legacy')->table("{$schema}.{$table}")->limit(5)->get();
+                $samples = \DB::connection('simmutu')->table("{$schema}.{$table}")->limit(5)->get();
 
                 if ($samples->count() > 0) {
                     $headers = array_keys((array)$samples->first());
@@ -91,7 +91,7 @@ class AnalyzeLegacyTable extends Command
             $this->info('4. NULL Value Check:');
             $hasNulls = false;
             foreach ($columns as $column) {
-                $nullCount = \DB::connection('legacy')
+                $nullCount = \DB::connection('simmutu')
                     ->table("{$schema}.{$table}")
                     ->whereNull($column->column_name)
                     ->count();
@@ -115,3 +115,4 @@ class AnalyzeLegacyTable extends Command
         }
     }
 }
+

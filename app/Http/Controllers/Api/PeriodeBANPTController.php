@@ -19,7 +19,7 @@ class PeriodeBANPTController extends Controller
     {
         try {
             // First, let's check if the table exists and what columns it has
-            $columns = DB::connection('legacy')
+            $columns = DB::connection('simmutu')
                 ->select("SELECT column_name FROM information_schema.columns WHERE table_schema = 'mutu' AND table_name = 'bp_periodebanpt' ORDER BY ordinal_position");
 
             if (empty($columns)) {
@@ -34,7 +34,7 @@ class PeriodeBANPTController extends Controller
             $columnNames = array_map(fn($col) => $col->column_name, $columns);
 
             // Query without ordering first to see what we get
-            $periodes = DB::connection('legacy')
+            $periodes = DB::connection('simmutu')
                 ->table('mutu.bp_periodebanpt')
                 ->get();
 
@@ -51,7 +51,7 @@ class PeriodeBANPTController extends Controller
                 'success' => false,
                 'message' => 'Error fetching periode: ' . $e->getMessage(),
                 'debug' => [
-                    'connection' => 'legacy',
+                    'connection' => 'simmutu',
                     'table' => 'mutu.bp_periodebanpt',
                 ],
             ], 500);
@@ -205,7 +205,7 @@ class PeriodeBANPTController extends Controller
     public function getUnits($periodebanpt)
     {
         try {
-            $units = DB::connection('legacy')
+            $units = DB::connection('simmutu')
                 ->table('mutu.ms_unit')
                 ->select('kodeunit', 'namaunit')
                 ->orderBy('namaunit')
@@ -229,7 +229,7 @@ class PeriodeBANPTController extends Controller
     public function getEditions()
     {
         try {
-            $editions = DB::connection('legacy')
+            $editions = DB::connection('simmutu')
                 ->table('mutu.borang_mapping')
                 ->select('kodebanpt')
                 ->distinct()
@@ -349,7 +349,7 @@ class PeriodeBANPTController extends Controller
             $kodelevel = $kodelevel ?? 1;
 
             // Get units based on kodelevel from mutu.ms_unit
-            $units = DB::connection('legacy')
+            $units = DB::connection('simmutu')
                 ->table('mutu.ms_unit')
                 ->select('kodeunit', 'namaunit', 'kodelevel')
                 ->where('isaktif', 'Y')
@@ -358,7 +358,7 @@ class PeriodeBANPTController extends Controller
                 ->get();
 
             // Get all active editions filtered by kodelevel from mutu.bp_banpt
-            $editions = DB::connection('legacy')
+            $editions = DB::connection('simmutu')
                 ->table('mutu.bp_banpt')
                 ->select('kodebanpt', 'namabanpt')
                 ->where('isaktif', 'Y')
@@ -395,3 +395,4 @@ class PeriodeBANPTController extends Controller
         }
     }
 }
+

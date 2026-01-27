@@ -9,7 +9,7 @@ class BorangDataOld extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'borang_data_old';
     protected $primaryKey = 'id';
     public $timestamps = true;
@@ -257,3 +257,4 @@ class BorangDataOld extends Model
         return $count;
     }
 }
+

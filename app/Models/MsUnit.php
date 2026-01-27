@@ -9,7 +9,7 @@ class MsUnit extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.ms_unit';
     protected $primaryKey = 'kodeunit';
     public $incrementing = false;
@@ -22,3 +22,4 @@ class MsUnit extends Model
         'keterangan',
     ];
 }
+

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class BpButirbanpt extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.bp_butirbanpt';
     protected $primaryKey = ['nobutir', 'kodebanpt'];
     public $incrementing = false;
@@ -59,7 +59,7 @@ class BpButirbanpt extends Model
 
     public static function listQueryButirBANPT($kodebanpt = null)
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.bp_butirbanpt as a')
             ->select([
                 'a.nobutir',
@@ -114,10 +114,12 @@ class BpButirbanpt extends Model
 
     public static function getLatestKodebanpt()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.bp_banpt')
             ->where('isaktif', 'Y')
             ->orderBy('edisi', 'desc')
             ->value('kodebanpt');
     }
 }
+
+

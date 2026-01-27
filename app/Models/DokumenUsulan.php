@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class DokumenUsulan extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.iso_dokumenusulan';
     protected $primaryKey = ['nodokumen', 'idusulan'];
     public $incrementing = false;
@@ -54,3 +54,4 @@ class DokumenUsulan extends Model
         return $this->belongsTo(UsulanDokumen::class, 'idusulan', 'idusulan');
     }
 }
+

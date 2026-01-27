@@ -145,9 +145,10 @@ class BorangMappingOldSeeder extends Seeder
 
         // Insert ke database legacy
         foreach ($mappings as $mapping) {
-            DB::connection('legacy')->table('borang_mapping_old')->insert($mapping);
+            DB::connection('simmutu')->table('borang_mapping_old')->insert($mapping);
         }
 
         $this->command->info('Borang mapping old data seeded successfully!');
     }
 }
+

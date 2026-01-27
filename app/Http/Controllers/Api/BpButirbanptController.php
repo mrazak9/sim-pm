@@ -48,7 +48,7 @@ class BpButirbanptController extends Controller
     public function show($nobutir, $kodebanpt)
     {
         try {
-            $butir = DB::connection('legacy')
+            $butir = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->where('nobutir', $nobutir)
                 ->where('kodebanpt', $kodebanpt)
@@ -97,7 +97,7 @@ class BpButirbanptController extends Controller
             }
 
             // Check if already exists
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->where('nobutir', $request->nobutir)
                 ->where('kodebanpt', $request->kodebanpt)
@@ -110,7 +110,7 @@ class BpButirbanptController extends Controller
                 ], 422);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->insert([
                     'nobutir' => $request->nobutir,
@@ -157,7 +157,7 @@ class BpButirbanptController extends Controller
                 ], 422);
             }
 
-            $updated = DB::connection('legacy')
+            $updated = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->where('nobutir', $nobutir)
                 ->where('kodebanpt', $kodebanpt)
@@ -197,7 +197,7 @@ class BpButirbanptController extends Controller
             $nobutir = $request->input('nobutir');
             $kodebanpt = $request->input('kodebanpt');
 
-            $deleted = DB::connection('legacy')
+            $deleted = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->where('nobutir', $nobutir)
                 ->where('kodebanpt', $kodebanpt)
@@ -241,3 +241,4 @@ class BpButirbanptController extends Controller
         }
     }
 }
+

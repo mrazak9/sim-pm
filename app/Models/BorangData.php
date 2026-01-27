@@ -9,7 +9,7 @@ class BorangData extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.borang_data';
     protected $primaryKey = 'id';
     public $timestamps = true;
@@ -276,3 +276,4 @@ class BorangData extends Model
         return $count;
     }
 }
+

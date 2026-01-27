@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class LegacyRole extends Model
 {
     // Gunakan koneksi legacy
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
 
     // Gunakan tabel dari database lama dengan schema
     protected $table = 'gate.sc_role';
@@ -107,3 +107,4 @@ class LegacyRole extends Model
         return $roleMapping[$this->koderole] ?? 'user';
     }
 }
+

@@ -9,7 +9,7 @@ class BorangSyncLogOld extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'borang_sync_log_old';
     protected $primaryKey = 'id';
     public $timestamps = true;
@@ -296,3 +296,4 @@ class BorangSyncLogOld extends Model
         ];
     }
 }
+

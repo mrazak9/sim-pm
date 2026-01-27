@@ -65,7 +65,7 @@ class SkAuditorIsoController extends Controller
     {
         try {
             $validated = $request->validate([
-                'pengangkataniso' => 'required|string|max:5|unique:legacy.mutu.au_pengangkataniso,pengangkataniso',
+                'pengangkataniso' => 'required|string|max:5|unique:simmutu.mutu.au_pengangkataniso,pengangkataniso',
                 'keterangan' => 'required|string|max:255',
                 'isaktif' => 'required|in:Y,T',
                 'tglsk' => 'required|date',
@@ -261,3 +261,4 @@ class SkAuditorIsoController extends Controller
         }
     }
 }
+

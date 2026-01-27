@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class LvAnsChoice extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.lv_anschoice';
     protected $primaryKey = 'kodeac';
     protected $keyType = 'string';
@@ -23,3 +23,4 @@ class LvAnsChoice extends Model
         return $this->hasMany(MsAnswerType::class, 'kodeac', 'kodeac');
     }
 }
+

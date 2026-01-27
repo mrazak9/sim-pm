@@ -465,7 +465,7 @@
                       <option value="">Pilih Database</option>
                       <option value="siakad">SIAKAD</option>
                       <option value="gate">GATE</option>
-                      <option value="legacy">Legacy</option>
+                      <option value="simmutu">SIMMUTU</option>
                       <option value="mutu">Mutu</option>
                     </select>
                   </div>

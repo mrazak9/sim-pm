@@ -85,8 +85,8 @@ class QuQuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'kodequestion' => 'required|string|max:50',
             'question' => 'required|string',
-            'kodeat' => 'nullable|integer|exists:legacy.mutu.ms_answertype,kodeat',
-            'parentquestion' => 'nullable|integer|exists:legacy.mutu.qu_question,noquestion',
+            'kodeat' => 'nullable|integer|exists:simmutu.mutu.ms_answertype,kodeat',
+            'parentquestion' => 'nullable|integer|exists:simmutu.mutu.qu_question,noquestion',
         ]);
 
         if ($validator->fails()) {
@@ -98,7 +98,7 @@ class QuQuestionController extends Controller
         }
 
         try {
-            return DB::connection('legacy')->transaction(function () use ($request) {
+            return DB::connection('simmutu')->transaction(function () use ($request) {
                 $parentId = $request->parentquestion;
 
                 if ($parentId) {
@@ -179,7 +179,7 @@ class QuQuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'kodequestion' => 'required|string|max:50',
             'question' => 'required|string',
-            'kodeat' => 'nullable|integer|exists:legacy.mutu.ms_answertype,kodeat',
+            'kodeat' => 'nullable|integer|exists:simmutu.mutu.ms_answertype,kodeat',
         ]);
 
         if ($validator->fails()) {
@@ -223,7 +223,7 @@ class QuQuestionController extends Controller
         }
 
         try {
-            return DB::connection('legacy')->transaction(function () use ($data) {
+            return DB::connection('simmutu')->transaction(function () use ($data) {
                 $left = $data->infoleft;
                 $right = $data->inforight;
                 $width = $right - $left + 1;
@@ -275,7 +275,7 @@ class QuQuestionController extends Controller
         }
 
         try {
-            return DB::connection('legacy')->transaction(function () use ($node, $direction) {
+            return DB::connection('simmutu')->transaction(function () use ($node, $direction) {
                 // Find sibling
                 $siblingQuery = QuQuestion::where('parentquestion', $node->parentquestion);
 
@@ -384,3 +384,4 @@ class QuQuestionController extends Controller
         ]);
     }
 }
+

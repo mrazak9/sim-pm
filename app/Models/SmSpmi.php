@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class SmSpmi extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.sm_spmi';
     protected $primaryKey = 'kodespmi';
     public $incrementing = false;
@@ -23,7 +23,7 @@ class SmSpmi extends Model
 
     public static function listQueryEdisiPenilaian()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.sm_spmi as s')
             ->leftJoin('mutu.bp_banpt as b', 's.kodebanpt', '=', 'b.kodebanpt')
             ->select([
@@ -65,7 +65,7 @@ class SmSpmi extends Model
 
     public static function getBanptList()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.bp_banpt')
             ->select('kodebanpt', 'namabanpt', 'edisi')
             ->where('isaktif', 'Y')
@@ -73,3 +73,5 @@ class SmSpmi extends Model
             ->get();
     }
 }
+
+

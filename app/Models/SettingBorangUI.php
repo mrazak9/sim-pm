@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class SettingBorangUI extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.bp_settingborang_ui';
     public $timestamps = false;
 
@@ -79,3 +79,4 @@ class SettingBorangUI extends Model
             ->delete();
     }
 }
+

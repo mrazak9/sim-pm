@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MsAnswerType extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.ms_answertype';
     protected $primaryKey = 'kodeat';
     public $incrementing = false;
@@ -52,3 +52,4 @@ class MsAnswerType extends Model
         });
     }
 }
+

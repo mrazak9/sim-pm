@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class QuStatistikKuesioner extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     public $timestamps = false;
 
     /**
@@ -15,7 +15,7 @@ class QuStatistikKuesioner extends Model
      */
     public static function getKuesioner($filters = [])
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_quisioner as k')
             ->join('mutu.qu_quisionerdetail as qd', 'k.kodequisioner', '=', 'qd.kodequisioner')
             ->join('mutu.qu_question as q', 'qd.noquestion', '=', 'q.noquestion')
@@ -51,7 +51,7 @@ class QuStatistikKuesioner extends Model
         // Map kodegroup ke jnsresponden
         $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
 
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_resultrespondendetail as rrd')
             ->join('mutu.qu_resultresponden as rr', 'rrd.idresultresponden', '=', 'rr.idresultresponden')
             ->select(
@@ -80,7 +80,7 @@ class QuStatistikKuesioner extends Model
         // Map kodegroup ke jnsresponden
         $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
 
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_resultresponden as rr')
             ->where('rr.kodequisioner', $kodequisioner)
             ->where('rr.periodequisioner', $periodequisioner)
@@ -99,7 +99,7 @@ class QuStatistikKuesioner extends Model
      */
     public static function getAnswerItem($kodeat = null)
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.ms_answeritem as ai')
             ->join('mutu.ms_answertype as at', 'ai.kodeat', '=', 'at.kodeat')
             ->select(
@@ -127,7 +127,7 @@ class QuStatistikKuesioner extends Model
         // Map kodegroup ke jnsresponden
         $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
 
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_quisioner as k')
             ->join('mutu.qu_aksesquis as aq', 'k.kodequisioner', '=', 'aq.kodequisioner')
             ->join('mutu.qu_resultresponden as rr', 'k.kodequisioner', '=', 'rr.kodequisioner')
@@ -181,7 +181,7 @@ class QuStatistikKuesioner extends Model
      */
     public static function getPeriodeList()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_periodequisioner')
             ->select('periodequisioner', 'namaperiodequisioner')
             ->where('isaktif', 'Y')
@@ -208,10 +208,12 @@ class QuStatistikKuesioner extends Model
      */
     public static function getUnitList()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.ms_unit')
             ->select('kodeunit', 'namaunit')
             ->orderBy('namaunit')
             ->get();
     }
 }
+
+

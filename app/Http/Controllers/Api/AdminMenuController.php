@@ -24,7 +24,7 @@ class AdminMenuController extends Controller
                 ], 422);
             }
 
-            $menus = DB::connection('legacy')
+            $menus = DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('kodemodul', $kodemodul)
                 ->orderBy('infoleft')
@@ -52,7 +52,7 @@ class AdminMenuController extends Controller
         try {
             $kodemodul = $request->get('kodemodul', 'ADMIN');
 
-            $menus = DB::connection('legacy')
+            $menus = DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->select('idmenu', 'idmenuparent', 'namamenu', 'namafile', 'kodeurutan')
                 ->where('kodemodul', $kodemodul)
@@ -113,7 +113,7 @@ class AdminMenuController extends Controller
     public function getModulList()
     {
         try {
-            $moduls = DB::connection('legacy')
+            $moduls = DB::connection('simmutu')
                 ->table('gate.sc_modul')
                 ->select('kodemodul', 'namamodul')
                 ->orderBy('kodemodul')
@@ -138,7 +138,7 @@ class AdminMenuController extends Controller
     public function show($idmenu)
     {
         try {
-            $menu = DB::connection('legacy')
+            $menu = DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('idmenu', $idmenu)
                 ->first();
@@ -151,13 +151,13 @@ class AdminMenuController extends Controller
             }
 
             // Get files
-            $files = DB::connection('legacy')
+            $files = DB::connection('simmutu')
                 ->table('gate.sc_menufile')
                 ->where('idmenu', $idmenu)
                 ->get();
 
             // Get access
-            $access = DB::connection('legacy')
+            $access = DB::connection('simmutu')
                 ->table('gate.sc_menuakses')
                 ->where('idmenu', $idmenu)
                 ->get();
@@ -192,11 +192,11 @@ class AdminMenuController extends Controller
                 'idmenuparent' => 'nullable|integer',
             ]);
 
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             // Get parent info or set as root
             if ($request->idmenuparent) {
-                $parent = DB::connection('legacy')
+                $parent = DB::connection('simmutu')
                     ->table('gate.sc_menu')
                     ->where('idmenu', $request->idmenuparent)
                     ->first();
@@ -205,18 +205,18 @@ class AdminMenuController extends Controller
                 $newLevel = $parent->levelmenu + 1;
 
                 // Update existing nodes
-                DB::connection('legacy')
+                DB::connection('simmutu')
                     ->table('gate.sc_menu')
                     ->where('inforight', '>=', $newLeft)
                     ->increment('inforight', 2);
 
-                DB::connection('legacy')
+                DB::connection('simmutu')
                     ->table('gate.sc_menu')
                     ->where('infoleft', '>', $newLeft)
                     ->increment('infoleft', 2);
             } else {
                 // Root menu
-                $maxRight = DB::connection('legacy')
+                $maxRight = DB::connection('simmutu')
                     ->table('gate.sc_menu')
                     ->where('kodemodul', $request->kodemodul)
                     ->max('inforight') ?? 0;
@@ -229,7 +229,7 @@ class AdminMenuController extends Controller
             $kodeurutan = $this->generateKodeUrutan($request->kodemodul, $request->idmenuparent);
 
             // Insert menu
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->insert([
                     'kodemodul' => $request->kodemodul,
@@ -243,14 +243,14 @@ class AdminMenuController extends Controller
                 ]);
 
             // Get the inserted ID
-            $idmenu = DB::connection('legacy')
+            $idmenu = DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('kodemodul', $request->kodemodul)
                 ->where('namamenu', $request->namamenu)
                 ->where('infoleft', $newLeft)
                 ->value('idmenu');
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
 
             return response()->json([
                 'success' => true,
@@ -258,7 +258,7 @@ class AdminMenuController extends Controller
                 'data' => ['idmenu' => $idmenu],
             ], 201);
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             Log::error('Failed to create menu', ['error' => $e->getMessage()]);
             return response()->json([
                 'success' => false,
@@ -279,7 +279,7 @@ class AdminMenuController extends Controller
                 'namafile' => 'nullable|string|max:255',
             ]);
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('idmenu', $idmenu)
                 ->update([
@@ -306,9 +306,9 @@ class AdminMenuController extends Controller
     public function destroy($idmenu)
     {
         try {
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
-            $menu = DB::connection('legacy')
+            $menu = DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('idmenu', $idmenu)
                 ->first();
@@ -321,7 +321,7 @@ class AdminMenuController extends Controller
             }
 
             // Check if has children
-            $hasChildren = DB::connection('legacy')
+            $hasChildren = DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('idmenuparent', $idmenu)
                 ->exists();
@@ -336,32 +336,32 @@ class AdminMenuController extends Controller
             $width = $menu->inforight - $menu->infoleft + 1;
 
             // Delete related data
-            DB::connection('legacy')->table('gate.sc_menufile')->where('idmenu', $idmenu)->delete();
-            DB::connection('legacy')->table('gate.sc_menuakses')->where('idmenu', $idmenu)->delete();
-            DB::connection('legacy')->table('gate.sc_menurole')->where('idmenu', $idmenu)->delete();
+            DB::connection('simmutu')->table('gate.sc_menufile')->where('idmenu', $idmenu)->delete();
+            DB::connection('simmutu')->table('gate.sc_menuakses')->where('idmenu', $idmenu)->delete();
+            DB::connection('simmutu')->table('gate.sc_menurole')->where('idmenu', $idmenu)->delete();
 
             // Delete menu
-            DB::connection('legacy')->table('gate.sc_menu')->where('idmenu', $idmenu)->delete();
+            DB::connection('simmutu')->table('gate.sc_menu')->where('idmenu', $idmenu)->delete();
 
             // Update left/right values
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('inforight', '>', $menu->inforight)
                 ->decrement('inforight', $width);
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('infoleft', '>', $menu->inforight)
                 ->decrement('infoleft', $width);
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Menu berhasil dihapus',
             ]);
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             Log::error('Failed to delete menu', ['error' => $e->getMessage()]);
             return response()->json([
                 'success' => false,
@@ -380,7 +380,7 @@ class AdminMenuController extends Controller
                 'namafile' => 'required|string|max:255',
             ]);
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_menufile')
                 ->insert([
                     'idmenu' => $idmenu,
@@ -406,7 +406,7 @@ class AdminMenuController extends Controller
     public function deleteFile($idmenufile)
     {
         try {
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_menufile')
                 ->where('idmenufile', $idmenufile)
                 ->delete();
@@ -435,7 +435,7 @@ class AdminMenuController extends Controller
                 'namaakses' => 'required|string|max:50',
             ]);
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_menuakses')
                 ->insert([
                     'idmenu' => $idmenu,
@@ -462,7 +462,7 @@ class AdminMenuController extends Controller
     public function deleteAccess($idmenuakses)
     {
         try {
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('gate.sc_menuakses')
                 ->where('idmenuakses', $idmenuakses)
                 ->delete();
@@ -487,7 +487,7 @@ class AdminMenuController extends Controller
     {
         if (!$idmenuparent) {
             // Root level
-            $maxUrutan = DB::connection('legacy')
+            $maxUrutan = DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('kodemodul', $kodemodul)
                 ->whereNull('idmenuparent')
@@ -501,12 +501,12 @@ class AdminMenuController extends Controller
             return str_pad($nextNum, 2, '0', STR_PAD_LEFT) . '0000';
         } else {
             // Child level
-            $parent = DB::connection('legacy')
+            $parent = DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('idmenu', $idmenuparent)
                 ->first();
 
-            $maxUrutan = DB::connection('legacy')
+            $maxUrutan = DB::connection('simmutu')
                 ->table('gate.sc_menu')
                 ->where('idmenuparent', $idmenuparent)
                 ->max('kodeurutan');
@@ -519,3 +519,4 @@ class AdminMenuController extends Controller
         }
     }
 }
+

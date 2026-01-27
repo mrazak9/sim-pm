@@ -9,7 +9,7 @@ class AuPelaksanaan extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_pelaksanaan';
     protected $primaryKey = 'kodepelaksanaan';
     public $incrementing = true;
@@ -56,3 +56,4 @@ class AuPelaksanaan extends Model
         });
     }
 }
+

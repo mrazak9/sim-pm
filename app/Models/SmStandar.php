@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class SmStandar extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.sm_standar';
     protected $primaryKey = 'id';
     public $timestamps = false;
@@ -15,3 +15,4 @@ class SmStandar extends Model
         'namastandar',
     ];
 }
+

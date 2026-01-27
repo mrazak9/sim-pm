@@ -30,7 +30,7 @@ class MsAnswerTypeController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'answertype' => 'required|string|max:100',
-            'kodeac' => 'required|string|exists:legacy.mutu.lv_anschoice,kodeac',
+            'kodeac' => 'required|string|exists:simmutu.mutu.lv_anschoice,kodeac',
             'answer_items' => 'nullable|array',
             'answer_items.*.valstring' => 'nullable|string',
         ]);
@@ -44,7 +44,7 @@ class MsAnswerTypeController extends Controller
         }
 
         try {
-            return DB::connection('legacy')->transaction(function () use ($request) {
+            return DB::connection('simmutu')->transaction(function () use ($request) {
                 $answerType = MsAnswerType::create([
                     'answertype' => $request->answertype,
                     'kodeac' => $request->kodeac,
@@ -107,7 +107,7 @@ class MsAnswerTypeController extends Controller
 
         $validator = Validator::make($request->all(), [
             'answertype' => 'required|string|max:100',
-            'kodeac' => 'required|string|exists:legacy.mutu.lv_anschoice,kodeac',
+            'kodeac' => 'required|string|exists:simmutu.mutu.lv_anschoice,kodeac',
             'answer_items' => 'nullable|array',
             'answer_items.*.valstring' => 'nullable|string',
         ]);
@@ -121,7 +121,7 @@ class MsAnswerTypeController extends Controller
         }
 
         try {
-            return DB::connection('legacy')->transaction(function () use ($request, $data) {
+            return DB::connection('simmutu')->transaction(function () use ($request, $data) {
                 $data->update([
                     'answertype' => $request->answertype,
                     'kodeac' => $request->kodeac,
@@ -168,7 +168,7 @@ class MsAnswerTypeController extends Controller
         }
 
         try {
-            return DB::connection('legacy')->transaction(function () use ($data) {
+            return DB::connection('simmutu')->transaction(function () use ($data) {
                 // Delete related answer items first
                 MsAnswerItem::where('kodeat', $data->kodeat)->delete();
                 $data->delete();
@@ -210,3 +210,4 @@ class MsAnswerTypeController extends Controller
         ]);
     }
 }
+

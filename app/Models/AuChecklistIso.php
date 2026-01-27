@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class AuChecklistIso extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_checklistiso';
     protected $primaryKey = 'nochecklistiso';
     public $incrementing = false;
@@ -81,3 +81,4 @@ class AuChecklistIso extends Model
         return $query->orderBy('nochecklistiso');
     }
 }
+

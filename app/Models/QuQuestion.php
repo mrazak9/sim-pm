@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class QuQuestion extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.qu_question';
     protected $primaryKey = 'noquestion';
     public $incrementing = false;
@@ -95,3 +95,4 @@ class QuQuestion extends Model
         });
     }
 }
+

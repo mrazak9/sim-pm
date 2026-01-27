@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         // Add foreign key constraints untuk borang_data
-        Schema::connection('legacy')->table('mutu.borang_data', function (Blueprint $table) {
+        Schema::connection('simmutu')->table('mutu.borang_data', function (Blueprint $table) {
             // Foreign key ke borang_mapping
             $table->foreign(['kodebanpt', 'nobutir'])
                 ->references(['kodebanpt', 'nobutir'])
@@ -26,8 +26,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('legacy')->table('mutu.borang_data', function (Blueprint $table) {
+        Schema::connection('simmutu')->table('mutu.borang_data', function (Blueprint $table) {
             $table->dropForeign(['kodebanpt', 'nobutir']);
         });
     }
 };
+

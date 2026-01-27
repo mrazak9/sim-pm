@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class PeriodeBANPT extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.bp_periodebanpt';
     protected $primaryKey = 'periodebanpt';
     public $incrementing = false;
@@ -100,3 +100,4 @@ class PeriodeBANPT extends Model
         return $this->hasMany(SettingBorangUI::class, 'periodebanpt', 'periodebanpt');
     }
 }
+

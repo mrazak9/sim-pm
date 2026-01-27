@@ -9,7 +9,7 @@ class BorangSyncLog extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.borang_sync_log';
     protected $primaryKey = 'id';
     public $timestamps = true;
@@ -296,3 +296,4 @@ class BorangSyncLog extends Model
         ];
     }
 }
+

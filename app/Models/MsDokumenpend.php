@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class MsDokumenpend extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.ms_dokumenpend';
     protected $primaryKey = ['kodedokumenpend', 'kodebanpt', 'nobutir'];
     public $incrementing = false;
@@ -22,7 +22,7 @@ class MsDokumenpend extends Model
 
     public static function listQueryDokumenPend($kodebanpt = null)
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.ms_dokumenpend as d')
             ->leftJoin('mutu.bp_butirbanpt as b', function ($join) {
                 $join->on('d.nobutir', '=', 'b.nobutir')
@@ -71,3 +71,5 @@ class MsDokumenpend extends Model
         ];
     }
 }
+
+

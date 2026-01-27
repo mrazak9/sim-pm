@@ -94,7 +94,7 @@ class DataSourceMappingSeeder extends Seeder
             [
                 'name' => 'Legacy - Data Publikasi',
                 'type' => 'publikasi',
-                'connection' => 'legacy',
+                'connection' => 'simmutu',
                 'table_name' => 'publikasi',
                 'column_mappings' => [
                     'judul' => 'judul_artikel',

@@ -82,7 +82,7 @@ class RkProgramController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'kodeprogram' => 'required|string|max:50|unique:legacy.mutu.rk_program,kodeprogram',
+            'kodeprogram' => 'required|string|max:50|unique:simmutu.mutu.rk_program,kodeprogram',
             'namaprogram' => 'required|string|max:255',
             'kodesasaran' => 'nullable|string|max:50',
             'koderenstra' => 'nullable|integer',
@@ -173,3 +173,4 @@ class RkProgramController extends Controller
         }
     }
 }
+

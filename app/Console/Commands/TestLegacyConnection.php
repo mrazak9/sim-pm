@@ -45,11 +45,11 @@ class TestLegacyConnection extends Command
         // Test Legacy Database
         $this->info('2. Testing LEGACY database connection (simmutunewver)...');
         try {
-            $legacyDb = config('database.connections.legacy.database');
+            $legacyDb = config('database.connections.simmutu.database');
             $this->info("   ✓ Connected to: {$legacyDb}");
 
             // List tables
-            $tables = \DB::connection('legacy')
+            $tables = \DB::connection('simmutu')
                 ->select("SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename");
 
             $this->info("   ✓ Found " . count($tables) . " tables");
@@ -68,7 +68,7 @@ class TestLegacyConnection extends Command
             $commonTables = ['users', 'user', 'pengguna', 'pegawai'];
             foreach ($commonTables as $tableName) {
                 try {
-                    $count = \DB::connection('legacy')->table($tableName)->count();
+                    $count = \DB::connection('simmutu')->table($tableName)->count();
                     $this->info("   ✓ Table '{$tableName}': {$count} records");
                     break;
                 } catch (\Exception $e) {
@@ -80,11 +80,11 @@ class TestLegacyConnection extends Command
             $this->error("   ✗ Failed: " . $e->getMessage());
             $this->newLine();
             $this->warn('Please check your .env configuration:');
-            $this->line('LEGACY_DB_CONNECTION=' . env('LEGACY_DB_CONNECTION'));
-            $this->line('LEGACY_DB_HOST=' . env('LEGACY_DB_HOST'));
-            $this->line('LEGACY_DB_PORT=' . env('LEGACY_DB_PORT'));
-            $this->line('LEGACY_DB_DATABASE=' . env('LEGACY_DB_DATABASE'));
-            $this->line('LEGACY_DB_USERNAME=' . env('LEGACY_DB_USERNAME'));
+            $this->line('SIMMUTU_DB_CONNECTION=' . env('SIMMUTU_DB_CONNECTION'));
+            $this->line('SIMMUTU_DB_HOST=' . env('SIMMUTU_DB_HOST'));
+            $this->line('SIMMUTU_DB_PORT=' . env('SIMMUTU_DB_PORT'));
+            $this->line('SIMMUTU_DB_DATABASE=' . env('SIMMUTU_DB_DATABASE'));
+            $this->line('SIMMUTU_DB_USERNAME=' . env('SIMMUTU_DB_USERNAME'));
             return 1;
         }
 
@@ -95,3 +95,4 @@ class TestLegacyConnection extends Command
         return 0;
     }
 }
+

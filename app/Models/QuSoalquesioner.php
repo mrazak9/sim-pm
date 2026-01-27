@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class QuSoalquesioner extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.qu_soalquesioner';
     protected $primaryKey = 'idsoal';
     public $incrementing = false;
@@ -34,7 +34,7 @@ class QuSoalquesioner extends Model
 
     public static function getFilteredData($filters = [], $page = 1, $perPage = 20, $sortBy = 'idsoal', $sortDir = 'desc')
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_soalquesioner as qs')
             ->leftJoin('mutu.qu_periodeakad as qp', 'qs.idperiode', '=', 'qp.idperiode')
             ->leftJoin('mutu.qu_jenissoalakad as qj', 'qs.idjenissoal', '=', 'qj.idjenissoal')
@@ -107,14 +107,14 @@ class QuSoalquesioner extends Model
 
             foreach ($sourceData as $row) {
                 // Cek apakah data sudah ada
-                $exists = DB::connection('legacy')
+                $exists = DB::connection('simmutu')
                     ->table('mutu.qu_soalquesioner')
                     ->where('idsoal', $row->idsoal)
                     ->exists();
 
                 if ($exists) {
                     // Update data yang sudah ada
-                    DB::connection('legacy')
+                    DB::connection('simmutu')
                         ->table('mutu.qu_soalquesioner')
                         ->where('idsoal', $row->idsoal)
                         ->update([
@@ -126,7 +126,7 @@ class QuSoalquesioner extends Model
                     $updated++;
                 } else {
                     // Insert data baru
-                    DB::connection('legacy')
+                    DB::connection('simmutu')
                         ->table('mutu.qu_soalquesioner')
                         ->insert([
                             'idsoal' => $row->idsoal,
@@ -149,3 +149,5 @@ class QuSoalquesioner extends Model
         }
     }
 }
+
+

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BadanSertifikasi extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.ms_biro';
     protected $primaryKey = 'kodebiro';
     public $incrementing = false;
@@ -42,3 +42,4 @@ class BadanSertifikasi extends Model
         return $this->attributes['namabiro'] ?? null;
     }
 }
+

@@ -17,7 +17,7 @@ class LegacyUser extends Authenticatable
     use Notifiable;
 
     // Gunakan koneksi legacy untuk data user
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
 
     /**
      * Override tokens relationship untuk menggunakan koneksi default (PostgreSQL)
@@ -339,3 +339,4 @@ class LegacyUser extends Authenticatable
         return array_unique($mappedRoles);
     }
 }
+

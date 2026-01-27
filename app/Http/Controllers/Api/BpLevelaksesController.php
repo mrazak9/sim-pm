@@ -43,7 +43,7 @@ class BpLevelaksesController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [
-                'kodelevel' => 'required|string|max:5|unique:legacy.bp_levelakses,kodelevel',
+                'kodelevel' => 'required|string|max:5|unique:simmutu.bp_levelakses,kodelevel',
                 'namalevelakses' => 'required|string|max:100',
             ], [
                 'kodelevel.required' => 'Kode level harus diisi',
@@ -185,3 +185,4 @@ class BpLevelaksesController extends Controller
         }
     }
 }
+

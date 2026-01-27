@@ -639,7 +639,7 @@ class UsulanDokumenController extends Controller
     public function unitKerja(): JsonResponse
     {
         try {
-            $units = \Illuminate\Support\Facades\DB::connection('legacy')
+            $units = \Illuminate\Support\Facades\DB::connection('simmutu')
                 ->table('mutu.ms_unit_esa')
                 ->orderBy('namaunit')
                 ->get(['kodeunit', 'namaunit']);
@@ -736,3 +736,4 @@ class UsulanDokumenController extends Controller
         }
     }
 }
+

@@ -9,7 +9,7 @@ class BorangMapping extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.borang_mapping';
     protected $primaryKey = 'id';
     public $timestamps = true;
@@ -200,3 +200,4 @@ class BorangMapping extends Model
         ];
     }
 }
+

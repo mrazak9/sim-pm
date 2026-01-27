@@ -65,7 +65,7 @@ class QuRekaphasilquesionerelearningController extends Controller
     public function getUnitList()
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('mutu.ms_unit')
                 ->select('kodeunit', 'namaunit', 'level', 'infoleft', 'inforight')
                 ->orderBy('infoleft')
@@ -127,3 +127,4 @@ class QuRekaphasilquesionerelearningController extends Controller
         }
     }
 }
+

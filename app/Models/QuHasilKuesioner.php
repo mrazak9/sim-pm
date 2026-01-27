@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 class QuHasilKuesioner extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     public $timestamps = false;
 
     /**
@@ -33,7 +33,7 @@ class QuHasilKuesioner extends Model
             // Map kodegroup ke jnsresponden
             $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
 
-            $query = DB::connection('legacy')
+            $query = DB::connection('simmutu')
                 ->table('mutu.qu_quisioner as k')
                 ->join('mutu.qu_aksesquis as aq', 'k.kodequisioner', '=', 'aq.kodequisioner')
                 ->join('mutu.qu_resultresponden as rr', 'k.kodequisioner', '=', 'rr.kodequisioner')
@@ -80,7 +80,7 @@ class QuHasilKuesioner extends Model
                 // Hitung jumlah responden dari qu_resultresponden (bukan detail!)
                 $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
 
-                $countQuery = DB::connection('legacy')
+                $countQuery = DB::connection('simmutu')
                     ->table('mutu.qu_resultresponden as rr')
                     ->where('rr.kodequisioner', $result->kodequisioner)
                     ->where('rr.periodequisioner', $periodequisioner)
@@ -139,7 +139,7 @@ class QuHasilKuesioner extends Model
         $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
 
         // Get rata-rata per pertanyaan - JOIN melalui qu_resultresponden
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_quisionerdetail as qd')
             ->join('mutu.qu_question as qq', 'qd.noquestion', '=', 'qq.noquestion')
             ->leftJoin('mutu.qu_resultrespondendetail as rrd', 'qd.noquestion', '=', 'rrd.noquestion')
@@ -189,7 +189,7 @@ class QuHasilKuesioner extends Model
         // Map kodegroup ke jnsresponden
         $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
 
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_quisionerdetail as qd')
             ->join('mutu.qu_question as qq', 'qd.noquestion', '=', 'qq.noquestion')
             ->leftJoin('mutu.qu_resultrespondendetail as rrd', 'qd.noquestion', '=', 'rrd.noquestion')
@@ -241,7 +241,7 @@ class QuHasilKuesioner extends Model
         // Map kodegroup ke jnsresponden
         $jnsresponden = self::mapKodegroupToJnsresponden($kodegroup);
 
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_resultrespondendetail as rrd')
             ->join('mutu.qu_resultresponden as rr', 'rrd.idresultresponden', '=', 'rr.idresultresponden')
             ->select(
@@ -284,7 +284,7 @@ class QuHasilKuesioner extends Model
      */
     private static function getIndexHuruf($nilaiAngka)
     {
-        $index = DB::connection('legacy')
+        $index = DB::connection('simmutu')
             ->table('mutu.ms_indexkuesioner')
             ->where('minnilai', '<=', $nilaiAngka)
             ->where('maknilai', '>=', $nilaiAngka)
@@ -298,7 +298,7 @@ class QuHasilKuesioner extends Model
      */
     public static function getPeriodeList()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.qu_periodequisioner')
             ->select('periodequisioner', 'namaperiodequisioner')
             ->where('isaktif', 'Y')
@@ -325,10 +325,12 @@ class QuHasilKuesioner extends Model
      */
     public static function getUnitList()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.ms_unit')
             ->select('kodeunit', 'namaunit')
             ->orderBy('namaunit')
             ->get();
     }
 }
+
+

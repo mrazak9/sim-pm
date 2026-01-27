@@ -9,7 +9,7 @@ class AuPeriodeAudit extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_periodeaudit';
     protected $primaryKey = 'periodeaudit';
     public $incrementing = false;
@@ -69,3 +69,4 @@ class AuPeriodeAudit extends Model
         });
     }
 }
+

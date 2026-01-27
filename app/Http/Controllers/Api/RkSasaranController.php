@@ -60,7 +60,7 @@ class RkSasaranController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'kodesasaran' => 'required|string|max:50|unique:legacy.mutu.rk_sasaran,kodesasaran',
+            'kodesasaran' => 'required|string|max:50|unique:simmutu.mutu.rk_sasaran,kodesasaran',
             'namasasaran' => 'required|string|max:255',
             'namarenstra' => 'nullable|string|max:255',
         ], [
@@ -147,3 +147,4 @@ class RkSasaranController extends Controller
         }
     }
 }
+

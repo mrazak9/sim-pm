@@ -56,7 +56,7 @@ class BadanSertifikasiIsoController extends Controller
     {
         try {
             $validated = $request->validate([
-                'kodebiroiso' => 'required|string|max:5|unique:legacy.mutu.ms_biroiso,kodebiroiso',
+                'kodebiroiso' => 'required|string|max:5|unique:simmutu.mutu.ms_biroiso,kodebiroiso',
                 'namabiroiso' => 'required|string|max:100',
                 'alamat' => 'nullable|string|max:200',
                 'kota' => 'nullable|string|max:100',
@@ -220,3 +220,4 @@ class BadanSertifikasiIsoController extends Controller
         }
     }
 }
+

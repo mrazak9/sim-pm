@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class BpSethakakses extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.bp_sethakakses';
     protected $primaryKey = null;
     public $incrementing = false;
@@ -22,7 +22,7 @@ class BpSethakakses extends Model
 
     public static function getHakAkses($periodebanpt)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.bp_sethakakses')
             ->where('periodebanpt', $periodebanpt)
             ->get();
@@ -30,7 +30,7 @@ class BpSethakakses extends Model
 
     public static function getLastPeriodeBANPT()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.bp_periodebanpt')
             ->where('isaktif', 'Y')
             ->orderBy('periodebanpt', 'desc')
@@ -39,7 +39,7 @@ class BpSethakakses extends Model
 
     public static function getPeriodeList()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.bp_periodebanpt')
             ->select('periodebanpt', 'namaperiodebanpt')
             ->where('isaktif', 'Y')
@@ -49,7 +49,7 @@ class BpSethakakses extends Model
 
     public static function getJenisBukuList()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.bp_jenisbuku as b')
             ->leftJoin('mutu.bp_banpt as p', 'p.kodejenisbuku', '=', 'b.kodejenisbuku')
             ->select('b.kodejenisbuku', 'b.jenisbuku as namajenisbuku')
@@ -61,7 +61,7 @@ class BpSethakakses extends Model
     public static function getRoleGate()
     {
         // Get roles from gate.sc_menurole (sistem GATE eksternal)
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('gate.sc_menurole as r')
             ->leftJoin('gate.sc_menu as m', 'm.idmenu', '=', 'r.idmenu')
             ->leftJoin('gate.sc_role as s', 's.koderole', '=', 'r.koderole')
@@ -74,11 +74,11 @@ class BpSethakakses extends Model
 
     public static function saveHakAkses($periodebanpt, $data)
     {
-        DB::connection('legacy')->beginTransaction();
+        DB::connection('simmutu')->beginTransaction();
 
         try {
             // Get existing data
-            $existing = DB::connection('legacy')
+            $existing = DB::connection('simmutu')
                 ->table('mutu.bp_sethakakses')
                 ->where('periodebanpt', $periodebanpt)
                 ->get();
@@ -148,7 +148,7 @@ class BpSethakakses extends Model
                 // Only delete if not found in new data and not referenced
                 if (!$found) {
                     // Check if referenced by bp_setvalidasi
-                    $isReferenced = DB::connection('legacy')
+                    $isReferenced = DB::connection('simmutu')
                         ->table('mutu.bp_setvalidasi')
                         ->where('periodebanpt', $existingItem->periodebanpt)
                         ->where('kodejenisbuku', $existingItem->kodejenisbuku)
@@ -157,7 +157,7 @@ class BpSethakakses extends Model
                         ->exists();
 
                     if (!$isReferenced) {
-                        DB::connection('legacy')
+                        DB::connection('simmutu')
                             ->table('mutu.bp_sethakakses')
                             ->where('periodebanpt', $existingItem->periodebanpt)
                             ->where('kodejenisbuku', $existingItem->kodejenisbuku)
@@ -183,17 +183,19 @@ class BpSethakakses extends Model
                 }
 
                 if (!$found) {
-                    DB::connection('legacy')
+                    DB::connection('simmutu')
                         ->table('mutu.bp_sethakakses')
                         ->insert($newItem);
                 }
             }
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
             return true;
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             throw $e;
         }
     }
 }
+
+

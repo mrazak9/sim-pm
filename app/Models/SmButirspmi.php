@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class SmButirspmi extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.sm_butirspmi';
     protected $primaryKey = null;
     public $incrementing = false;
@@ -29,7 +29,7 @@ class SmButirspmi extends Model
 
     public static function listQueryButirPenilaian()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.sm_butirspmi as sb')
             ->leftJoin('mutu.sm_spmi as s', 'sb.kodespmi', '=', 's.kodespmi')
             ->select([
@@ -81,7 +81,7 @@ class SmButirspmi extends Model
 
     public static function getLastEdisiPenilaian()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.sm_spmi')
             ->where('isaktif', 'Y')
             ->orderBy('kodespmi', 'desc')
@@ -90,7 +90,7 @@ class SmButirspmi extends Model
 
     public static function getEdisiList()
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.sm_spmi')
             ->select('kodespmi', 'namaspmi')
             ->where('isaktif', 'Y')
@@ -100,7 +100,7 @@ class SmButirspmi extends Model
 
     public static function getNextNoButir($kodespmi, $parentNoButir = null)
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.sm_butirspmi')
             ->where('kodespmi', $kodespmi);
 
@@ -123,3 +123,5 @@ class SmButirspmi extends Model
         return implode('.', $parts);
     }
 }
+
+

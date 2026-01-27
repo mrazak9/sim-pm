@@ -158,7 +158,7 @@ class AdminUserController extends Controller
         }
 
         try {
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             $user = LegacyUser::create([
                 'username' => $request->username,
@@ -169,7 +169,7 @@ class AdminUserController extends Controller
                 'isuseldap' => 0,
             ]);
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
 
             return response()->json([
                 'success' => true,
@@ -177,7 +177,7 @@ class AdminUserController extends Controller
                 'data' => $user
             ], 201);
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create user',
@@ -220,7 +220,7 @@ class AdminUserController extends Controller
                 ], 404);
             }
 
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             $updateData = [
                 'userdesc' => $request->userdesc,
@@ -235,7 +235,7 @@ class AdminUserController extends Controller
 
             $user->update($updateData);
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
 
             return response()->json([
                 'success' => true,
@@ -243,7 +243,7 @@ class AdminUserController extends Controller
                 'data' => $user
             ]);
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update user',
@@ -267,7 +267,7 @@ class AdminUserController extends Controller
                 ], 404);
             }
 
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             // Delete user roles first
             LegacyUserRole::where('userid', $userid)->delete();
@@ -275,14 +275,14 @@ class AdminUserController extends Controller
             // Delete user
             $user->delete();
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
 
             return response()->json([
                 'success' => true,
                 'message' => 'User berhasil dihapus'
             ]);
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete user',
@@ -366,7 +366,7 @@ class AdminUserController extends Controller
                 ], 422);
             }
 
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             $userRole = new LegacyUserRole();
             $userRole->userid = $userid;
@@ -374,7 +374,7 @@ class AdminUserController extends Controller
             $userRole->kodeunit = $request->kodeunit ?? '';
             $userRole->save();
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
 
             // Get role name
             $role = LegacyRole::find($request->koderole);
@@ -390,7 +390,7 @@ class AdminUserController extends Controller
                 ]
             ]);
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to assign role',
@@ -418,7 +418,7 @@ class AdminUserController extends Controller
         }
 
         try {
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             $deleted = LegacyUserRole::where('userid', $userid)
                 ->where('koderole', $request->koderole)
@@ -426,21 +426,21 @@ class AdminUserController extends Controller
                 ->delete();
 
             if (!$deleted) {
-                DB::connection('legacy')->rollBack();
+                DB::connection('simmutu')->rollBack();
                 return response()->json([
                     'success' => false,
                     'message' => 'Role assignment not found'
                 ], 404);
             }
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Role berhasil dihapus'
             ]);
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to remove role',
@@ -470,3 +470,4 @@ class AdminUserController extends Controller
         }
     }
 }
+

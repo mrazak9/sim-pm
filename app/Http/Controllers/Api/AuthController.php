@@ -109,7 +109,7 @@ class AuthController extends Controller
 
             // Update last login info
             try {
-                DB::connection('legacy')->table('gate.sc_user')
+                DB::connection('simmutu')->table('gate.sc_user')
                     ->where('userid', $user->userid)
                     ->update([
                         'lastlogintime' => now(),
@@ -435,7 +435,7 @@ class AuthController extends Controller
             }
 
             // Update password dengan MD5 (sesuai legacy system)
-            DB::connection('legacy')->table('gate.sc_user')
+            DB::connection('simmutu')->table('gate.sc_user')
                 ->where('userid', $user->userid)
                 ->update([
                     'password' => md5($request->new_password),
@@ -483,3 +483,4 @@ class AuthController extends Controller
         return $roleNames[$roleCode] ?? ucwords(str_replace('-', ' ', $roleCode));
     }
 }
+

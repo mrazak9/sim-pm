@@ -9,7 +9,7 @@ class AuTemuanAudit extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_temuanaudit';
     protected $primaryKey = 'notemuan';
     protected $keyType = 'string';
@@ -117,3 +117,4 @@ class AuTemuanAudit extends Model
         });
     }
 }
+

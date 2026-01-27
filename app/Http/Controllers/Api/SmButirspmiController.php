@@ -75,7 +75,7 @@ class SmButirspmiController extends Controller
                 ], 422);
             }
 
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('mutu.sm_butirspmi')
                 ->where('nobutirspmi', $request->nobutirspmi)
                 ->where('kodespmi', $request->kodespmi)
@@ -88,7 +88,7 @@ class SmButirspmiController extends Controller
                 ], 422);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('mutu.sm_butirspmi')
                 ->insert([
                     'nobutirspmi' => $request->nobutirspmi,
@@ -119,7 +119,7 @@ class SmButirspmiController extends Controller
     public function show($nobutirspmi, $kodespmi)
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('mutu.sm_butirspmi')
                 ->where('nobutirspmi', $nobutirspmi)
                 ->where('kodespmi', $kodespmi)
@@ -167,7 +167,7 @@ class SmButirspmiController extends Controller
                 ], 422);
             }
 
-            $updated = DB::connection('legacy')
+            $updated = DB::connection('simmutu')
                 ->table('mutu.sm_butirspmi')
                 ->where('nobutirspmi', $nobutirspmi)
                 ->where('kodespmi', $kodespmi)
@@ -214,7 +214,7 @@ class SmButirspmiController extends Controller
             }
 
             // Check if has children
-            $hasChildren = DB::connection('legacy')
+            $hasChildren = DB::connection('simmutu')
                 ->table('mutu.sm_butirspmi')
                 ->where('parentnobutirspmi', $nobutirspmi)
                 ->where('kodespmi', $kodespmi)
@@ -227,7 +227,7 @@ class SmButirspmiController extends Controller
                 ], 422);
             }
 
-            $deleted = DB::connection('legacy')
+            $deleted = DB::connection('simmutu')
                 ->table('mutu.sm_butirspmi')
                 ->where('nobutirspmi', $nobutirspmi)
                 ->where('kodespmi', $kodespmi)
@@ -296,3 +296,4 @@ class SmButirspmiController extends Controller
         }
     }
 }
+

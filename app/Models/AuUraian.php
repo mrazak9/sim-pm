@@ -9,7 +9,7 @@ class AuUraian extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_uraian';
     protected $primaryKey = 'kodeuraian';
     public $incrementing = true;
@@ -41,3 +41,4 @@ class AuUraian extends Model
         });
     }
 }
+

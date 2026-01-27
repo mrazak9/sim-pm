@@ -9,7 +9,7 @@ class AuAkibat extends Model
 {
     use HasFactory;
 
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_akibat';
     protected $primaryKey = 'kodeakibat';
     public $incrementing = true;
@@ -40,3 +40,4 @@ class AuAkibat extends Model
         });
     }
 }
+

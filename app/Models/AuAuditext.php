@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 
 class AuAuditext extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.au_auditext';
     protected $primaryKey = 'idauditext';
     public $timestamps = false;
@@ -32,7 +32,7 @@ class AuAuditext extends Model
         $sortOrder = $params['sort_order'] ?? 'desc';
         $filters = $params['filters'] ?? [];
 
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.au_auditext')
             ->select('*');
 
@@ -79,7 +79,7 @@ class AuAuditext extends Model
      */
     public static function getById($id)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.au_auditext')
             ->where('idauditext', $id)
             ->first();
@@ -90,7 +90,7 @@ class AuAuditext extends Model
      */
     public static function createRecord($data)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.au_auditext')
             ->insertGetId($data, 'idauditext');
     }
@@ -100,7 +100,7 @@ class AuAuditext extends Model
      */
     public static function updateRecord($id, $data)
     {
-        return DB::connection('legacy')
+        return DB::connection('simmutu')
             ->table('mutu.au_auditext')
             ->where('idauditext', $id)
             ->update($data);
@@ -124,7 +124,7 @@ class AuAuditext extends Model
             }
 
             // Delete record
-            return DB::connection('legacy')
+            return DB::connection('simmutu')
                 ->table('mutu.au_auditext')
                 ->where('idauditext', $id)
                 ->delete();
@@ -146,3 +146,5 @@ class AuAuditext extends Model
         ];
     }
 }
+
+

@@ -29,7 +29,7 @@ class AuPenugasanService
     public function createPenugasan(array $data)
     {
         try {
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             // Handle file upload if exists
             if (isset($data['filesk']) && $data['filesk'] instanceof \Illuminate\Http\UploadedFile) {
@@ -38,10 +38,10 @@ class AuPenugasanService
 
             $penugasan = $this->repository->create($data);
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
             return $penugasan;
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             Log::error('Error creating penugasan: ' . $e->getMessage());
             throw $e;
         }
@@ -50,7 +50,7 @@ class AuPenugasanService
     public function updatePenugasan($id, array $data)
     {
         try {
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             $penugasan = $this->repository->findById($id);
             if (!$penugasan) {
@@ -68,10 +68,10 @@ class AuPenugasanService
 
             $updated = $this->repository->update($id, $data);
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
             return $updated;
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             Log::error('Error updating penugasan: ' . $e->getMessage());
             throw $e;
         }
@@ -80,7 +80,7 @@ class AuPenugasanService
     public function deletePenugasan($id)
     {
         try {
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             $penugasan = $this->repository->findById($id);
             if (!$penugasan) {
@@ -94,10 +94,10 @@ class AuPenugasanService
 
             $result = $this->repository->delete($id);
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
             return $result;
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             Log::error('Error deleting penugasan: ' . $e->getMessage());
             throw $e;
         }
@@ -118,3 +118,4 @@ class AuPenugasanService
         }
     }
 }
+

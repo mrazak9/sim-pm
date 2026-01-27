@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::connection('legacy')->create('mutu.borang_data', function (Blueprint $table) {
+        Schema::connection('simmutu')->create('mutu.borang_data', function (Blueprint $table) {
             $table->id();
 
             // Foreign keys ke tabel existing
@@ -68,6 +68,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('legacy')->dropIfExists('mutu.borang_data');
+        Schema::connection('simmutu')->dropIfExists('mutu.borang_data');
     }
 };
+

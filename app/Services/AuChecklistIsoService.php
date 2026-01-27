@@ -30,7 +30,7 @@ class AuChecklistIsoService
 
     public function create(array $data): AuChecklistIso
     {
-        DB::connection('legacy')->beginTransaction();
+        DB::connection('simmutu')->beginTransaction();
         try {
             if ($this->repository->kodeExists($data['kode'])) {
                 throw new \Exception('Kode Checklist ISO sudah digunakan');
@@ -38,12 +38,12 @@ class AuChecklistIsoService
 
             $checklist = $this->repository->create($data);
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
             Log::info('AuChecklistIso created successfully', ['id' => $checklist->nochecklistiso]);
 
             return $checklist;
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             Log::error('Failed to create AuChecklistIso', ['error' => $e->getMessage(), 'data' => $data]);
             throw $e;
         }
@@ -51,7 +51,7 @@ class AuChecklistIsoService
 
     public function update($id, array $data): AuChecklistIso
     {
-        DB::connection('legacy')->beginTransaction();
+        DB::connection('simmutu')->beginTransaction();
         try {
             $checklist = $this->repository->findById($id);
 
@@ -65,12 +65,12 @@ class AuChecklistIsoService
 
             $checklist = $this->repository->update($checklist, $data);
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
             Log::info('AuChecklistIso updated successfully', ['id' => $id]);
 
             return $checklist;
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             Log::error('Failed to update AuChecklistIso', ['error' => $e->getMessage(), 'id' => $id]);
             throw $e;
         }
@@ -78,7 +78,7 @@ class AuChecklistIsoService
 
     public function delete($id): void
     {
-        DB::connection('legacy')->beginTransaction();
+        DB::connection('simmutu')->beginTransaction();
         try {
             $checklist = $this->repository->findById($id);
 
@@ -88,10 +88,10 @@ class AuChecklistIsoService
 
             $this->repository->delete($checklist);
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
             Log::info('AuChecklistIso deleted successfully', ['id' => $id]);
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             Log::error('Failed to delete AuChecklistIso', ['error' => $e->getMessage(), 'id' => $id]);
             throw $e;
         }
@@ -114,7 +114,7 @@ class AuChecklistIsoService
 
     public function toggleActive($id): AuChecklistIso
     {
-        DB::connection('legacy')->beginTransaction();
+        DB::connection('simmutu')->beginTransaction();
         try {
             $checklist = $this->repository->findById($id);
 
@@ -126,14 +126,15 @@ class AuChecklistIsoService
                 'is_aktif' => !$checklist->is_aktif
             ]);
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
             Log::info('AuChecklistIso status toggled', ['id' => $id, 'new_status' => $checklist->is_aktif]);
 
             return $checklist;
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             Log::error('Failed to toggle AuChecklistIso status', ['error' => $e->getMessage(), 'id' => $id]);
             throw $e;
         }
     }
 }
+

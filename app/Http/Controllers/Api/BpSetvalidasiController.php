@@ -59,7 +59,7 @@ class BpSetvalidasiController extends Controller
                 ], 422);
             }
 
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('mutu.bp_setvalidasi')
                 ->where('periodebanpt', $request->periodebanpt)
                 ->where('kodejenisbuku', $request->kodejenisbuku)
@@ -75,7 +75,7 @@ class BpSetvalidasiController extends Controller
                 ], 422);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('mutu.bp_setvalidasi')
                 ->insert([
                     'periodebanpt' => $request->periodebanpt,
@@ -114,7 +114,7 @@ class BpSetvalidasiController extends Controller
                 ], 400);
             }
 
-            $deleted = DB::connection('legacy')
+            $deleted = DB::connection('simmutu')
                 ->table('mutu.bp_setvalidasi')
                 ->where('periodebanpt', $periodebanpt)
                 ->where('kodejenisbuku', $kodejenisbuku)
@@ -292,3 +292,4 @@ class BpSetvalidasiController extends Controller
         }
     }
 }
+

@@ -104,7 +104,7 @@ class BorangMappingController extends Controller
                 'is_complex' => 'nullable|in:Y,N',
                 'description' => 'nullable|string',
                 'is_active' => 'nullable|boolean',
-                'db_connection' => 'nullable|string|in:legacy,siakad,mutu,gate,akademik,sdm',
+                'db_connection' => 'nullable|string|in:simmutu,siakad,mutu,gate,akademik,sdm',
                 'columns' => 'required|array|min:1',
                 'columns.*.column_number' => 'required|integer|min:1|max:20',
                 'columns.*.label' => 'required|string|max:100',
@@ -134,7 +134,7 @@ class BorangMappingController extends Controller
             }
 
             // Start transaction
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             try {
                 // Create mapping
@@ -146,7 +146,7 @@ class BorangMappingController extends Controller
                     'is_complex' => $validated['is_complex'] ?? 'N',
                     'description' => $validated['description'] ?? null,
                     'is_active' => $validated['is_active'],
-                    'db_connection' => $validated['db_connection'] ?? 'legacy',
+                    'db_connection' => $validated['db_connection'] ?? 'simmutu',
                 ]);
 
                 // Create columns
@@ -164,7 +164,7 @@ class BorangMappingController extends Controller
                     ]);
                 }
 
-                DB::connection('legacy')->commit();
+                DB::connection('simmutu')->commit();
 
                 return response()->json([
                     'success' => true,
@@ -172,7 +172,7 @@ class BorangMappingController extends Controller
                     'data' => $mapping,
                 ], 201);
             } catch (\Exception $e) {
-                DB::connection('legacy')->rollBack();
+                DB::connection('simmutu')->rollBack();
                 throw $e;
             }
         } catch (\Exception $e) {
@@ -204,7 +204,7 @@ class BorangMappingController extends Controller
             }
 
             // Check if mapping has existing data
-            $dataCount = DB::connection('legacy')
+            $dataCount = DB::connection('simmutu')
                 ->table('mutu.borang_data')
                 ->where('kodebanpt', $kodebanpt)
                 ->where('nobutir', $nobutir)
@@ -224,7 +224,7 @@ class BorangMappingController extends Controller
                 'is_complex' => 'nullable|in:Y,N',
                 'description' => 'nullable|string',
                 'is_active' => 'nullable|boolean',
-                'db_connection' => 'nullable|string|in:legacy,siakad,mutu,gate,akademik,sdm',
+                'db_connection' => 'nullable|string|in:simmutu,siakad,mutu,gate,akademik,sdm',
                 'columns' => 'required|array|min:1',
                 'columns.*.column_number' => 'required|integer|min:1|max:20',
                 'columns.*.label' => 'required|string|max:100',
@@ -240,7 +240,7 @@ class BorangMappingController extends Controller
             }
 
             // Start transaction
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             try {
                 // Update mapping
@@ -273,7 +273,7 @@ class BorangMappingController extends Controller
                     ]);
                 }
 
-                DB::connection('legacy')->commit();
+                DB::connection('simmutu')->commit();
 
                 return response()->json([
                     'success' => true,
@@ -281,7 +281,7 @@ class BorangMappingController extends Controller
                     'data' => $mapping,
                 ]);
             } catch (\Exception $e) {
-                DB::connection('legacy')->rollBack();
+                DB::connection('simmutu')->rollBack();
                 throw $e;
             }
         } catch (\Exception $e) {
@@ -337,7 +337,7 @@ class BorangMappingController extends Controller
     public function getDataCount(Request $request, string $kodebanpt, string $nobutir)
     {
         try {
-            $count = DB::connection('legacy')
+            $count = DB::connection('simmutu')
                 ->table('mutu.borang_data')
                 ->where('kodebanpt', $kodebanpt)
                 ->where('nobutir', $nobutir)
@@ -370,7 +370,7 @@ class BorangMappingController extends Controller
     public function deleteAllData(Request $request, string $kodebanpt, string $nobutir)
     {
         try {
-            $deleted = DB::connection('legacy')
+            $deleted = DB::connection('simmutu')
                 ->table('mutu.borang_data')
                 ->where('kodebanpt', $kodebanpt)
                 ->where('nobutir', $nobutir)
@@ -403,7 +403,7 @@ class BorangMappingController extends Controller
             $include = $request->query('include');
 
             // Get all butir for this edition
-            $allButir = DB::connection('legacy')
+            $allButir = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->select('nobutir', 'kodebanpt', 'butirbanpt', 'tipejwbn')
                 ->where('kodebanpt', $kodebanpt)
@@ -458,12 +458,12 @@ class BorangMappingController extends Controller
             $edisiTo = $request->query('edisi_to');
             $kodelevel = $request->query('kodelevel');
 
-            $unitCounts = DB::connection('legacy')
+            $unitCounts = DB::connection('simmutu')
                 ->table('mutu.bp_settingborang_ui')
                 ->select('kodebanpt', DB::raw('COUNT(DISTINCT kodeunit) as unit_count'))
                 ->groupBy('kodebanpt');
 
-            $editions = DB::connection('legacy')
+            $editions = DB::connection('simmutu')
                 ->table('mutu.bp_banpt as b')
                 ->leftJoinSub($unitCounts, 's', function ($join) {
                     $join->on('b.kodebanpt', '=', 's.kodebanpt');
@@ -524,7 +524,7 @@ class BorangMappingController extends Controller
     public function getEditionDetail(Request $request, string $kodebanpt)
     {
         try {
-            $edition = DB::connection('legacy')
+            $edition = DB::connection('simmutu')
                 ->table('mutu.bp_banpt')
                 ->select(
                     'kodebanpt',
@@ -547,7 +547,7 @@ class BorangMappingController extends Controller
                 ], 404);
             }
 
-            $units = DB::connection('legacy')
+            $units = DB::connection('simmutu')
                 ->table('mutu.bp_settingborang_ui as s')
                 ->join('mutu.ms_unit as u', 's.kodeunit', '=', 'u.kodeunit')
                 ->select(
@@ -562,7 +562,7 @@ class BorangMappingController extends Controller
                 ->orderBy('u.namaunit')
                 ->get();
 
-            $totalButir = DB::connection('legacy')
+            $totalButir = DB::connection('simmutu')
                 ->table('mutu.bp_butirbanpt')
                 ->where('kodebanpt', $kodebanpt)
                 ->count();
@@ -631,7 +631,7 @@ class BorangMappingController extends Controller
     public function getByEdition(Request $request, string $kodebanpt)
     {
         try {
-            $mappings = DB::connection('legacy')
+            $mappings = DB::connection('simmutu')
                 ->table('mutu.borang_mapping as m')
                 ->leftJoin('mutu.bp_butirbanpt as b', function ($join) {
                     $join->on('m.kodebanpt', '=', 'b.kodebanpt')
@@ -681,13 +681,13 @@ class BorangMappingController extends Controller
         try {
             $validated = $request->validate([
                 'source_query' => 'required|string',
-                'db_connection' => 'nullable|string|in:legacy,siakad,mutu,gate,akademik,sdm',
+                'db_connection' => 'nullable|string|in:simmutu,siakad,mutu,gate,akademik,sdm',
                 'kodeunit' => 'nullable|string|max:10',
                 'unit_filter_param' => 'nullable|string|in:kodeunit,namaunit,idunit',
                 'unit_filter_value' => 'nullable|string|max:255',
             ]);
 
-            $connection = $validated['db_connection'] ?? 'legacy';
+            $connection = $validated['db_connection'] ?? 'simmutu';
             $query = strtoupper($validated['source_query']);
 
             // Protect against querying user tables
@@ -763,4 +763,5 @@ class BorangMappingController extends Controller
         }
     }
 }
+
 

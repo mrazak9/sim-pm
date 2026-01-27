@@ -10,7 +10,7 @@ class UnitKerja extends Model
     use HasFactory;
 
     // Gunakan koneksi legacy
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
 
     // Gunakan tabel dari database lama dengan schema
     protected $table = 'gate.ms_unit';
@@ -176,3 +176,4 @@ class UnitKerja extends Model
         return null;
     }
 }
+

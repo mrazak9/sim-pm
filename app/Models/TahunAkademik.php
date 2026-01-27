@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class TahunAkademik extends Model
 {
     // Gunakan koneksi legacy
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
 
     // Gunakan tabel dari database lama dengan schema
     protected $table = 'mutu.qu_periodeakad';
@@ -200,3 +200,4 @@ class TahunAkademik extends Model
         return $this->idperiode === $expectedCode;
     }
 }
+

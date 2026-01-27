@@ -61,7 +61,7 @@ class SmSpmiController extends Controller
                 ], 422);
             }
 
-            $exists = DB::connection('legacy')
+            $exists = DB::connection('simmutu')
                 ->table('mutu.sm_spmi')
                 ->where('kodespmi', $request->kodespmi)
                 ->exists();
@@ -73,7 +73,7 @@ class SmSpmiController extends Controller
                 ], 422);
             }
 
-            DB::connection('legacy')
+            DB::connection('simmutu')
                 ->table('mutu.sm_spmi')
                 ->insert([
                     'kodespmi' => $request->kodespmi,
@@ -97,7 +97,7 @@ class SmSpmiController extends Controller
     public function show($kodespmi)
     {
         try {
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('mutu.sm_spmi')
                 ->where('kodespmi', $kodespmi)
                 ->first();
@@ -143,7 +143,7 @@ class SmSpmiController extends Controller
                 ], 422);
             }
 
-            $updated = DB::connection('legacy')
+            $updated = DB::connection('simmutu')
                 ->table('mutu.sm_spmi')
                 ->where('kodespmi', $kodespmi)
                 ->update([
@@ -174,7 +174,7 @@ class SmSpmiController extends Controller
     public function destroy($kodespmi)
     {
         try {
-            $deleted = DB::connection('legacy')
+            $deleted = DB::connection('simmutu')
                 ->table('mutu.sm_spmi')
                 ->where('kodespmi', $kodespmi)
                 ->delete();
@@ -215,3 +215,4 @@ class SmSpmiController extends Controller
         }
     }
 }
+

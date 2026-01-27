@@ -16,7 +16,7 @@ class UpdateAuPenugasanRequest extends FormRequest
         $periodeaudit = $this->route('id');
 
         return [
-            'periodeaudit' => "required|string|max:7|unique:legacy.mutu.au_penugasan,periodeaudit,{$periodeaudit},periodeaudit",
+            'periodeaudit' => "required|string|max:7|unique:simmutu.mutu.au_penugasan,periodeaudit,{$periodeaudit},periodeaudit",
             'nosk' => 'nullable|string|max:30',
             'perihal' => 'nullable|string|max:255',
             'tglsktgs' => 'nullable|date',
@@ -43,3 +43,4 @@ class UpdateAuPenugasanRequest extends FormRequest
         ];
     }
 }
+

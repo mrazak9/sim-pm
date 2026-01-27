@@ -67,7 +67,7 @@ class QuRekaphasilquesionerController extends Controller
     {
         try {
             // Get unit dengan hierarki nested set
-            $data = DB::connection('legacy')
+            $data = DB::connection('simmutu')
                 ->table('mutu.ms_unit')
                 ->select('kodeunit', 'namaunit', 'level', 'infoleft', 'inforight')
                 ->orderBy('infoleft')
@@ -150,7 +150,7 @@ class QuRekaphasilquesionerController extends Controller
             }
 
             // Get detail hasil kuesioner per mahasiswa
-            $details = DB::connection('legacy')
+            $details = DB::connection('simmutu')
                 ->table('mutu.qu_hasilquesioner as h')
                 ->leftJoin('mutu.qu_soalquesioner as s', 's.idsoal', '=', 'h.idsoal')
                 ->select('h.*', 's.soal')
@@ -176,3 +176,4 @@ class QuRekaphasilquesionerController extends Controller
         }
     }
 }
+

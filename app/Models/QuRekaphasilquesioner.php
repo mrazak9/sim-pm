@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class QuRekaphasilquesioner extends Model
 {
-    protected $connection = 'legacy';
+    protected $connection = 'simmutu';
     protected $table = 'mutu.qu_rekaphasilquesioner';
     public $incrementing = false;
     public $timestamps = false;
@@ -33,7 +33,7 @@ class QuRekaphasilquesioner extends Model
 
     public static function getFilteredData($filters = [], $page = 1, $perPage = 20, $sortBy = 'nipdosen', $sortDir = 'asc')
     {
-        $query = DB::connection('legacy')
+        $query = DB::connection('simmutu')
             ->table('mutu.qu_rekaphasilquesioner as h')
             ->leftJoin('mutu.ms_unit as u', 'u.kodeunit', '=', 'h.kodeunit')
             ->select(
@@ -48,7 +48,7 @@ class QuRekaphasilquesioner extends Model
 
         if (!empty($filters['kodeunit'])) {
             // Filter dengan hierarki nested set
-            $unit = DB::connection('legacy')
+            $unit = DB::connection('simmutu')
                 ->table('mutu.ms_unit')
                 ->where('kodeunit', $filters['kodeunit'])
                 ->first();
@@ -105,10 +105,10 @@ class QuRekaphasilquesioner extends Model
                 throw new \Exception('Unit harus dipilih terlebih dahulu');
             }
 
-            DB::connection('legacy')->beginTransaction();
+            DB::connection('simmutu')->beginTransaction();
 
             // Get unit hierarki untuk filter dari mutu
-            $unit = DB::connection('legacy')
+            $unit = DB::connection('simmutu')
                 ->table('mutu.ms_unit')
                 ->where('kodeunit', $kodeunit)
                 ->first();
@@ -118,7 +118,7 @@ class QuRekaphasilquesioner extends Model
             }
 
             // Hapus data lama berdasarkan periode dan unit hierarki
-            $deletedRekap = DB::connection('legacy')
+            $deletedRekap = DB::connection('simmutu')
                 ->table('mutu.qu_rekaphasilquesioner')
                 ->where('idperiode', $idperiode)
                 ->whereExists(function ($q) use ($unit) {
@@ -130,7 +130,7 @@ class QuRekaphasilquesioner extends Model
                 })
                 ->delete();
 
-            $deletedDetail = DB::connection('legacy')
+            $deletedDetail = DB::connection('simmutu')
                 ->table('mutu.qu_hasilquesioner')
                 ->where('idperiode', $idperiode)
                 ->whereExists(function ($q) use ($unit) {
@@ -222,7 +222,7 @@ class QuRekaphasilquesioner extends Model
 
                 // Insert detail dengan error handling
                 try {
-                    DB::connection('legacy')
+                    DB::connection('simmutu')
                         ->table('mutu.qu_hasilquesioner')
                         ->insert([
                             'idperiode' => $row->periode,
@@ -295,7 +295,7 @@ class QuRekaphasilquesioner extends Model
                     $saranHtml .= '</ul>';
                 }
 
-                DB::connection('legacy')
+                DB::connection('simmutu')
                     ->table('mutu.qu_rekaphasilquesioner')
                     ->insert([
                         'idperiode' => $data['idperiode'],
@@ -316,7 +316,7 @@ class QuRekaphasilquesioner extends Model
                 $inserted++;
             }
 
-            DB::connection('legacy')->commit();
+            DB::connection('simmutu')->commit();
 
             return [
                 'total' => $inserted,
@@ -327,8 +327,10 @@ class QuRekaphasilquesioner extends Model
                 'detail_inserted' => $detailInserted,
             ];
         } catch (\Exception $e) {
-            DB::connection('legacy')->rollBack();
+            DB::connection('simmutu')->rollBack();
             throw new \Exception('Gagal menarik data dari sistem akademik: ' . $e->getMessage());
         }
     }
 }
+
+

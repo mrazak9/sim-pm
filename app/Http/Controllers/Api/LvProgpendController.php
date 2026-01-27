@@ -54,7 +54,7 @@ class LvProgpendController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'program' => 'required|string|max:5|unique:legacy.mutu.lv_progpend,program',
+            'program' => 'required|string|max:5|unique:simmutu.mutu.lv_progpend,program',
             'namaprogram' => 'required|string|max:100',
         ], [
             'program.unique' => 'Kode program sudah digunakan',
@@ -137,3 +137,4 @@ class LvProgpendController extends Controller
         }
     }
 }
+

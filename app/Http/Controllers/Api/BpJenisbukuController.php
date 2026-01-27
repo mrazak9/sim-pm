@@ -43,7 +43,7 @@ class BpJenisbukuController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [
-                'kodejenisbuku' => 'required|string|max:2|unique:legacy.mutu.bp_jenisbuku,kodejenisbuku',
+                'kodejenisbuku' => 'required|string|max:2|unique:simmutu.mutu.bp_jenisbuku,kodejenisbuku',
                 'jenisbuku' => 'required|string|max:30',
             ], [
                 'kodejenisbuku.required' => 'Kode jenis buku harus diisi',
@@ -185,3 +185,4 @@ class BpJenisbukuController extends Controller
         }
     }
 }
+
