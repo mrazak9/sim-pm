@@ -1760,7 +1760,7 @@
             <li>
               <router-link to="/mutu/akreditasi" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                $route.path === '/akreditasi'
+                $route.path === '/mutu/akreditasi'
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
               ]">
@@ -1776,7 +1776,7 @@
             <li>
               <router-link to="/mutu/akreditasi/instrumen" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                $route.path.startsWith('/akreditasi/instrumen')
+                $route.path.startsWith('/mutu/akreditasi/instrumen')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
               ]">
@@ -1792,7 +1792,7 @@
             <li>
               <router-link to="/mutu/akreditasi/periode" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                $route.path.startsWith('/akreditasi/periode')
+                $route.path.startsWith('/mutu/akreditasi/periode')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
               ]">
@@ -1808,7 +1808,7 @@
             <li>
               <router-link to="/mutu/akreditasi/butir" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                $route.path.startsWith('/akreditasi/butir')
+                $route.path.startsWith('/mutu/akreditasi/butir')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
               ]">
@@ -1824,7 +1824,7 @@
             <li>
               <router-link to="/mutu/akreditasi/pengisian" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                $route.path.startsWith('/akreditasi/pengisian')
+                $route.path.startsWith('/mutu/akreditasi/pengisian')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
               ]">
@@ -1840,7 +1840,7 @@
             <li>
               <router-link to="/mutu/akreditasi/dokumen" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                $route.path.startsWith('/akreditasi/dokumen')
+                $route.path.startsWith('/mutu/akreditasi/dokumen')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
               ]">
@@ -1872,7 +1872,7 @@
             <li>
               <router-link to="/mutu/akreditasi/scoring-simulation" @click="closeMobileSidebar" :class="[
                 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors',
-                $route.path.startsWith('/akreditasi/scoring-simulation')
+                $route.path.startsWith('/mutu/akreditasi/scoring-simulation')
                   ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
               ]">
