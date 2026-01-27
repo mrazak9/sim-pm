@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('nama'); // Nama periode akreditasi
             $table->enum('jenis_akreditasi', ['institusi', 'program_studi'])->default('program_studi');
             $table->enum('lembaga', ['BAN-PT', 'LAM', 'Internasional'])->default('BAN-PT');
+            $table->foreignId('instrumen_id')->nullable()->constrained('instrumen_akreditasis')->onDelete('set null');
             $table->string('instrumen')->nullable(); // Nama instrumen (misal: 4.0, 9.0)
             $table->string('jenjang')->nullable(); // D3, S1, S2, S3 (jika prodi)
 

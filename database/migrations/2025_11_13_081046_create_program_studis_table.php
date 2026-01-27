@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('nama_prodi');
             $table->foreignId('unit_kerja_id')->constrained('unit_kerjas')->onDelete('cascade');
             $table->enum('jenjang', ['D3', 'D4', 'S1', 'S2', 'S3']);
-            $table->string('akreditasi', 5)->nullable();
+            $table->string('akreditasi', 50)->nullable();
             $table->date('tanggal_akreditasi')->nullable();
             $table->integer('kuota_mahasiswa')->nullable();
             $table->boolean('is_active')->default(true);

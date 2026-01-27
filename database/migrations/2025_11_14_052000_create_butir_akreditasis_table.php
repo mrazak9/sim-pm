@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('butir_akreditasis', function (Blueprint $table) {
             $table->id();
-            $table->string('kode')->unique(); // Misal: C.1.1.a, C.2.3.b
+            $table->foreignId('instrumen_id')->nullable()->constrained('instrumen_akreditasis')->onDelete('cascade');
+            $table->string('kode'); // Misal: C.1.1.a, C.2.3.b
             $table->string('nama'); // Nama butir
             $table->text('deskripsi')->nullable(); // Deskripsi/pertanyaan butir
             $table->string('instrumen')->default('4.0'); // Instrumen akreditasi (4.0, 9.0, dll)
@@ -27,10 +28,14 @@ return new class extends Migration
             $table->softDeletes();
 
             // Indexes
+            $table->index('instrumen_id');
             $table->index('instrumen');
             $table->index('kategori');
             $table->index('parent_id');
             $table->index('urutan');
+
+            // Unique constraints
+            $table->unique(['kode', 'instrumen'], 'butir_kode_instrumen_unique');
         });
     }
 

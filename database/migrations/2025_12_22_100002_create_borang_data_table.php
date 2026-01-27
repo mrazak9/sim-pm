@@ -60,6 +60,12 @@ return new class extends Migration
 
             // Unique constraint - satu data per butir per unit per periode
             $table->unique(['periodebanpt', 'kodeunit', 'kodebanpt', 'nobutir']);
+
+            // Foreign key ke borang_mapping
+            $table->foreign(['kodebanpt', 'nobutir'])
+                ->references(['kodebanpt', 'nobutir'])
+                ->on('mutu.borang_mapping')
+                ->onDelete('cascade');
         });
     }
 

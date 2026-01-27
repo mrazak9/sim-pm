@@ -22,6 +22,7 @@ return new class extends Migration
             // Column Configuration
             $table->string('label', 100)->comment('Label kolom (Nama Dosen, NIDN, dll)');
             $table->enum('column_type', ['TB', 'TA', 'RB', 'IT', 'NA'])->comment('TB=Text Box, TA=Text Area, RB=Radio Button, IT=Input Table, NA=No Answer');
+            $table->char('is_pulled', 1)->default('N')->comment('Y jika tarik dari query result, N jika manual input');
 
             // Untuk PULL type (RB & IT)
             $table->string('source_column', 100)->nullable()->comment('Mapping dari query result ke kolom ini');
